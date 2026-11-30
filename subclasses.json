@@ -1,0 +1,79 @@
+{
+ "credit": "SRD subclasses come from rules.json (SRD 5.2.1, CC-BY-4.0). Other Player's Handbook (2024) subclasses are not in any open-licensed source, so only their names are listed: add their rules text from your book. 'The Vestiges' is a homebrew patron used by our table, summarized in our own words.",
+ "classes": {
+  "barbarian": [
+   {"name": "Path of the Wild Heart", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Path of the World Tree", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Path of the Zealot", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "bard": [
+   {"name": "College of Dance", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "College of Glamour", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "College of Valor", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "cleric": [
+   {"name": "Light Domain", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Trickery Domain", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "War Domain", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "druid": [
+   {"name": "Circle of the Moon", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Circle of the Sea", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Circle of the Stars", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "fighter": [
+   {"name": "Battle Master", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Eldritch Knight", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Psi Warrior", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "monk": [
+   {"name": "Warrior of Mercy", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Warrior of Shadow", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Warrior of the Elements", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "paladin": [
+   {"name": "Oath of Glory", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Oath of the Ancients", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Oath of Vengeance", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "ranger": [
+   {"name": "Beast Master", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Fey Wanderer", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Gloom Stalker", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "rogue": [
+   {"name": "Arcane Trickster", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Assassin", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Soulknife", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "sorcerer": [
+   {"name": "Aberrant Sorcery", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Clockwork Sorcery", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Wild Magic Sorcery", "src": "Player's Handbook (2024)", "stub": true}
+  ],
+  "warlock": [
+   {"name": "The Vestiges", "src": "Homebrew (our table)",
+    "desc": "Your patron is not one being but the leftovers of several: vestiges of mighty entities that fell and were forgotten, still hungry for a living vessel through which to act on the world again.",
+    "res": [{"name": "Eyes of the Vestige", "max": "pb", "reset": "long", "note": "Extra psychic damage + WIS save vs your active vestige's effect."}],
+    "feat": {
+     "1": [
+      {"name": "Vestige Spells", "text": "When you gain a Warlock spell, you may also pick from these. Always available: L1 Gift of Alacrity · L2 Augury · L3 Sending · L4 Divination · L5 Dream.\nPlus the spells of your ACTIVE vestige:\n• Drizlash, the Nine-Eyed Spider: Snare, Web, Clairvoyance, Phantasmal Killer, Dominate Person\n• Great Taar-Haak, the Five-Headed Destroyer: Wrathful Smite, Spiritual Weapon, Erupting Earth, Staggering Smite, Destructive Wave\n• Vaund, the Evasive: Color Spray, Mirror Image, Nondetection, Greater Invisibility, Mislead\n• Zhudun the Corpse Star: Inflict Wounds, Blindness/Deafness, Animate Dead, Death Ward, Enervation"},
+      {"name": "Investiture of Power", "text": "Pick one vestige (Drizlash, Great Taar-Haak, Vaund or Zhudun) as your active vestige; it decides which extra spells you can take and the effect of Eyes of the Vestige. After any Short or Long Rest you may switch to a different vestige. When you do, each spell you know from the old vestige becomes the new vestige's spell of the same level."},
+      {"name": "Eyes of the Vestige", "text": "When you hit a creature with a weapon attack or damage it with a Warlock spell, you can add Psychic damage equal to your CHA modifier + your Warlock level. The target then makes a WIS save against your spell save DC; on a failure it suffers your active vestige's effect until the end of its next turn:\n• Drizlash: Restrained (spectral webs)\n• Great Taar-Haak: Stunned\n• Vaund: Blinded and Deafened\n• Zhudun: Frightened, and its Speed becomes 0\nUses: equal to your Proficiency Bonus, all regained on a Long Rest."}
+     ],
+     "6": [
+      {"name": "Fractured Mind", "text": "The vestiges crowding your mind make it hard to control. You have Resistance to Psychic damage and Advantage on saving throws to avoid or end the Charmed and Frightened conditions."}
+     ]
+    }},
+   {"name": "Archfey Patron", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Celestial Patron", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Great Old One Patron", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Vestige Patron", "src": "Arcana Unleashed (2026)", "stub": true}
+  ],
+  "wizard": [
+   {"name": "Abjurer", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Diviner", "src": "Player's Handbook (2024)", "stub": true},
+   {"name": "Illusionist", "src": "Player's Handbook (2024)", "stub": true}
+  ]
+ }
+}

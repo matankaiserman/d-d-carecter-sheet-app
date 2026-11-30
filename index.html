@@ -527,7 +527,12 @@ let lu=null;
 
 /* ===== level-up wizard driven by the SRD 5.2.1 rules database (rules.json) ===== */
 let RULES=null;
-async function loadRules(){ if(RULES) return RULES; const r=await fetch('rules.json'); RULES=await r.json(); return RULES; }
+async function loadRules(){ if(RULES) return RULES; const r=await fetch('rules.json'); const R=await r.json(); let X=null;
+  try{ X=await (await fetch('subclasses.json')).json() }catch(e){}
+  Object.entries(R.classes).forEach(([k,cl])=>{ cl.subs=[...(cl.sub?[Object.assign({src:'SRD 5.2.1'},cl.sub)]:[]),...((X&&X.classes[k])||[])] });
+  RULES=R; return RULES; }
+const findSub=(R,n)=>R&&n?(R.subs||[]).find(s=>s.name.toLowerCase()===n.toLowerCase()):null;
+const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
 const CHOICE_FEATS=/^(Ability Score Improvement|Epic Boon|Fighting Style|Additional Fighting Style|Expertise|Metamagic|Mystic Arcanum|Eldritch Invocations|Weapon Mastery)$/;
 function plan(c){
@@ -537,13 +542,12 @@ function plan(c){
   if(p.pbNew>pb(c)) p.changes.push(`Proficiency Bonus ${fmt(pb(c))} → ${fmt(p.pbNew)}`);
   if(!R) return p;
   const L0=R.levels[nl-1]||{cs:{}}, L1=R.levels[nl]; if(!L1) return p;
-  const subName=R.sub?R.sub.name:'', mySub=(c.subclass||'').trim(), isSrdSub=mySub&&subName&&mySub.toLowerCase()===subName.toLowerCase();
+  const mySub=(c.subclass||'').trim(), S=findSub(R,mySub), full=S&&!S.stub;
   const featText=(n)=>{const t=R.feat[n]; if(!t) return ''; return t[nl]||t[Object.keys(t)[0]]};
   L1.f.forEach(n=>{
     if(/Subclass$/.test(n)){
       if(!mySub) p.choices.push({t:'sub'});
-      else if(isSrdSub) (R.sub.feat[nl]||[]).forEach(f=>p.add.push({cat:'class',title:f.name+' ('+subName+')',text:f.text}));
-      else p.add.push({cat:'class',title:`${mySub}: subclass feature (level ${nl})`,text:'Add the rules text from your book with ✎ Edit.'});
+      else if(!full) p.add.push({cat:'class',title:`${mySub}: subclass feature (level ${nl})`,text:'Add the rules text from your book with ✎ Edit.'});
       return; }
     if(n==='Ability Score Improvement') return p.choices.push({t:'asi',boon:false});
     if(n==='Epic Boon') return p.choices.push({t:'asi',boon:true});
@@ -559,7 +563,7 @@ function plan(c){
   // subclass chosen now: features of this level come from the choice (handled at apply)
   const inv=(L1.cs.eldritch_invocations||0)-(L0.cs.eldritch_invocations||0); if(inv>0) p.choices.push({t:'inv',n:inv});
   const wm=(L1.cs.weapon_mastery||0)-(L0.cs.weapon_mastery||0); if(wm>0) p.choices.push({t:'wm',n:wm});
-  if(isSrdSub) (R.sub.feat[nl]||[]).forEach(f=>{ if(/Fighting Style/.test(f.name)) p.choices.push({t:'fs'}) });
+  if(full) (S.feat[nl]||[]).forEach(f=>{ if(hasFeat(c,f.name)) return; p.add.push({cat:'class',title:f.name+' ('+S.name+')',text:f.text}); if(/Fighting Style/.test(f.name)) p.choices.push({t:'fs'}) });
   // spells
   if(L1.slots){ if(k==='warlock'){const t=L1.slots.reduce((a,b)=>a+b,0),lv=L1.slots.findIndex(x=>x>0)+1; if(t!==c.pact.t||lv!==c.pact.lvl) p.changes.push(`Pact slots: ${t} × level ${lv}`); p.pact={t,lv}}
     else { const row=L1.slots; p.slots=row; p.changes.push('Spell slots: '+row.map((n,i)=>n?`L${i+1}×${n}`:'').filter(Boolean).join(' ')) } }
@@ -567,7 +571,7 @@ function plan(c){
   // resources
   const cs=L1.cs; p.res=[];
   c.resources.forEach(r=>{ let m=null;
-    if(/luck|adrenaline/i.test(r.name)) m=p.pbNew; else if(/^rage/i.test(r.name)&&cs.rage_count) m=cs.rage_count;
+    if(/luck|adrenaline|eyes of the vestige/i.test(r.name)) m=p.pbNew; else if(/^rage/i.test(r.name)&&cs.rage_count) m=cs.rage_count;
     else if(/sorcery/i.test(r.name)&&cs.sorcery_points!=null) m=cs.sorcery_points; else if(/second wind/i.test(r.name)&&cs.second_wind_uses) m=cs.second_wind_uses;
     if(m!=null&&m!==r.max){p.changes.push(`${r.name}: max ${r.max} → ${m}`);p.res.push([r.id,m])} });
   if(cs.sorcery_points&&!c.resources.some(r=>/sorcery/i.test(r.name))){p.changes.push(`Sorcery Points: ${cs.sorcery_points}`);p.newRes={name:'Sorcery Points',cur:cs.sorcery_points,max:cs.sorcery_points,reset:'long',note:'Font of Magic'}}
@@ -583,8 +587,8 @@ function pickRow(group,name,on,label,sub,text,disabled){
 }
 function choiceHTML(c,p,ch){
   const R=p.R;
-  if(ch.t==='sub'){ const sn=R.sub?R.sub.name:''; return `<div class="card"><h2>CHOOSE YOUR SUBCLASS</h2>
-     ${sn?pickRow('sub',sn,lu.sub===sn,sn,'From the SRD',R.sub.desc+'\n\n'+(R.sub.feat[p.nl]||[]).map(f=>f.name+': '+f.text).join('\n\n')):''}
+  if(ch.t==='sub'){ return `<div class="card"><h2>CHOOSE YOUR SUBCLASS</h2>
+     ${(R.subs||[]).map(s=>pickRow('sub',s.name,lu.sub===s.name,s.name,s.src+(s.stub?' · add the rules text from your book':''),s.stub?'':[s.desc,...subUpTo(s,p.nl).map(f=>f.name+': '+f.text)].filter(Boolean).join('\n\n'))).join('')}
      ${pickRow('sub','__other',lu.sub==='__other','Another subclass (from your book)','Type its name below')}
      ${lu.sub==='__other'?`<input data-lut="subOther" placeholder="e.g. Great Old One Patron" value="${esc(lu.subOther||'')}">`:''}</div>`; }
   if(ch.t==='asi'){ const feats=RULES.feats.filter(f=>(ch.boon?f.cat==='epic boon':(f.cat==='general'||f.cat==='origin'))&&f.name!=='Ability Score Improvement'&&(f.rep||!hasFeat(c,f.name)));
@@ -658,7 +662,10 @@ function applyLevelUp(force){
   const bump=(a,n,mx)=>{ if(a) c.abilities[a]=Math.min(mx||20,num(c.abilities[a])+n) };
   p.choices.forEach(ch=>{
     if(ch.t==='sub'&&lu.sub){ if(lu.sub==='__other'){c.subclass=(lu.subOther||'').trim(); addF('class',`${c.subclass}: subclass features (level ${p.nl})`,'Add the rules text from your book with ✎ Edit.')}
-      else { c.subclass=lu.sub; addF('class',lu.sub,p.R.sub.desc); (p.R.sub.feat[p.nl]||[]).forEach(f=>addF('class',f.name+' ('+lu.sub+')',f.text)) } }
+      else { const S=findSub(p.R,lu.sub); c.subclass=lu.sub;
+        if(S&&!S.stub){ if(!hasFeat(c,S.name)) addF('class',S.name,S.desc||''); subUpTo(S,p.nl).forEach(f=>{ if(!hasFeat(c,f.name)) addF('class',f.name+' ('+S.name+')',f.text) });
+          (S.res||[]).forEach(r=>{ if(c.resources.some(x=>(x.name||'').toLowerCase()===r.name.toLowerCase())) return; const m=r.max==='pb'?p.pbNew:num(r.max); c.resources.push({id:uid(),name:r.name,cur:m,max:m,reset:r.reset||'long',note:r.note||''}) }) }
+        else addF('class',`${lu.sub}: subclass features (level ${p.nl})`,'Add the rules text from your book with ✎ Edit.') } }
     if(ch.t==='asi'&&lu.asi){ const lbl=ch.boon?'Epic Boon':'Ability Score Improvement';
       if(lu.asi==='asi2'){bump(lu.a1,2);addF('feat',`${lbl} (level ${p.nl})`,`+2 ${ABN[lu.a1]||''}`)}
       else if(lu.asi==='asi11'){bump(lu.a1,1);bump(lu.a2,1);addF('feat',`${lbl} (level ${p.nl})`,`+1 ${ABN[lu.a1]||''}, +1 ${ABN[lu.a2]||''}`)}
