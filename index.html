@@ -532,6 +532,7 @@ async function loadRules(){ if(RULES) return RULES; const r=await fetch('rules.j
   Object.entries(R.classes).forEach(([k,cl])=>{ cl.subs=[...(cl.sub?[Object.assign({src:'SRD 5.2.1'},cl.sub)]:[]),...((X&&X.classes[k])||[])] });
   RULES=R; return RULES; }
 const findSub=(R,n)=>R&&n?(R.subs||[]).find(s=>s.name.toLowerCase()===n.toLowerCase()):null;
+const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
 const CHOICE_FEATS=/^(Ability Score Improvement|Epic Boon|Fighting Style|Additional Fighting Style|Expertise|Metamagic|Mystic Arcanum|Eldritch Invocations|Weapon Mastery)$/;
@@ -588,7 +589,7 @@ function pickRow(group,name,on,label,sub,text,disabled){
 function choiceHTML(c,p,ch){
   const R=p.R;
   if(ch.t==='sub'){ return `<div class="card"><h2>CHOOSE YOUR SUBCLASS</h2>
-     ${(R.subs||[]).map(s=>pickRow('sub',s.name,lu.sub===s.name,s.name,s.src+(s.stub?' · add the rules text from your book':''),s.stub?'':[s.desc,...subUpTo(s,p.nl).map(f=>f.name+': '+f.text)].filter(Boolean).join('\n\n'))).join('')}
+     ${(R.subs||[]).map(s=>pickRow('sub',s.name,lu.sub===s.name,s.name,s.src+(s.stub?' · add the rules text from your book':''),s.stub?'':[s.desc,...subAll(s).map(([l,f])=>'Lvl '+l+(l>p.nl?' (later)':'')+' · '+f.name+': '+f.text)].filter(Boolean).join('\n\n'))).join('')}
      ${pickRow('sub','__other',lu.sub==='__other','Another subclass (from your book)','Type its name below')}
      ${lu.sub==='__other'?`<input data-lut="subOther" placeholder="e.g. Great Old One Patron" value="${esc(lu.subOther||'')}">`:''}</div>`; }
   if(ch.t==='asi'){ const feats=RULES.feats.filter(f=>(ch.boon?f.cat==='epic boon':(f.cat==='general'||f.cat==='origin'))&&f.name!=='Ability Score Improvement'&&(f.rep||!hasFeat(c,f.name)));
