@@ -8,3 +8,4 @@ Class features, subclasses, Eldritch Invocations, Metamagic and feats (rules.jso
 Subclass picker (subclasses.json): SRD subclasses with full text; other Player's Handbook (2024) subclasses are short summaries of their mechanics written in our own words (tools/phb_subclasses.py), not the book's text; "The Vestiges" is our table's homebrew patron, summarized in our own words.
 
 PDF reading: Mozilla PDF.js (Apache-2.0), bundled as pdf.min.mjs / pdf.worker.min.mjs. roll20.js parses the Roll20 D&D 2024 sheet export.
+Extra spells (spells-extra.json, 921 spells) and 96 third-party subclasses in subclasses.json: Open Game Content from Kobold Press, Green Ronin and Open5e under the OGL 1.0a, and Spells That Don't Suck under CC-BY-4.0, via the Open5e project. See LICENSE-OGL.txt. Rebuild with tools/make_extra.py.

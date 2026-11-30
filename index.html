@@ -692,9 +692,12 @@ function sheetConfirmMissing(miss){
   document.body.appendChild(box);
 }
 /* ================= spell picker (SRD 5.2, offline) ================= */
-let SPELLDB=null, pk={q:'',lvl:'all',cls:'mine'}, pkOpen={};
+let SPELLDB=null, pk={q:'',lvl:'all',cls:'mine',src:'all'}, pkOpen={};
 const CLASSES=['bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard'];
-async function loadSpells(){ if(SPELLDB) return SPELLDB; const r=await fetch('spells.json'); SPELLDB=await r.json(); return SPELLDB; }
+async function loadSpells(){ if(SPELLDB) return SPELLDB; const r=await fetch('spells.json'); const A=(await r.json()).map(x=>(x[11]=x[11]||'SRD 5.2',x));
+  let B=[]; try{ B=await (await fetch('spells-extra.json')).json() }catch(e){}
+  SPELLDB=A.concat(B); return SPELLDB; }
+const spSrcs=()=>[...new Set((SPELLDB||[]).map(x=>x[11]))];
 const hasSpell=(c,name)=>c.spells.some(x=>(x.name||'').toLowerCase()===name.toLowerCase());
 function prepLimits(c){ const k=clsKey(c), l=Math.max(1,num(c.level));
   const L=RULES&&RULES.classes[k]&&RULES.classes[k].levels[l]; if(L&&(L.cant||L.prep)) return {cant:L.cant||0,prep:L.prep||0};
@@ -703,7 +706,7 @@ async function openPicker(){
   const c=C(); if(!CLASSES.includes(clsKey(c))) pk.cls=pk.cls==='mine'?'all':pk.cls;
   sheet(`<h3>✨ Add spells</h3><div id="pkhead"></div><input id="pkq" placeholder="Search spells…" value="${esc(pk.q)}" class="mb">
    <div id="pklist"><div class="muted">Loading spells…</div></div>
-   <p class="muted mt" style="font-size:.7rem">Spell text: System Reference Document 5.2 © Wizards of the Coast, CC-BY-4.0 (data via 5e-bits). Spells not in the SRD (e.g. from other books) can be added by hand with ✎ Edit → + Add spell.</p>
+   <p class="muted mt" style="font-size:.7rem">Spell text: System Reference Document 5.2 © Wizards of the Coast, CC-BY-4.0 (data via 5e-bits). Extra spells: Kobold Press (Deep Magic, Tome of Heroes, Warlock zine, compilation) and Open5e under the OGL 1.0a, and Spells That Don't Suck (CC-BY-4.0), data via Open5e — they are 2014-era 5e: check with your DM. Spells from other books can be added by hand with ✎ Edit → + Add spell.</p>
    <button class="btn w mt" data-a="close">Done</button>`);
   try{ await loadSpells() }catch(e){ document.getElementById('pklist').innerHTML='<div class="muted">Could not load the spell list. Open the app once with internet so it can save it for offline use.</div>'; return }
   pkRender();
@@ -714,13 +717,14 @@ function pkRender(){
   const h=document.getElementById('pkhead'); if(!h) return;
   h.innerHTML=`${lim?`<div class="res"><div class="t">${esc(c.cls)} ${c.level} · your spells: ${c.spells.length}<span>Cantrips ${nC}/${lim.cant} · Prepared ${nP}/${lim.prep} (spells granted by features don't count)</span></div></div>`:`<div class="muted mb">Your spells: ${c.spells.length}</div>`}
    <div class="pips mb" style="gap:6px">${[['mine',mine?c.cls+' list':null],['all','All classes'],...CLASSES.filter(x=>x!==k).map(x=>[x,x[0].toUpperCase()+x.slice(1)])].filter(x=>x[1]).map(([v,l])=>`<button class="chip ${pk.cls===v?'on':''}" data-a="pkcls" data-k="${v}">${esc(l)}</button>`).join('')}</div>
+   <div class="pips mb" style="gap:6px">${[['all','All books'],...spSrcs().map(s=>[s,s.replace(/ \(.*\)$/,'')])].map(([v,l])=>`<button class="chip ${pk.src===v?'on':''}" data-a="pksrc" data-k="${esc(v)}">${esc(l)}</button>`).join('')}</div>
    <div class="pips mb" style="gap:6px">${['all',0,1,2,3,4,5,6,7,8,9].map(v=>`<button class="chip ${String(pk.lvl)===String(v)?'on':''}" data-a="pklvl" data-k="${v}">${v==='all'?'All':v===0?'Cantrip':'L'+v}</button>`).join('')}</div>`;
   const cls=pk.cls==='mine'?k:pk.cls, q=pk.q.trim().toLowerCase();
-  const list=SPELLDB.filter(x=>(cls==='all'||x[3].includes(cls))&&(pk.lvl==='all'||x[1]===Number(pk.lvl))&&(!q||x[0].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)));
+  const list=SPELLDB.filter(x=>(pk.src==='all'||x[11]===pk.src)&&(cls==='all'||x[3].includes(cls))&&(pk.lvl==='all'||x[1]===Number(pk.lvl))&&(!q||x[0].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)));
   document.getElementById('pklist').innerHTML=(list.length?'':'<div class="muted">No spells match.</div>')+list.slice(0,150).map(x=>{const on=hasSpell(c,x[0]);
-    return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="pkopen" data-k="${esc(x[0])}"><div class="nm">${esc(x[0])}${x[8]?'<span class="tag c">C</span>':''}${x[9]?'<span class="tag r">R</span>':''}</div><div class="meta">${x[1]===0?'Cantrip':'Level '+x[1]} · ${esc(x[2])} · ${esc(x[4])} · ${esc(x[5])}</div></div>
+    return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="pkopen" data-k="${esc(x[0])}"><div class="nm">${esc(x[0])}${x[8]?'<span class="tag c">C</span>':''}${x[9]?'<span class="tag r">R</span>':''}</div><div class="meta">${x[1]===0?'Cantrip':'Level '+x[1]} · ${esc(x[2])} · ${esc(x[4])} · ${esc(x[5])}${x[11]!=='SRD 5.2'?` · <i>${esc(x[11].replace(/ \(.*\)$/,''))}</i>`:''}</div></div>
      <button class="btn sm ${on?'g':''}" data-a="pkadd" data-k="${esc(x[0])}">${on?'✓ Added':'+ Add'}</button></div>
-     ${pkOpen[x[0]]?`<div class="meta">${esc(x[6])} · ${esc(x[7])} · ${esc(x[3].join(', '))}</div><div class="desc">${esc(x[10])}</div>`:''}</div>`}).join('')+(list.length>150?`<div class="muted">Showing 150 of ${list.length} — search or pick a level to narrow it down.</div>`:'');
+     ${pkOpen[x[0]]?`<div class="meta">${esc(x[6])} · ${esc(x[7])} · ${esc(x[3].join(', ')||'no class list in the source — ask your DM')} · ${esc(x[11])}</div><div class="desc">${esc(x[10])}</div>`:''}</div>`}).join('')+(list.length>150?`<div class="muted">Showing 150 of ${list.length} — search or pick a level to narrow it down.</div>`:'');
 }
 function pkToggle(name){
   const c=C(), x=SPELLDB.find(y=>y[0]===name); if(!x) return;
@@ -845,6 +849,7 @@ const A={
   picker:()=>openPicker(),
   pkcls:el=>{pk.cls=el.dataset.k;pkRender()},
   pklvl:el=>{pk.lvl=el.dataset.k;pkRender()},
+  pksrc:el=>{pk.src=el.dataset.k;pkRender()},
   pkopen:el=>{pkOpen[el.dataset.k]=!pkOpen[el.dataset.k];pkRender()},
   pkadd:el=>pkToggle(el.dataset.k),
   prepToggle:el=>{const c=C();const sp=findIn(c.spells,el.dataset.id);sp.prep=!sp.prep;save(c);render()},
