@@ -529,6 +529,7 @@ let lu=null;
 let RULES=null;
 async function loadRules(){ if(RULES) return RULES; const r=await fetch('rules.json'); const R=await r.json(); let X=null;
   try{ X=await (await fetch('subclasses.json')).json() }catch(e){}
+  try{ const FX=await (await fetch('feats-extra.json')).json(); R.feats=R.feats.map(f=>Object.assign({src:'SRD 5.2.1'},f)).concat(FX) }catch(e){}
   Object.entries(R.classes).forEach(([k,cl])=>{ cl.subs=[...(cl.sub?[Object.assign({src:'SRD 5.2.1'},cl.sub)]:[]),...((X&&X.classes[k])||[])] });
   RULES=R; return RULES; }
 const findSub=(R,n)=>R&&n?(R.subs||[]).find(s=>s.name.toLowerCase()===n.toLowerCase()):null;
@@ -595,11 +596,11 @@ function choiceHTML(c,p,ch){
   if(ch.t==='asi'){ const feats=RULES.feats.filter(f=>(ch.boon?f.cat==='epic boon':(f.cat==='general'||f.cat==='origin'))&&f.name!=='Ability Score Improvement'&&(f.rep||!hasFeat(c,f.name)));
     return `<div class="card"><h2>${ch.boon?'EPIC BOON':'ABILITY SCORE IMPROVEMENT / FEAT'}</h2>
      ${ch.boon?'':pickRow('asi','asi2',lu.asi==='asi2','+2 to one ability')+(lu.asi==='asi2'?abSel('a1',lu.a1):'')+pickRow('asi','asi11',lu.asi==='asi11','+1 to two abilities')+(lu.asi==='asi11'?`<div class="g2">${abSel('a1',lu.a1)}${abSel('a2',lu.a2)}</div>`:'')}
-     ${feats.map(f=>pickRow('asi','feat:'+f.name,lu.asi==='feat:'+f.name,f.name,(f.cat==='origin'?'Origin feat':f.cat==='epic boon'?'Epic Boon':'General feat')+(f.pre?' · Prerequisite: '+f.pre:''),f.text)+(lu.asi==='feat:'+f.name&&f.ab.length?`<div class="fld"><label>+1 from this feat (max ${f.max})</label>${abSel('fa',lu.fa,f.ab)}</div>`:'')).join('')}
+     ${feats.map(f=>pickRow('asi','feat:'+f.name,lu.asi==='feat:'+f.name,f.name,(f.cat==='origin'?'Origin feat':f.cat==='epic boon'?'Epic Boon':'General feat')+(f.pre?' · Prerequisite: '+f.pre:'')+(f.src&&f.src!=='SRD 5.2.1'?' · '+f.src:''),f.text)+(lu.asi==='feat:'+f.name&&f.ab.length?`<div class="fld"><label>+1 from this feat (max ${f.max})</label>${abSel('fa',lu.fa,f.ab)}</div>`:'')).join('')}
      ${pickRow('asi','__other',lu.asi==='__other','Another feat (from your book)','Type its name below')}
      ${lu.asi==='__other'?`<input data-lut="featOther" placeholder="Feat name" value="${esc(lu.featOther||'')}">`:''}</div>`; }
   if(ch.t==='fs'){ const fs=RULES.feats.filter(f=>f.cat==='fighting style'&&!hasFeat(c,f.name));
-    return `<div class="card"><h2>FIGHTING STYLE</h2>${fs.map(f=>pickRow('fs',f.name,lu.fs===f.name,f.name,'',f.text)).join('')}</div>`; }
+    return `<div class="card"><h2>FIGHTING STYLE</h2>${fs.map(f=>pickRow('fs',f.name,lu.fs===f.name,f.name,f.src&&f.src!=='SRD 5.2.1'?f.src:'',f.text)).join('')}</div>`; }
   if(ch.t==='inv'){ const known=n=>hasFeat(c,n); const sel=lu.inv;
     const rows=RULES.inv.map(i=>{ let dis='';
       if(i.lvl>p.nl) dis='Level '+i.lvl+'+'; else if(i.req&&!known(i.req)&&!sel.includes(i.req)) dis='Needs '+i.req; else if(known(i.name)&&!i.rep) dis='✓ Known';

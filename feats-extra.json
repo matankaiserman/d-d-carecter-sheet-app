@@ -1,0 +1,978 @@
+[
+{
+"name": "Crafter",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Tool Proficiency: three Artisan's Tools of your choice.\nDiscount: nonmagical items you buy cost you 20% less.\nFast Crafting: when you finish a Long Rest, you can craft one simple piece of gear (from the list in the book) using Artisan's Tools you're proficient with; it lasts until your next Long Rest.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Healer",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Battle Medic: with a Healer's Kit, take the Utilize action and spend one use of the kit: a creature within 5 ft can spend one of its Hit Point Dice; you roll it and it regains that many HP + your PB.\nHealing Rerolls: when you roll dice to restore HP (spell or this feat), you can reroll any die that shows a 1 and must use the new roll.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Lucky",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "You have Luck Points equal to your PB, regained on a Long Rest.\n• Advantage: spend 1 to give yourself Advantage on a D20 Test.\n• Disadvantage: when a creature rolls a d20 to attack you, spend 1 to give it Disadvantage.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Musician",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Proficiency with three Musical Instruments.\nEncouraging Song: when you finish a Short or Long Rest, play a song and give Heroic Inspiration to a number of allies equal to your PB who hear it.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Tavern Brawler",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Enhanced Unarmed Strike: your Unarmed Strikes deal 1d4 + STR mod Bludgeoning.\nDamage Rerolls: when you roll Unarmed Strike damage, reroll 1s once.\nImprovised Weaponry: proficiency with improvised weapons.\nPush: once per turn, when you hit with an Unarmed Strike as part of the Attack action, you can also push the target 5 ft away.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Tough",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Your HP maximum increases by 2 × your character level when you take this feat, and by 2 more every time you gain a level.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Actor",
+"cat": "general",
+"pre": "Level 4+, CHA 13+",
+"lvl": 4,
+"ab": [
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA (max 20).\n\nImpersonation: while disguised as a real or fictional person, Advantage on CHA (Deception/Performance) checks to convince others you're that person.\nMimicry: you can mimic sounds and other people's speech; a listener needs a WIS (Insight) check vs DC 8 + CHA mod + PB to tell it's fake.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Athlete",
+"cat": "general",
+"pre": "Level 4+, STR or DEX 13+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nClimb Speed equal to your Speed. Standing up from Prone costs only 5 ft of movement. You can make a running jump after moving only 5 ft.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Charger",
+"cat": "general",
+"pre": "Level 4+, STR or DEX 13+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nImproved Dash: when you Dash, your Speed increases by 10 ft for that action.\nCharge Attack: if you move at least 10 ft in a straight line toward a target right before hitting it with a melee attack as part of the Attack action, choose: +1d8 damage, or push it up to 10 ft (Large or smaller). Once per turn.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Chef",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"con",
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CON/WIS (max 20).\n\nProficiency with Cook's Utensils.\nReplenishing Meal: during a Short Rest you can cook for up to 4 + PB creatures; each regains an extra 1d8 HP when it spends Hit Point Dice in that rest.\nBolstering Treats: with an hour of work (or when you finish a Long Rest) make treats equal to your PB; a creature can eat one as a Bonus Action to gain Temporary HP equal to your PB. Treats go stale after 8 hours.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Crossbow Expert",
+"cat": "general",
+"pre": "Level 4+, DEX 13+",
+"lvl": 4,
+"ab": [
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX (max 20).\n\nIgnore the Loading property of crossbows. Being within 5 ft of an enemy doesn't give you Disadvantage on crossbow attacks. When you make the extra attack from two-weapon fighting with a Light crossbow, you add your ability modifier to its damage.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Crusher",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/CON (max 20).\n\nPush: once per turn, when you hit with Bludgeoning damage, move the target 5 ft to a space within reach (if it's no more than one size larger than you).\nEnhanced Critical: when you score a Critical Hit with Bludgeoning damage, attack rolls against that creature have Advantage until the start of your next turn.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Defensive Duelist",
+"cat": "general",
+"pre": "Level 4+, DEX 13+",
+"lvl": 4,
+"ab": [
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX (max 20).\n\nWhile holding a Finesse weapon, when another creature hits you with a melee attack, you can use your Reaction to add your PB to your AC, possibly turning it into a miss. The bonus lasts until the start of your next turn.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Dual Wielder",
+"cat": "general",
+"pre": "Level 4+, STR or DEX 13+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nEnhanced Dual Wielding: when you take the Attack action and attack with a Light weapon, you can make the extra Bonus Action attack with a different melee weapon even if it isn't Light (but not Two-Handed).\nQuick Draw: draw or stow two one-handed weapons at once.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Durable",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CON (max 20).\n\nDefy Death: Advantage on Death Saving Throws.\nSpeedy Recovery: as a Bonus Action, spend one Hit Point Die, roll it and regain that many HP.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Elemental Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting or Pact Magic",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": true,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nChoose Acid, Cold, Fire, Lightning or Thunder. Your spells ignore Resistance to that damage type, and when you roll damage of that type for a spell, treat any 1 on a die as a 2. You can take this feat more than once with a different type.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Fey Touched",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nYou always have Misty Step and one level 1 Divination or Enchantment spell of your choice prepared. You can cast each once per Long Rest without a slot, and also with slots. The ability you raise with this feat is your spellcasting ability for them.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Great Weapon Master",
+"cat": "general",
+"pre": "Level 4+, STR 13+",
+"lvl": 4,
+"ab": [
+"str"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR (max 20).\n\nHeavy Weapon Mastery: when you hit with a Heavy weapon as part of the Attack action, add your PB to the damage.\nHew: right after you score a Critical Hit with a melee weapon or drop a creature to 0 HP with one, you can make one attack with the same weapon as a Bonus Action.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Heavily Armored",
+"cat": "general",
+"pre": "Level 4+, Medium armor training",
+"lvl": 4,
+"ab": [
+"str",
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/CON (max 20).\n\nYou gain training with Heavy armor.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Heavy Armor Master",
+"cat": "general",
+"pre": "Level 4+, Heavy armor training",
+"lvl": 4,
+"ab": [
+"str",
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/CON (max 20).\n\nWhile wearing Heavy armor, Bludgeoning, Piercing and Slashing damage you take from attacks is reduced by your PB.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Inspiring Leader",
+"cat": "general",
+"pre": "Level 4+, WIS or CHA 13+",
+"lvl": 4,
+"ab": [
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to WIS/CHA (max 20).\n\nWhen you finish a Short or Long Rest, give an inspiring speech: up to six allies (you included) within 30 ft gain Temporary HP equal to your character level + the modifier of the ability you raised with this feat.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Keen Mind",
+"cat": "general",
+"pre": "Level 4+, INT 13+",
+"lvl": 4,
+"ab": [
+"int"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT (max 20).\n\nLore Knowledge: proficiency in one of Arcana, History, Investigation, Nature or Religion (Expertise if already proficient).\nQuick Study: you can take the Study action as a Bonus Action.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Lightly Armored",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nYou gain training with Light armor and Shields.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Mage Slayer",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nConcentration Breaker: when you damage a creature that is concentrating, it has Disadvantage on the save to keep Concentration.\nGuarded Mind: if you fail an INT, WIS or CHA save, you can succeed instead. Once per Short or Long Rest.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Martial Weapon Training",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nYou gain proficiency with Martial weapons.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Medium Armor Master",
+"cat": "general",
+"pre": "Level 4+, Medium armor training",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nWhile wearing Medium armor, you can add up to +3 (instead of +2) from DEX to your AC.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Moderately Armored",
+"cat": "general",
+"pre": "Level 4+, Light armor training",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nYou gain training with Medium armor and Shields.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Mounted Combatant",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX/WIS (max 20).\n\nMounted Strike: while mounted, Advantage on attacks against unmounted creatures within 5 ft of your mount that are smaller than it.\nLeap Aside: when your mount makes a DEX save for half damage, it takes none on a success and half on a failure.\nVeer: while mounted, you can make an attack that hits your mount hit you instead.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Observant",
+"cat": "general",
+"pre": "Level 4+, INT or WIS 13+",
+"lvl": 4,
+"ab": [
+"int",
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS (max 20).\n\nKeen Observer: proficiency in one of Insight, Investigation or Perception (Expertise if already proficient).\nQuick Search: you can take the Search action as a Bonus Action.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Piercer",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nPuncture: once per turn, when you hit with Piercing damage, reroll one of the damage dice and use either result.\nEnhanced Critical: when you score a Critical Hit with Piercing damage, roll one extra damage die.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Poisoner",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"dex",
+"int"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX/INT (max 20).\n\nPotent Poison: your poison damage ignores Resistance to Poison.\nBrew Poison: proficiency with the Poisoner's Kit; with 1 hour of work and 50 GP of materials, make doses equal to your PB. As a Bonus Action, coat a weapon or ammunition; a creature hit by it makes a CON save (DC 8 + mod + PB) or takes 2d8 Poison damage and is Poisoned until the end of your next turn.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Polearm Master",
+"cat": "general",
+"pre": "Level 4+, STR or DEX 13+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nPole Strike: right after you attack with a Quarterstaff, Spear, or a Heavy weapon with Reach, you can make a Bonus Action attack with the other end (1d4 Bludgeoning).\nReactive Strike: while holding such a weapon, you can make an Opportunity Attack when a creature enters your reach.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Resilient",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": true,
+"text": "+1 to any ability (max 20).\n\nChoose the ability you raise: you gain saving throw proficiency in it.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Ritual Caster",
+"cat": "general",
+"pre": "Level 4+, INT, WIS or CHA 13+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nRitual Spells: choose level 1 spells with the Ritual tag, a number equal to your PB; they're always prepared and you can cast them as Rituals. You learn another one each time your PB increases.\nQuick Ritual: once per Long Rest, cast one of these rituals in its normal casting time without a slot.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Sentinel",
+"cat": "general",
+"pre": "Level 4+, STR or DEX 13+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nGuardian: right after a creature within 5 ft of you takes the Disengage action or hits a target other than you, you can make an Opportunity Attack against it.\nHalt: when you hit with an Opportunity Attack, the creature's Speed becomes 0 for the rest of the turn.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Shadow Touched",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nYou always have Invisibility and one level 1 Illusion or Necromancy spell of your choice prepared. You can cast each once per Long Rest without a slot, and also with slots. The ability you raise is your spellcasting ability for them.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Sharpshooter",
+"cat": "general",
+"pre": "Level 4+, DEX 13+",
+"lvl": 4,
+"ab": [
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX (max 20).\n\nYour ranged weapon attacks ignore Half and Three-Quarters Cover. Being within 5 ft of an enemy doesn't give you Disadvantage on ranged weapon attacks. Attacking at long range doesn't give you Disadvantage.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Shield Master",
+"cat": "general",
+"pre": "Level 4+, Shield training",
+"lvl": 4,
+"ab": [
+"str"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR (max 20).\n\nShield Bash: when you hit with a melee weapon as part of the Attack action, you can bash with your Shield: the target makes a STR save or is pushed 5 ft or knocked Prone (your choice). Once per turn.\nInterpose Shield: when you make a DEX save for half damage while holding a Shield, you take none on a success.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Skill Expert",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to any ability (max 20).\n\nProficiency in one skill of your choice, and Expertise in one skill you're proficient in.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Skulker",
+"cat": "general",
+"pre": "Level 4+, DEX 13+",
+"lvl": 4,
+"ab": [
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX (max 20).\n\nBlindsight 10 ft.\nFog of War: when you take the Hide action in combat, you have Advantage on the DEX (Stealth) check.\nSniper: if you're hidden and miss with an attack roll, the attack doesn't reveal where you are.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Slasher",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nHamstring: once per turn, when you hit with Slashing damage, reduce the target's Speed by 10 ft until the start of your next turn.\nEnhanced Critical: when you score a Critical Hit with Slashing damage, the target has Disadvantage on attack rolls until the start of your next turn.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Speedy",
+"cat": "general",
+"pre": "Level 4+, DEX or CON 13+",
+"lvl": 4,
+"ab": [
+"dex",
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX/CON (max 20).\n\nYour Speed increases by 10 ft. When you Dash, Difficult Terrain doesn't cost you extra movement this turn. Opportunity Attacks against you have Disadvantage.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Spell Sniper",
+"cat": "general",
+"pre": "Level 4+, Spellcasting or Pact Magic",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nYour spell attacks ignore Half and Three-Quarters Cover. Being within 5 ft of an enemy doesn't give you Disadvantage on spell attack rolls. Spells with an attack roll and a range of 10 ft or more get +60 ft range.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Telekinetic",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nYou know Mage Hand (no components needed, can be Invisible, +30 ft range).\nTelekinetic Shove: Bonus Action, a creature within 30 ft makes a STR save (DC 8 + mod + PB) or is moved 5 ft toward or away from you.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Telepathic",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nYou can speak telepathically to any creature you can see within 60 ft (it needs to know a language to understand).\nYou always have Detect Thoughts prepared and can cast it once per Long Rest without a slot or components (and with slots).",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "War Caster",
+"cat": "general",
+"pre": "Level 4+, Spellcasting or Pact Magic",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nConcentration: Advantage on CON saves to keep Concentration.\nReactive Spell: when a creature provokes an Opportunity Attack from you, you can cast a spell (casting time: an action, targeting only it) instead.\nSomatic Components: you can do Somatic components with weapons or a Shield in your hands.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Weapon Master",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to STR/DEX (max 20).\n\nYou can use the Mastery property of one kind of Simple or Martial weapon of your choice. You can change the choice after a Long Rest.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Blind Fighting",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "You have Blindsight with a range of 10 ft.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Dueling",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "+2 to damage rolls with a melee weapon held in one hand when you hold no other weapons.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Interception",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "When a creature you can see hits another creature within 5 ft of you, you can use your Reaction to reduce the damage by 1d10 + your PB. You must be holding a Shield or a Simple or Martial weapon.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Protection",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "When a creature you can see attacks a target other than you within 5 ft of you, you can use your Reaction to give Disadvantage to that attack and to other attacks against that target until the start of your next turn, while you stay within 5 ft of it. You must be holding a Shield.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Thrown Weapon Fighting",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "When you hit with a ranged attack using a weapon with the Thrown property, +2 to the damage roll.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Unarmed Fighting",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Your Unarmed Strikes deal 1d6 + STR mod Bludgeoning (1d8 if you hold no weapons or Shield). At the start of each of your turns, deal 1d4 Bludgeoning to one creature you're Grappling.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Boon of Energy Resistance",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nResistance to two of: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic, Radiant, Thunder (change after a Long Rest). When you take damage of one of those types, you can use your Reaction to make a creature within 60 ft make a DEX save or take 2d12 + CON mod damage of that type.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Boon of Fortitude",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nYour HP maximum increases by 40. When you regain HP, you can add your CON mod to it (once per turn).",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Boon of Recovery",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nLast Stand: when you'd drop to 0 HP, you drop to 1 HP instead and regain HP equal to half your maximum. Once per Long Rest.\nRecover Vitality: you have a pool of ten d10s; as a Bonus Action spend some of them to regain HP. Refills on a Long Rest.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Boon of Skill",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nProficiency in all skills, and Expertise in one skill of your choice.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Boon of Speed",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nYour Speed increases by 30 ft.\nEscape Artist: as a Bonus Action, take the Disengage action, which also ends the Grappled condition on you.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Boundless Reserves",
+"cat": "general",
+"pre": "Level 4+, Wisdom 13 or higher and the Ki class feature",
+"lvl": 4,
+"ab": [
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "You have learned to harness your inner vitality to replenish your ki. You gain the following benefits:\n• Increase your Wisdom score by 1, to a maximum of 20.\n• When you start your turn and have no ki points remaining, you can use a reaction to spend one Hit Die. Roll the die and add your Constitution modifier to it. You regain expended ki points equal to up to half the total (minimum of 1). You can never have more ki points than the maximum for your level. Hit Dice spent using this feat can't be used to regain hit points during a short rest. You regain spent Hit Dice as normal.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Diehard",
+"cat": "general",
+"pre": "Level 4+, Constitution 13 or higher",
+"lvl": 4,
+"ab": [
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "You are difficult to wear down and kill. You gain the following benefits:\n• Increase your Constitution score by 1, up to a maximum of 20.\n• You have advantage on saving throws against effects that cause you to suffer a level of exhaustion.\n• You have advantage on death saving throws.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Floriographer",
+"cat": "general",
+"pre": "Level 4+, Proficiency in one of the following skills: Arcana, History, or Nature",
+"lvl": 4,
+"ab": [
+"int",
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "You have studied the secret language of Floriography. You gain the following benefits:\n• Increase your Intelligence or Wisdom score by 1, to a maximum of 20.\n• You learn Floriography, the language of flowers. Similar to Druidic and Thieves' Cant, Floriography is a secret language often used to communicate subtle ideas, symbolic meaning, and even basic messages. Floriography is conveyed through the combinations of colors, styles, and even types of flowers in bouquets, floral arrangements, and floral illustrations, often with a gift-giving component.\n• Your fluency with the subtle messages in floral displays gives you a keen eye for discerning subtle or hidden messages elsewhere. You have advantage on Intelligence (Investigation) and Wisdom (Insight) checks to notice and discern hidden messages of a visual nature, such as the runes of a magic trap or the subtle hand signals passing between two individuals.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Forest Denizen",
+"cat": "general",
+"pre": "Level 4+, N/A",
+"lvl": 4,
+"ab": [
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "You are familiar with the ways of the forest. You gain the following benefits:\n• Increase your Wisdom score by 1, to a maximum of 20.\n• You can discern if a plant or fungal growth is safe to eat.\n• You learn to speak, read, and write Sylvan.\n• You have advantage on Strength (Athletics) and Dexterity (Acrobatics) checks you make to escape from being grappled or restrained as long as you are being grappled or restrained by nonmagical vegetation or a beast's action such as a giant frog's bite or a spider's web.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Friend of the Forest",
+"cat": "general",
+"pre": "Level 4+, N/A",
+"lvl": 4,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "After spending some time in forests, you have attuned yourself to the ways of the woods and the creatures in it.\n• You learn the treeheal (see the Magic and Spells chapter) cantrip and two other druid cantrips of your choice.\n• You also learn the speak with animals spell and can cast it once without expending a spell slot. Once you cast it, you must finish a short or long rest before you can cast it in this way again. Your spellcasting ability for these spells is Wisdom.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Giant Foe",
+"cat": "general",
+"pre": "Level 4+, A Small or smaller race",
+"lvl": 4,
+"ab": [
+"str"
+],
+"max": 20,
+"rep": false,
+"text": "Your experience fighting giants, such as ogres, trolls, and frost giants, has taught you how to avoid their deadliest blows and how to wield mighty weapons to better combat them. You gain the following benefits:\n• Increase your Strength score by 1, to a maximum of 20.\n• If you normally have disadvantage on attack rolls made with weapons with the Heavy property due to your size, you don't have disadvantage on those attack rolls.\n• When a giant attacks you, any critical hit from it against you becomes a normal hit.\n• Whenever you make an Intelligence (History) check related to the culture or origins of a giant, you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Harrier",
+"cat": "general",
+"pre": "Level 4+, The Shadow Traveler shadow fey trait or the ability to cast the misty step spell",
+"lvl": 4,
+"ab": [
+"str",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "You have learned to maximize the strategic impact of your misty step. You appear in a flash and, while your foe is disoriented, attack with deadly precision. You gain the following benefits:\n• Increase your Strength or Dexterity score by 1, to a maximum of 20.\n• When you use your Shadow Traveler trait or cast misty step, you have advantage on the next attack you make before the end of your turn.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Inner Resilience",
+"cat": "general",
+"pre": "Level 4+, Wisdom 13 or higher",
+"lvl": 4,
+"ab": [
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "Your internal discipline gives you access to a small pool of ki points. You gain the following benefits:\n• Increase your Wisdom score by 1, to a maximum of 20\n• You have 3 ki points, which you can spend to fuel the Patient Defense or Step of the Wind features from the monk class. When you spend a ki point, it is unavailable until you finish a short or long rest, at the end of which you draw all of your expended ki back into yourself. You must spend at least 30 minutes of the rest meditating to regain your ki points\n• If you already have ki points, your ki point maximum increases by 3 instead.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Part of the Pack",
+"cat": "general",
+"pre": "Level 4+, Proficiency in the Animal Handling skill",
+"lvl": 4,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Wolves are never seen to be far from your side and consider you to be a packmate. You gain the following benefits:\n• Through growls, barks, and gestures, you can communicate simple ideas with canines. For the purposes of this feat, a \"canine\" is any beast with dog or wolf-like features. You can understand them in return, though this is often limited to knowing the creature's current or most recent state, such as \"hungry\", \"content\", or \"in danger.\"\n• As an action, you can howl to summon a wolf to assist you. The wolf appears in 1d4 rounds and remains within 50 feet of you until 1 hour elapses or until it dies, whichever occurs first. You can't control the wolf, but it doesn't attack you or your companions. It acts on its own initiative, and it attacks creatures attacking you or your companions. If you are 5th level or higher, your howl summons a number of wolves equal to your proficiency bonus. When your howl summons multiple wolves, you have a 50 percent chance that one of the wolves is a dire wolf instead. Your summoned pack can have no more than one dire wolf. While at least one wolf is with you, you have advantage on Wisdom (Survival) checks to hunt for food or to find shelter. At the GM's discretion, you may not be able to summon a wolf or multiple wolves if you are indoors or in a region where wolves aren't native, such as the middle of the sea. Once you have howled to summon a wolf or wolves with this feat, you must finish a long rest before you can do so again.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Rimecaster",
+"cat": "general",
+"pre": "Level 4+, A race or background from a cold climate and the ability to cast at least one spell",
+"lvl": 4,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "You are from an area with a cold climate and have learned to adapt your magic to reflect your heritage. You gain the following benefits:\n• When you cast a spell that deals damage, you can use a reaction to change the type of damage the spell deals to cold damage.\n• When you cast a spell that deals cold damage, you gain resistance to cold damage until the start of your next turn. If you already have resistance to cold damage, you are immune to cold damage until the start of your next turn instead.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Sorcerous Vigor",
+"cat": "general",
+"pre": "Level 4+, Charisma 13 or higher and the Sorcery Points class feature",
+"lvl": 4,
+"ab": [
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "When your magical reserves are low, you can call on your lifeforce to fuel your magic.\n• Increase your Charisma score by 1, to a maximum of 20.\n• When you start your turn and have no sorcery points remaining, you can use a reaction to spend one Hit Die. Roll the die and add your Constitution modifier to it. You regain expended sorcery points equal to up to half the total (minimum of 1). You can never have more sorcery points than the maximum for your level. Hit Dice spent using this feat can't be used to regain hit points during a short rest. You regain spent Hit Dice as normal.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Stalker",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "You are an expert at hunting prey. You are never more at home than when on a hunt, and your quarry rarely escapes you. You gain the following benefits:\n• You gain proficiency in the Stealth and Survival skills.\n• You have advantage on Wisdom (Survival) checks made to track a creature you have seen in the past 24 hours.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Stunning Sniper",
+"cat": "general",
+"pre": "Level 4+, Proficiency with a ranged weapon",
+"lvl": 4,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "You have mastered the use of ranged weapons to cripple your target from a distance.\n• When you score a critical hit on a ranged attack roll, you can stun the target until the start of your next turn instead of doubling the damage.",
+"src": "Tome of Heroes (Kobold Press) · 2014-era 5e"
+},
+{
+"name": "Rapid Drinker",
+"cat": "general",
+"pre": "Level 4+, N/A",
+"lvl": 4,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Through a lifestyle of hard, competitive drinking, you’ve learned how to quaff drinks at an incredibly accelerated pace. You gain the following benefits:\n• You can drink a potion as a Bonus action, instead of as an action.\n• You have advantage on any saving throws triggered by ingesting an alcoholic or dangerous substance.",
+"src": "Tal'Dorei Campaign Setting (Green Ronin) · 2014-era 5e"
+}
+]
