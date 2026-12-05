@@ -431,16 +431,17 @@ function rSpells(c){
   h+=`</div>`;
   const by={}; c.spells.forEach(s=>(by[s.lvl]=by[s.lvl]||[]).push(s));
   Object.keys(by).sort((a,b)=>a-b).forEach(l=>{
-    h+=`<div class="card"><h2>${l==0?'CANTRIPS':'LEVEL '+l}</h2>`+by[l].map(s=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleSpell" data-id="${s.id}"><div class="nm" dir="auto">${esc(s.name)}${s.conc?'<span class="tag c">C</span>':''}${s.ritual?'<span class="tag r">R</span>':''}${s.lvl>0&&s.prep?'<span class="tag p">P</span>':''}</div><div class="meta">${esc(s.time)} · ${esc(s.range)}${s.comp?' · '+esc(s.comp):''}</div></div>${pencil('editSpell','data-id="'+s.id+'"')}</div>${openSpell[s.id]?`<div class="meta">${esc(s.comp||'')} · Duration: ${esc(s.dur||'—')}</div><div class="desc" dir="auto">${esc(s.desc)}</div>${s.lvl>0?`<button class="btn g sm mt" data-a="prepToggle" data-id="${s.id}">${s.prep?'Unprepare':'Mark as prepared'}</button>`:''}`:''}</div>`).join('')+`</div>`;
+    h+=`<div class="card"><h2>${l==0?'CANTRIPS':'LEVEL '+l}</h2>`+by[l].map(s=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleSpell" data-id="${s.id}"><div class="nm" dir="auto">${esc(s.name)}${s.conc?'<span class="tag c">C</span>':''}${s.ritual?'<span class="tag r">R</span>':''}${s.always?'<span class="tag p">★</span>':s.lvl>0&&s.prep?'<span class="tag p">P</span>':''}</div><div class="meta">${esc(s.time)} · ${esc(s.range)}${s.comp?' · '+esc(s.comp):''}</div></div>${pencil('editSpell','data-id="'+s.id+'"')}</div>${openSpell[s.id]?`<div class="meta">${esc(s.comp||'')} · Duration: ${esc(s.dur||'—')}</div><div class="desc" dir="auto">${esc(s.desc)}</div>${s.lvl>0?`<button class="btn g sm mt" data-a="prepToggle" data-id="${s.id}">${s.prep?'Unprepare':'Mark as prepared'}</button>`:''}`:''}</div>`).join('')+`</div>`;
   });
   if(!c.spells.length) h+=`<div class="card muted">No spells yet.</div>`;
   h=h.replace('<h2>SPELLCASTING','<button class="btn w mb" data-a="picker">✨ Choose spells from the list</button><h2>SPELLCASTING');
   if(editing) h+=`<button class="add" data-a="addSpell">+ Add a custom spell by hand</button>`;
-  else h+=`<div class="muted" style="text-align:center">Tap a spell to read it · C = Concentration · R = Ritual · P = Prepared</div>`;
+  else h+=`<div class="muted" style="text-align:center">Tap a spell to read it · C = Concentration · R = Ritual · P = Prepared · ★ = always prepared (subclass)</div>`;
   return h;
 }
 function rFeatures(c){
-  let h='';
+  let h=''; const Sx=RULES&&RULES.classes[clsKey(c)]&&findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim());
+  if(Sx&&!Sx.stub&&((Sx.picks||[]).length||Sx.spells)) { const todo=(Sx.picks||[]).some(P=>pickNeed(P,num(c.level),true)>((c.subPicks||{})[P.id]||[]).length); h+=`<button class="btn ${todo?'':'g'} w mb" data-a="subsheet">⚙ ${esc(Sx.name)}: choices & spells${todo?' — choice needed!':''}</button>` }
   FEAT_CATS.forEach(([k,l])=>{const list=c.features.filter(f=>(f.cat||'other')===k); if(!list.length) return;
     h+=`<div class="card"><h2>${l.toUpperCase()}</h2>`+list.map(f=>`<div class="item"><div class="hd"><div class="nm" dir="auto">${esc(f.title)}</div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
   if(!c.features.length) h+=`<div class="card muted">No features yet. Tap ✎ Edit to add some.</div>`;
@@ -530,11 +531,22 @@ let RULES=null;
 async function loadRules(){ if(RULES) return RULES; const r=await fetch('rules.json'); const R=await r.json(); let X=null;
   try{ X=await (await fetch('subclasses.json')).json() }catch(e){}
   try{ const FX=await (await fetch('feats-extra.json')).json(); R.feats=R.feats.map(f=>Object.assign({src:'SRD 5.2.1'},f)).concat(FX) }catch(e){}
-  Object.entries(R.classes).forEach(([k,cl])=>{ cl.subs=[...(cl.sub?[Object.assign({src:'SRD 5.2.1'},cl.sub)]:[]),...((X&&X.classes[k])||[])] });
+  Object.entries(R.classes).forEach(([k,cl])=>{ cl.subs=[...(cl.sub?[Object.assign({src:'SRD 5.2.1'},cl.sub)]:[]),...((X&&X.classes[k])||[])]; const pt=(X&&X.patch&&X.patch[k])||{}; cl.subs.forEach(s=>{ if(pt[s.name]) Object.assign(s,pt[s.name]) }) });
   RULES=R; return RULES; }
 const findSub=(R,n)=>R&&n?(R.subs||[]).find(s=>s.name.toLowerCase()===n.toLowerCase()):null;
 const resEval=(f,c,pb,lvl)=>{ if(f==null) return 0; if(f==='pb') return pb; let e=String(f).replace(/\b(str|dex|con|int|wis|cha)\b/g,a=>Math.max(1,am(c,a))).replace(/\bpb\b/g,pb).replace(/\blvl\b/g,lvl);
   if(!/^[\d+\-*\/()<>=\s.]+$/.test(e)) return num(f); try{ return Math.max(0,Math.floor(Number(Function('return ('+e+')')()))) }catch(x){ return num(f) } };
+const pickNeed=(P,nl,isNew)=>{ let n=0; if(isNew){ if(P.lvl<=nl) n+=P.n; Object.entries(P.per||{}).forEach(([l,x])=>{ if(+l<=nl&&P.lvl<=nl) n+=x }) } else { if(P.lvl===nl) n+=P.n; n+=(P.per||{})[nl]||0 } return n };
+const subSpellNames=(S,c,lvl)=>{ const out=[]; const add=o=>Object.entries(o||{}).forEach(([l,a])=>{ if(+l<=lvl) out.push(...a) }); add(S.spells); (S.picks||[]).forEach(P=>((c.subPicks||{})[P.id]||[]).forEach(nm=>{ const o=P.opts.find(x=>x.name===nm); if(o) add(o.spells) })); return [...new Set(out)] };
+function syncSubSpells(c,S,lvl){ if(!S||S.stub) return 0; const want=subSpellNames(S,c,lvl), tag='('+S.name+')'; let n=0;
+  c.spells=c.spells.filter(x=>!(x.always&&(x.desc||'').includes(tag)&&!want.some(w=>w.toLowerCase()===(x.name||'').toLowerCase())));
+  want.forEach(nm=>{ const e=c.spells.find(x=>(x.name||'').toLowerCase()===nm.toLowerCase()); if(e){ if(!e.always){ e.always=true; e.prep=true; e.desc='Always prepared '+tag+'.\n\n'+(e.desc||'') } return }
+    const x=(SPELLDB||[]).find(y=>y[0].toLowerCase()===nm.toLowerCase());
+    c.spells.push(x?{id:uid(),lvl:x[1],name:x[0],time:x[4],range:x[5],comp:x[6],dur:x[7],conc:!!x[8],ritual:!!x[9],prep:true,always:true,desc:'Always prepared '+tag+'.\n\n'+x[10]}:{id:uid(),lvl:1,name:nm,time:'',range:'',comp:'',dur:'',conc:false,ritual:false,prep:true,always:true,desc:'Always prepared '+tag+'. Add the text from your book with ✎ Edit.'}); n++ }); return n }
+function setSubPick(c,S,P,names){ c.subPicks=c.subPicks||{}; const old=c.subPicks[P.id]||[]; c.subPicks[P.id]=names;
+  c.features=c.features.filter(f=>!(old.includes((f.title||'').slice(P.label.length+2))&&(f.title||'').startsWith(P.label+': ')&&!names.includes((f.title||'').slice(P.label.length+2))));
+  names.filter(n=>!old.includes(n)||!c.features.some(f=>f.title===P.label+': '+n)).forEach(n=>{ const o=P.opts.find(x=>x.name===n); if(!c.features.some(f=>f.title===P.label+': '+n)) c.features.push({id:uid(),cat:'class',title:P.label+': '+n,text:o?o.text:''}) }) }
+const spkHTML=(P,n,known)=>`<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${(lu.sp[P.id]||[]).length}/${n}</span></h2>${P.change==='long'?'<div class="muted mb">You can change this later after a Long Rest (Features tab → Subclass choices).</div>':''}${P.opts.map(o=>pickRow('spk:'+P.id,o.name,(lu.sp[P.id]||[]).includes(o.name),o.name,'',o.text,known.includes(o.name)?'✓ Known':'')).join('')}</div>`;
 const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
@@ -567,6 +579,7 @@ function plan(c){
   // subclass chosen now: features of this level come from the choice (handled at apply)
   const inv=(L1.cs.eldritch_invocations||0)-(L0.cs.eldritch_invocations||0); if(inv>0) p.choices.push({t:'inv',n:inv});
   const wm=(L1.cs.weapon_mastery||0)-(L0.cs.weapon_mastery||0); if(wm>0) p.choices.push({t:'wm',n:wm});
+  if(full) (S.picks||[]).forEach(P=>{ const n=pickNeed(P,nl,false); if(n) p.choices.push({t:'spk',P,n}) });
   if(full) (S.feat[nl]||[]).forEach(f=>{ if(hasFeat(c,f.name)) return; p.add.push({cat:'class',title:f.name+' ('+S.name+')',text:f.text}); if(/Fighting Style/.test(f.name)) p.choices.push({t:'fs'}) });
   // spells
   if(L1.slots){ if(k==='warlock'){const t=L1.slots.reduce((a,b)=>a+b,0),lv=L1.slots.findIndex(x=>x>0)+1; if(t!==c.pact.t||lv!==c.pact.lvl) p.changes.push(`Pact slots: ${t} × level ${lv}`); p.pact={t,lv}}
@@ -595,7 +608,7 @@ function choiceHTML(c,p,ch){
   if(ch.t==='sub'){ return `<div class="card"><h2>CHOOSE YOUR SUBCLASS</h2>
      ${(R.subs||[]).map(s=>pickRow('sub',s.name,lu.sub===s.name,s.name,s.src+(s.stub?' · add the rules text from your book':''),s.stub?'':[s.desc,...subAll(s).map(([l,f])=>'Lvl '+l+(l>p.nl?' (later)':'')+' · '+f.name+': '+f.text)].filter(Boolean).join('\n\n'))).join('')}
      ${pickRow('sub','__other',lu.sub==='__other','Another subclass (from your book)','Type its name below')}
-     ${lu.sub==='__other'?`<input data-lut="subOther" placeholder="e.g. Great Old One Patron" value="${esc(lu.subOther||'')}">`:''}</div>`; }
+     ${lu.sub==='__other'?`<input data-lut="subOther" placeholder="e.g. Great Old One Patron" value="${esc(lu.subOther||'')}">`:''}</div>${(()=>{ const S=lu.sub&&lu.sub!=='__other'&&findSub(R,lu.sub); return S&&!S.stub?(S.picks||[]).map(P=>{ const n=pickNeed(P,p.nl,true); return n?spkHTML(P,n,[]):'' }).join(''):'' })()}`; }
   if(ch.t==='asi'){ const feats=RULES.feats.filter(f=>(ch.boon?f.cat==='epic boon':(f.cat==='general'||f.cat==='origin'))&&f.name!=='Ability Score Improvement'&&(f.rep||!hasFeat(c,f.name)));
     return `<div class="card"><h2>${ch.boon?'EPIC BOON':'ABILITY SCORE IMPROVEMENT / FEAT'}</h2>
      ${ch.boon?'':pickRow('asi','asi2',lu.asi==='asi2','+2 to one ability')+(lu.asi==='asi2'?abSel('a1',lu.a1):'')+pickRow('asi','asi11',lu.asi==='asi11','+1 to two abilities')+(lu.asi==='asi11'?`<div class="g2">${abSel('a1',lu.a1)}${abSel('a2',lu.a2)}</div>`:'')}
@@ -609,6 +622,7 @@ function choiceHTML(c,p,ch){
       if(i.lvl>p.nl) dis='Level '+i.lvl+'+'; else if(i.req&&!known(i.req)&&!sel.includes(i.req)) dis='Needs '+i.req; else if(known(i.name)&&!i.rep) dis='✓ Known';
       return pickRow('inv',i.name,sel.includes(i.name),i.name,i.pre?'Prerequisite: '+i.pre:'',i.text,dis)}).sort((a,b)=>(a.includes('opacity')?1:0)-(b.includes('opacity')?1:0));
     return `<div class="card"><h2>ELDRITCH INVOCATIONS <span class="tools">${sel.length}/${ch.n}</span></h2><div class="muted mb">Choose ${ch.n}.</div>${rows.join('')}</div>`; }
+  if(ch.t==='spk') return spkHTML(ch.P,ch.n,(c.subPicks||{})[ch.P.id]||[]);
   if(ch.t==='meta'){ return `<div class="card"><h2>METAMAGIC <span class="tools">${lu.meta.length}/${ch.n}</span></h2>${RULES.meta.map(m=>pickRow('meta',m.name,lu.meta.includes(m.name),m.name,'',m.text,hasFeat(c,m.name)?'✓ Known':'')).join('')}</div>`; }
   if(ch.t==='exp'){ const prof=SKILLS.filter(([k])=>num(c.skills[k])===1); const list=prof.length?prof:SKILLS;
     return `<div class="card"><h2>EXPERTISE <span class="tools">${lu.exp.length}/${ch.n}</span></h2><div class="muted mb">Double proficiency in ${ch.n} skills you're proficient in.</div>${list.map(([k,n,a])=>pickRow('exp',k,lu.exp.includes(k),n,a.toUpperCase())).join('')}</div>`; }
@@ -641,6 +655,8 @@ function luValidate(c,p){
     if(ch.t==='asi'){ if(!lu.asi) miss.push('ability score / feat'); else if(lu.asi==='asi2'&&!lu.a1) miss.push('ability for +2'); else if(lu.asi==='asi11'&&(!lu.a1||!lu.a2||lu.a1===lu.a2)) miss.push('two different abilities'); else if(lu.asi==='__other'&&!(lu.featOther||'').trim()) miss.push('feat name');
       else if(lu.asi.startsWith('feat:')){const f=RULES.feats.find(x=>'feat:'+x.name===lu.asi); if(f&&f.ab.length&&!lu.fa) miss.push('ability for the feat\'s +1')} }
     if(ch.t==='fs'&&!lu.fs) miss.push('fighting style');
+    if(ch.t==='spk'&&(lu.sp[ch.P.id]||[]).length!==ch.n) miss.push(`${ch.n} × ${ch.P.label}`);
+    if(ch.t==='sub'&&lu.sub&&lu.sub!=='__other'){ const S=findSub(p.R,lu.sub); if(S&&!S.stub) (S.picks||[]).forEach(P=>{ const n=pickNeed(P,p.nl,true); if(n&&(lu.sp[P.id]||[]).length!==n) miss.push(`${n} × ${P.label}`) }) }
     if(ch.t==='inv'&&lu.inv.length!==ch.n) miss.push(`${ch.n} invocation${ch.n>1?'s':''}`);
     if(ch.t==='meta'&&lu.meta.length!==ch.n) miss.push(`${ch.n} Metamagic options`);
     if(ch.t==='exp'&&lu.exp.length!==ch.n) miss.push(`${ch.n} Expertise skills`);
@@ -684,6 +700,8 @@ function applyLevelUp(force){
     if(ch.t==='wm') lu.wm.forEach(n=>{const w=RULES.weapons.find(x=>x.name===n); addF('class',`Weapon Mastery: ${n} (${w?w.m:''})`,'')});
     if(ch.t==='arc'&&lu.arc){const x=SPELLDB.find(y=>y[0]===lu.arc); if(x&&!hasSpell(c,x[0])) c.spells.push({id:uid(),lvl:x[1],name:x[0],time:x[4],range:x[5],comp:x[6],dur:x[7],conc:!!x[8],ritual:!!x[9],prep:true,desc:'Mystic Arcanum: cast once per Long Rest without a spell slot.\n\n'+x[10]})}
   });
+  { const S=findSub(p.R,(c.subclass||'').trim()); if(S&&!S.stub){ (S.picks||[]).forEach(P=>{ const sel=(lu.sp||{})[P.id]; if(!sel||!sel.length) return; const old=(c.subPicks||{})[P.id]||[]; setSubPick(c,S,P,(P.n===1&&!P.per)?sel.slice(0,1):old.concat(sel.filter(x=>!old.includes(x)))) });
+      const ns=syncSubSpells(c,S,p.nl); if(ns) p.changes.push(ns+' subclass spells added') } }
   // a higher CON modifier raises max HP for every level (2024 rules)
   const dCon=am(c,'con')-conBefore; if(dCon) {c.hp.max+=dCon*p.nl; c.hp.cur+=dCon*p.nl}
   c._undo=snap; closeModal(); save(c); render();
@@ -720,7 +738,7 @@ async function openPicker(){
 }
 function pkRender(){
   const c=C(), k=clsKey(c), lim=prepLimits(c), mine=CLASSES.includes(k);
-  const nC=c.spells.filter(x=>num(x.lvl)===0).length, nP=c.spells.filter(x=>num(x.lvl)>0&&x.prep).length;
+  const nC=c.spells.filter(x=>num(x.lvl)===0&&!x.always).length, nP=c.spells.filter(x=>num(x.lvl)>0&&x.prep&&!x.always).length;
   const h=document.getElementById('pkhead'); if(!h) return;
   h.innerHTML=`${lim?`<div class="res"><div class="t">${esc(c.cls)} ${c.level} · your spells: ${c.spells.length}<span>Cantrips ${nC}/${lim.cant} · Prepared ${nP}/${lim.prep} (spells granted by features don't count)</span></div></div>`:`<div class="muted mb">Your spells: ${c.spells.length}</div>`}
    <div class="pips mb" style="gap:6px">${[['mine',mine?c.cls+' list':null],['all','All classes'],...CLASSES.filter(x=>x!==k).map(x=>[x,x[0].toUpperCase()+x.slice(1)])].filter(x=>x[1]).map(([v,l])=>`<button class="chip ${pk.cls===v?'on':''}" data-a="pkcls" data-k="${v}">${esc(l)}</button>`).join('')}</div>
@@ -859,14 +877,23 @@ const A={
   pksrc:el=>{pk.src=el.dataset.k;pkRender()},
   pkopen:el=>{pkOpen[el.dataset.k]=!pkOpen[el.dataset.k];pkRender()},
   pkadd:el=>pkToggle(el.dataset.k),
+  subsheet:async()=>{ await loadSpells(); const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()); if(!S) return; const L=num(c.level);
+    const body=(S.picks||[]).filter(P=>P.lvl<=L).map(P=>{ const n=pickNeed(P,L,true), cur=(c.subPicks||{})[P.id]||[]; return `<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${cur.length}/${n}</span></h2>${P.change==='long'?'<div class="muted mb">Can be changed after a Long Rest.</div>':''}${P.opts.map(o=>`<div class="item" style="${cur.includes(o.name)?'border-color:var(--accent)':''}"><div class="hd"><div style="flex:1"><div class="nm">${esc(o.name)}</div></div><button class="btn sm ${cur.includes(o.name)?'':'g'}" data-a="subpk" data-id="${P.id}" data-v="${esc(o.name)}">${cur.includes(o.name)?'✓ Chosen':'Choose'}</button></div><div class="desc">${esc(o.text)}</div></div>`).join('')}</div>` }).join('');
+    const sp=subSpellNames(S,c,L); sheet(`<h3>${esc(S.name)}</h3>${body}<div class="card"><h2>ALWAYS-PREPARED SPELLS (${sp.length})</h2><div class="desc">${esc(sp.join(', ')||'— make your choices above')}</div><button class="btn w mt" data-a="subsync">✨ Add them to my spells</button></div><button class="btn o w" data-a="close">Done</button>`) },
+  subpk:el=>{ const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()), P=S.picks.find(x=>x.id===el.dataset.id), v=el.dataset.v, n=pickNeed(P,num(c.level),true);
+    let cur=[...((c.subPicks||{})[P.id]||[])]; const i=cur.indexOf(v); if(i>=0) cur.splice(i,1); else { if(cur.length>=n) cur.shift(); cur.push(v) }
+    setSubPick(c,S,P,cur); syncSubSpells(c,S,num(c.level)); save(c); render(); A.subsheet() },
+  subsync:()=>{ const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()); const n=syncSubSpells(c,S,num(c.level)); save(c); render(); msg(n?`Added ${n} spells ✓`:'Spells already up to date ✓') },
   prepToggle:el=>{const c=C();const sp=findIn(c.spells,el.dataset.id);sp.prep=!sp.prep;save(c);render()},
   levelup:async()=>{closeModal();const c=C();if(num(c.level)>=20)return msg('Already level 20');
     try{await Promise.all([loadRules(),loadSpells()])}catch(e){}
-    const p=plan(c);lu={mode:'avg',roll:0,extra:p.tough?2:0,sub:'',subOther:'',asi:'',a1:'',a2:'',fa:'',featOther:'',fs:'',inv:[],meta:[],exp:[],wm:[],arc:''};luSheet()},
+    const p=plan(c);lu={mode:'avg',roll:0,extra:p.tough?2:0,sp:{},sub:'',subOther:'',asi:'',a1:'',a2:'',fa:'',featOther:'',fs:'',inv:[],meta:[],exp:[],wm:[],arc:''};luSheet()},
   luavg:()=>{lu.mode='avg';luSheet(true)},
   luroll:()=>{const p=plan(C());lu.mode='roll';lu.roll=d(p.die);luSheet(true)},
   lupick:el=>{const g=el.dataset.g,v=el.dataset.v,p=plan(C());
-    if(['inv','meta','exp','wm'].includes(g)){const ch=p.choices.find(x=>x.t===g);const arr=lu[g];const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else{if(ch&&arr.length>=ch.n)arr.shift();arr.push(v)}}
+    if(g.startsWith('spk:')){ const id=g.slice(4); let ch=p.choices.find(x=>x.t==='spk'&&x.P.id===id), n=ch&&ch.n; if(!ch){ const S=findSub(p.R,lu.sub); const P=S&&(S.picks||[]).find(x=>x.id===id); n=P?pickNeed(P,p.nl,true):1 }
+      const arr=lu.sp[id]=lu.sp[id]||[]; const i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else { if(arr.length>=n) arr.shift(); arr.push(v) } }
+    else if(['inv','meta','exp','wm'].includes(g)){const ch=p.choices.find(x=>x.t===g);const arr=lu[g];const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else{if(ch&&arr.length>=ch.n)arr.shift();arr.push(v)}}
     else lu[g]=lu[g]===v?'':v;
     luSheet(true)},
   ludo:()=>applyLevelUp(false),

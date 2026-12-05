@@ -411,6 +411,15 @@
        "text": "Bonus Action: for 1 minute, the first time each turn a creature hits you with an attack, it must make a CHA save or the attack misses instead. Once per Short or Long Rest."
       }
      ]
+    },
+    "spells": {
+     "3": [
+      "Charm Person",
+      "Mirror Image"
+     ],
+     "6": [
+      "Command"
+     ]
     }
    },
    {
@@ -469,6 +478,11 @@
        "text": "Inspired Eclipse can also make the inspired creature Invisible and let it teleport 30 ft with its Reaction. Lunar Vitality can use a d6 instead of spending a die."
       }
      ]
+    },
+    "spells": {
+     "6": [
+      "Moonbeam"
+     ]
     }
    },
    {
@@ -497,6 +511,14 @@
        "name": "Mystical Connection",
        "text": "When you roll for Spirits from Beyond, roll twice and choose; on doubles, pick any spirit."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Guidance"
+     ],
+     "6": [
+      "Spirit Guardians"
      ]
     }
    },
@@ -745,7 +767,27 @@
       "note": "From level 6: Short or Long Rest",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Burning Hands",
+      "Faerie Fire",
+      "Scorching Ray",
+      "See Invisibility"
+     ],
+     "5": [
+      "Daylight",
+      "Fireball"
+     ],
+     "7": [
+      "Arcane Eye",
+      "Wall of Fire"
+     ],
+     "9": [
+      "Flame Strike",
+      "Scrying"
+     ]
+    }
    },
    {
     "name": "Trickery Domain",
@@ -777,6 +819,26 @@
        "name": "Improved Duplicity",
        "text": "Your allies also get the Advantage against creatures within 5 ft of the duplicate. When the duplicate ends, you or a creature of your choice within 5 ft of it regains HP equal to your Cleric level."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Charm Person",
+      "Disguise Self",
+      "Invisibility",
+      "Pass without Trace"
+     ],
+     "5": [
+      "Hypnotic Pattern",
+      "Nondetection"
+     ],
+     "7": [
+      "Confusion",
+      "Dimension Door"
+     ],
+     "9": [
+      "Dominate Person",
+      "Modify Memory"
      ]
     }
    },
@@ -820,7 +882,27 @@
       "note": "",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Guiding Bolt",
+      "Magic Weapon",
+      "Shield of Faith",
+      "Spiritual Weapon"
+     ],
+     "5": [
+      "Crusader's Mantle",
+      "Spirit Guardians"
+     ],
+     "7": [
+      "Fire Shield",
+      "Freedom of Movement"
+     ],
+     "9": [
+      "Hold Monster",
+      "Steel Wind Strike"
+     ]
+    }
    },
    {
     "name": "Arcana Domain",
@@ -852,6 +934,26 @@
        "name": "Magical Mastery",
        "text": "Learn four Wizard spells — one each of levels 6, 7, 8 and 9 — always prepared. You can swap one for another Wizard spell of the same level when you gain a Cleric level."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Detect Magic",
+      "Magic Missile",
+      "Magic Weapon",
+      "Nystul's Magic Aura"
+     ],
+     "5": [
+      "Counterspell",
+      "Dispel Magic"
+     ],
+     "7": [
+      "Arcane Eye",
+      "Leomund's Secret Chest"
+     ],
+     "9": [
+      "Bigby's Hand",
+      "Teleportation Circle"
      ]
     }
    },
@@ -885,6 +987,31 @@
        "name": "Divine Foreknowledge",
        "text": "Bonus Action: for 1 hour you have Advantage on D20 Tests. Once per Long Rest, or spend a level 6+ slot."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Command",
+      "Comprehend Languages",
+      "Detect Magic",
+      "Detect Thoughts",
+      "Identify",
+      "Mind Spike"
+     ],
+     "5": [
+      "Dispel Magic",
+      "Nondetection",
+      "Tongues"
+     ],
+     "7": [
+      "Arcane Eye",
+      "Banishment",
+      "Confusion"
+     ],
+     "9": [
+      "Legend Lore",
+      "Scrying",
+      "Synaptic Static"
      ]
     }
    },
@@ -928,7 +1055,28 @@
       "note": "",
       "lvl": 6
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Detect Evil and Good",
+      "False Life",
+      "Gentle Repose",
+      "Ray of Enfeeblement",
+      "Spare the Dying"
+     ],
+     "5": [
+      "Revivify",
+      "Vampiric Touch"
+     ],
+     "7": [
+      "Blight",
+      "Death Ward"
+     ],
+     "9": [
+      "Dispel Evil and Good",
+      "Raise Dead"
+     ]
+    }
    },
    {
     "name": "Hunt Domain",
@@ -1439,7 +1587,23 @@
       "note": "",
       "lvl": 10
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Cure Wounds",
+      "Moonbeam",
+      "Starry Wisp"
+     ],
+     "5": [
+      "Conjure Animals"
+     ],
+     "7": [
+      "Fount of Moonlight"
+     ],
+     "9": [
+      "Mass Cure Wounds"
+     ]
+    }
    },
    {
     "name": "Circle of the Sea",
@@ -1473,6 +1637,27 @@
        "name": "Oceanic Gift",
        "text": "You can put the Wrath of the Sea Emanation on a willing creature within 60 ft instead of yourself (it gets Aquatic Affinity/Stormborn benefits; you still choose targets). Or spend two Wild Shape uses to have it on both of you."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Fog Cloud",
+      "Gust of Wind",
+      "Ray of Frost",
+      "Shatter",
+      "Thunderwave"
+     ],
+     "5": [
+      "Lightning Bolt",
+      "Water Breathing"
+     ],
+     "7": [
+      "Control Water",
+      "Ice Storm"
+     ],
+     "9": [
+      "Conjure Elemental",
+      "Hold Monster"
      ]
     }
    },
@@ -1525,7 +1710,13 @@
       "note": "",
       "lvl": 6
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Guidance",
+      "Guiding Bolt"
+     ]
+    }
    },
    {
     "name": "Circle of Ash",
@@ -1865,6 +2056,101 @@
       "note": "",
       "lvl": 3
      }
+    ],
+    "picks": [
+     {
+      "id": "maneuvers",
+      "lvl": 3,
+      "label": "Maneuver",
+      "n": 3,
+      "per": {
+       "7": 2,
+       "10": 2,
+       "15": 2
+      },
+      "opts": [
+       {
+        "name": "Ambush",
+        "text": "Add a Superiority Die to a Stealth check or an Initiative roll."
+       },
+       {
+        "name": "Bait and Switch",
+        "text": "On your turn, spend 5 ft of movement to swap places with a willing creature within 5 ft (no Opportunity Attacks); you or it gains AC equal to the die until your next turn."
+       },
+       {
+        "name": "Commander's Strike",
+        "text": "Replace one of your attacks: a willing ally who sees or hears you uses its Reaction to attack, adding the die to damage."
+       },
+       {
+        "name": "Commanding Presence",
+        "text": "Add the die to a CHA (Intimidation, Performance or Persuasion) check."
+       },
+       {
+        "name": "Disarming Attack",
+        "text": "On a hit, add the die to damage; the target makes a STR save or drops one held object of your choice."
+       },
+       {
+        "name": "Distracting Strike",
+        "text": "On a hit, add the die to damage; the next attack against the target by someone else before your next turn has Advantage."
+       },
+       {
+        "name": "Evasive Footwork",
+        "text": "Bonus Action: Disengage and add the die to your AC until your next turn."
+       },
+       {
+        "name": "Feinting Attack",
+        "text": "Bonus Action: Advantage on your next attack this turn against a creature within 5 ft; add the die to damage if it hits."
+       },
+       {
+        "name": "Goading Attack",
+        "text": "On a hit, add the die to damage; WIS save or the target has Disadvantage on attacks against anyone but you until the end of your next turn."
+       },
+       {
+        "name": "Lunging Attack",
+        "text": "Bonus Action: Dash; if you move 5+ ft straight before a melee hit this turn, add the die to damage."
+       },
+       {
+        "name": "Maneuvering Attack",
+        "text": "On a hit, add the die to damage; an ally uses its Reaction to move half its Speed without provoking the target."
+       },
+       {
+        "name": "Menacing Attack",
+        "text": "On a hit, add the die to damage; WIS save or the target is Frightened until the end of your next turn."
+       },
+       {
+        "name": "Parry",
+        "text": "Reaction when a melee attack damages you: reduce the damage by the die + STR or DEX mod."
+       },
+       {
+        "name": "Precision Attack",
+        "text": "When you miss, add the die to the attack roll, possibly turning it into a hit."
+       },
+       {
+        "name": "Pushing Attack",
+        "text": "On a hit, add the die to damage; a Large-or-smaller target makes a STR save or is pushed up to 15 ft."
+       },
+       {
+        "name": "Rally",
+        "text": "Bonus Action: an ally within 30 ft gains Temp HP equal to the die + half your Fighter level."
+       },
+       {
+        "name": "Riposte",
+        "text": "Reaction when a creature misses you with a melee attack: attack it, adding the die to damage on a hit."
+       },
+       {
+        "name": "Sweeping Attack",
+        "text": "On a melee hit, another creature within 5 ft of the target (and your reach) takes the die as damage if your roll would hit it."
+       },
+       {
+        "name": "Tactical Assessment",
+        "text": "Add the die to an INT (History, Investigation) or WIS (Insight) check."
+       },
+       {
+        "name": "Trip Attack",
+        "text": "On a hit, add the die to damage; a Large-or-smaller target makes a STR save or falls Prone."
+       }
+      ]
+     }
     ]
    },
    {
@@ -1952,7 +2238,12 @@
       "note": "Regain one on a Short Rest",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "18": [
+      "Telekinesis"
+     ]
+    }
    },
    {
     "name": "Arcane Archer",
@@ -2005,6 +2296,54 @@
       "reset": "short",
       "note": "",
       "lvl": 3
+     }
+    ],
+    "picks": [
+     {
+      "id": "arcane_shots",
+      "lvl": 3,
+      "label": "Arcane Shot",
+      "n": 2,
+      "per": {
+       "7": 1,
+       "10": 1,
+       "15": 1,
+       "18": 1
+      },
+      "opts": [
+       {
+        "name": "Banishing Shot",
+        "text": "+1 die Psychic; CHA save or banished until the end of its next turn."
+       },
+       {
+        "name": "Beguiling Shot",
+        "text": "+2 dice Psychic; WIS save or Charmed by you or an ally until your next turn."
+       },
+       {
+        "name": "Bursting Shot",
+        "text": "The target and creatures within 10 ft take 2 dice Force."
+       },
+       {
+        "name": "Enfeebling Shot",
+        "text": "+2 dice Necrotic; CON save or Poisoned and deals 1 die less damage."
+       },
+       {
+        "name": "Grasping Shot",
+        "text": "+1 die Slashing; STR save or Restrained for 1 minute."
+       },
+       {
+        "name": "Piercing Shot",
+        "text": "No attack roll: 30-ft line through cover, DEX save, hit damage + 2 dice Piercing."
+       },
+       {
+        "name": "Seeking Shot",
+        "text": "No attack roll: hits a creature seen in the last minute, DEX save, hit damage + 2 dice Force."
+       },
+       {
+        "name": "Shadow Shot",
+        "text": "+1 die Psychic; WIS save or Blinded until the end of its next turn."
+       }
+      ]
      }
     ]
    },
@@ -2846,7 +3185,29 @@
       "note": "",
       "lvl": 15
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Guiding Bolt",
+      "Heroism"
+     ],
+     "5": [
+      "Enhance Ability",
+      "Magic Weapon"
+     ],
+     "9": [
+      "Haste",
+      "Protection from Energy"
+     ],
+     "13": [
+      "Compulsion",
+      "Freedom of Movement"
+     ],
+     "17": [
+      "Legend Lore",
+      "Yolande's Regal Presence"
+     ]
+    }
    },
    {
     "name": "Oath of the Ancients",
@@ -2880,6 +3241,28 @@
        "name": "Elder Champion",
        "text": "Bonus Action, 1 minute: regain 10 HP at the start of each of your turns; you can cast Paladin spells that take an action as a Bonus Action; enemies in your aura have Disadvantage on saves against your spells and Channel Divinity. Once per Long Rest, or spend a level 5 slot."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Ensnaring Strike",
+      "Speak with Animals"
+     ],
+     "5": [
+      "Misty Step",
+      "Moonbeam"
+     ],
+     "9": [
+      "Plant Growth",
+      "Protection from Energy"
+     ],
+     "13": [
+      "Ice Storm",
+      "Stoneskin"
+     ],
+     "17": [
+      "Commune with Nature",
+      "Tree Stride"
      ]
     }
    },
@@ -2915,6 +3298,28 @@
        "name": "Avenging Angel",
        "text": "Bonus Action, 10 minutes: Fly Speed 60 ft (hover), and your aura frightens: an enemy that starts its turn in it makes a WIS save or is Frightened for 1 minute (or until it takes damage); attacks against Frightened enemies have Advantage. Once per Long Rest, or spend a level 5 slot."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Bane",
+      "Hunter's Mark"
+     ],
+     "5": [
+      "Hold Person",
+      "Misty Step"
+     ],
+     "9": [
+      "Haste",
+      "Protection from Energy"
+     ],
+     "13": [
+      "Banishment",
+      "Dimension Door"
+     ],
+     "17": [
+      "Hold Monster",
+      "Scrying"
      ]
     }
    },
@@ -2963,6 +3368,60 @@
       "reset": "long",
       "note": "",
       "lvl": 15
+     }
+    ],
+    "spells": {
+     "3": [
+      "Chromatic Orb",
+      "Elementalism",
+      "Thunderous Smite"
+     ],
+     "5": [
+      "Mirror Image",
+      "Phantasmal Force"
+     ],
+     "9": [
+      "Fly",
+      "Gaseous Form"
+     ],
+     "13": [
+      "Conjure Minor Elementals",
+      "Summon Elemental"
+     ],
+     "17": [
+      "Banishing Smite",
+      "Contact Other Plane"
+     ]
+    },
+    "picks": [
+     {
+      "id": "elemental_shield",
+      "lvl": 7,
+      "label": "Aura of Elemental Shielding – starting type",
+      "n": 1,
+      "change": "turn",
+      "opts": [
+       {
+        "name": "Acid",
+        "text": "Resistance to Acid for you and allies in your aura (change at the start of each turn)."
+       },
+       {
+        "name": "Cold",
+        "text": "Resistance to Cold for you and allies in your aura (change at the start of each turn)."
+       },
+       {
+        "name": "Fire",
+        "text": "Resistance to Fire for you and allies in your aura (change at the start of each turn)."
+       },
+       {
+        "name": "Lightning",
+        "text": "Resistance to Lightning for you and allies in your aura (change at the start of each turn)."
+       },
+       {
+        "name": "Thunder",
+        "text": "Resistance to Thunder for you and allies in your aura (change at the start of each turn)."
+       }
+      ]
      }
     ]
    },
@@ -3266,7 +3725,24 @@
       "note": "",
       "lvl": 15
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Charm Person"
+     ],
+     "5": [
+      "Misty Step"
+     ],
+     "9": [
+      "Summon Fey"
+     ],
+     "13": [
+      "Dimension Door"
+     ],
+     "17": [
+      "Mislead"
+     ]
+    }
    },
    {
     "name": "Gloom Stalker",
@@ -3314,7 +3790,24 @@
       "note": "",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Disguise Self"
+     ],
+     "5": [
+      "Rope Trick"
+     ],
+     "9": [
+      "Fear"
+     ],
+     "13": [
+      "Greater Invisibility"
+     ],
+     "17": [
+      "Seeming"
+     ]
+    }
    },
    {
     "name": "Winter Walker",
@@ -3362,7 +3855,24 @@
       "note": "",
       "lvl": 11
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Ice Knife"
+     ],
+     "5": [
+      "Hold Person"
+     ],
+     "9": [
+      "Remove Curse"
+     ],
+     "13": [
+      "Ice Storm"
+     ],
+     "17": [
+      "Cone of Cold"
+     ]
+    }
    },
    {
     "name": "Hollow Warden",
@@ -3396,6 +3906,23 @@
        "name": "Ancient Might",
        "text": "Hits against Frightened creatures add WIS mod damage. If you drop to 0 HP while transformed (not killed outright), your HP becomes 2 × Ranger level instead (once per Long Rest, or spend a level 4+ slot). Immune to Exhaustion."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Wrathful Smite"
+     ],
+     "5": [
+      "Alter Self"
+     ],
+     "9": [
+      "Phantom Steed"
+     ],
+     "13": [
+      "Dominate Beast"
+     ],
+     "17": [
+      "Steel Wind Strike"
      ]
     }
    },
@@ -3652,6 +4179,11 @@
        "text": "Reaction when a creature casts a spell that targets you or includes you in its area: it makes an INT save against your spell DC. On a failure, the spell has no effect on you, and if it's level 1+ and of a level you can cast, you steal it: you have it prepared for 8 hours and the caster can't cast it during that time. Once per Long Rest."
       }
      ]
+    },
+    "spells": {
+     "3": [
+      "Mage Hand"
+     ]
     }
    },
    {
@@ -3774,6 +4306,44 @@
       "reset": "long",
       "note": "",
       "lvl": 3
+     }
+    ],
+    "picks": [
+     {
+      "id": "dread_allegiance",
+      "lvl": 3,
+      "label": "Dread Allegiance",
+      "n": 1,
+      "change": "long",
+      "opts": [
+       {
+        "name": "Bane",
+        "text": "Resistance to Psychic; Minor Illusion cantrip.",
+        "spells": {
+         "3": [
+          "Minor Illusion"
+         ]
+        }
+       },
+       {
+        "name": "Bhaal",
+        "text": "Resistance to Poison; Blade Ward cantrip.",
+        "spells": {
+         "3": [
+          "Blade Ward"
+         ]
+        }
+       },
+       {
+        "name": "Myrkul",
+        "text": "Resistance to Necrotic; Chill Touch cantrip.",
+        "spells": {
+         "3": [
+          "Chill Touch"
+         ]
+        }
+       }
+      ]
      }
     ]
    },
@@ -4134,6 +4704,27 @@
        "text": "Magic action: teleport up to 120 ft. Each creature within 30 ft of the space you left makes a STR save, taking 3d10 Force damage and being pulled toward that space on a failure (half damage, no pull, on success). Once per Long Rest, or spend 5 Sorcery Points."
       }
      ]
+    },
+    "spells": {
+     "3": [
+      "Arms of Hadar",
+      "Calm Emotions",
+      "Detect Thoughts",
+      "Dissonant Whispers",
+      "Mind Sliver"
+     ],
+     "5": [
+      "Hunger of Hadar",
+      "Sending"
+     ],
+     "7": [
+      "Evard's Black Tentacles",
+      "Summon Aberration"
+     ],
+     "9": [
+      "Rary's Telepathic Bond",
+      "Telekinesis"
+     ]
     }
    },
    {
@@ -4178,7 +4769,27 @@
       "note": "",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Aid",
+      "Alarm",
+      "Lesser Restoration",
+      "Protection from Evil and Good"
+     ],
+     "5": [
+      "Dispel Magic",
+      "Protection from Energy"
+     ],
+     "7": [
+      "Freedom of Movement",
+      "Summon Construct"
+     ],
+     "9": [
+      "Greater Restoration",
+      "Wall of Force"
+     ]
+    }
    },
    {
     "name": "Wild Magic Sorcery",
@@ -4248,6 +4859,29 @@
        "text": "When you activate Innate Sorcery you can also: once per turn when hit, spend up to CHA-mod Hit Dice to reduce the damage by their roll; Fly 60 ft (hover); take no damage on successful DEX-style half-damage saves (half on failure). Once per Long Rest, or 5 Sorcery Points."
       }
      ]
+    },
+    "spells": {
+     "3": [
+      "Cure Wounds",
+      "Guiding Bolt",
+      "Lesser Restoration",
+      "Scorching Ray"
+     ],
+     "5": [
+      "Aura of Vitality",
+      "Dispel Magic"
+     ],
+     "6": [
+      "Counterspell"
+     ],
+     "7": [
+      "Fire Shield",
+      "Wall of Fire"
+     ],
+     "9": [
+      "Greater Restoration",
+      "Flame Strike"
+     ]
     }
    },
    {
@@ -4282,6 +4916,26 @@
        "name": "Umbral Form",
        "text": "When you use Innate Sorcery, take a shadow form while it lasts: move through creatures/objects (1d10 Force if you end inside) and Resistance to all damage except Force and Radiant. Once per Long Rest, or 6 Sorcery Points."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Bane",
+      "Darkness",
+      "Inflict Wounds",
+      "Pass without Trace"
+     ],
+     "5": [
+      "Hunger of Hadar",
+      "Nondetection"
+     ],
+     "7": [
+      "Greater Invisibility",
+      "Phantasmal Killer"
+     ],
+     "9": [
+      "Contagion",
+      "Creation"
      ]
     }
    },
@@ -4613,7 +5267,28 @@
       "note": "",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Calm Emotions",
+      "Faerie Fire",
+      "Misty Step",
+      "Phantasmal Force",
+      "Sleep"
+     ],
+     "5": [
+      "Blink",
+      "Plant Growth"
+     ],
+     "7": [
+      "Dominate Beast",
+      "Greater Invisibility"
+     ],
+     "9": [
+      "Dominate Person",
+      "Seeming"
+     ]
+    }
    },
    {
     "name": "Celestial Patron",
@@ -4657,7 +5332,29 @@
       "note": "",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Aid",
+      "Cure Wounds",
+      "Guiding Bolt",
+      "Lesser Restoration",
+      "Light",
+      "Sacred Flame"
+     ],
+     "5": [
+      "Daylight",
+      "Revivify"
+     ],
+     "7": [
+      "Guardian of Faith",
+      "Wall of Fire"
+     ],
+     "9": [
+      "Greater Restoration",
+      "Summon Celestial"
+     ]
+    }
    },
    {
     "name": "Great Old One Patron",
@@ -4699,6 +5396,29 @@
        "name": "Create Thrall",
        "text": "When you cast Summon Aberration you can modify it: it needs no Concentration (lasts 1 minute), the aberration gains Temporary HP = Warlock level + CHA mod, and the first time each turn it hits a creature under your Hex, it deals extra Psychic damage equal to Hex's bonus damage."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Detect Thoughts",
+      "Dissonant Whispers",
+      "Phantasmal Force",
+      "Tasha's Hideous Laughter"
+     ],
+     "5": [
+      "Clairvoyance",
+      "Hunger of Hadar"
+     ],
+     "7": [
+      "Confusion",
+      "Summon Aberration"
+     ],
+     "9": [
+      "Modify Memory",
+      "Telekinesis"
+     ],
+     "10": [
+      "Hex"
      ]
     }
    },
@@ -4751,6 +5471,133 @@
       "note": "Bonus Action; from level 6 also recharges on a Short Rest or Magical Cunning",
       "lvl": 3
      }
+    ],
+    "picks": [
+     {
+      "id": "vestige_domain",
+      "lvl": 3,
+      "label": "Vestige Spells – domain",
+      "n": 1,
+      "opts": [
+       {
+        "name": "Life",
+        "text": "healing and support (Aid, Bless, Cure Wounds, Revivify, Death Ward…). Always prepared: lvl 3: Aid, Bless, Cure Wounds, Lesser Restoration · lvl 5: Mass Healing Word, Revivify · lvl 7: Aura of Life, Death Ward · lvl 9: Greater Restoration, Mass Cure Wounds.",
+        "spells": {
+         "3": [
+          "Aid",
+          "Bless",
+          "Cure Wounds",
+          "Lesser Restoration"
+         ],
+         "5": [
+          "Mass Healing Word",
+          "Revivify"
+         ],
+         "7": [
+          "Aura of Life",
+          "Death Ward"
+         ],
+         "9": [
+          "Greater Restoration",
+          "Mass Cure Wounds"
+         ]
+        }
+       },
+       {
+        "name": "Light",
+        "text": "fire and radiant blasting plus scouting (Burning Hands, Scorching Ray, Fireball, Wall of Fire, Scrying…). Always prepared: lvl 3: Burning Hands, Faerie Fire, Scorching Ray, See Invisibility · lvl 5: Daylight, Fireball · lvl 7: Arcane Eye, Wall of Fire · lvl 9: Flame Strike, Scrying.",
+        "spells": {
+         "3": [
+          "Burning Hands",
+          "Faerie Fire",
+          "Scorching Ray",
+          "See Invisibility"
+         ],
+         "5": [
+          "Daylight",
+          "Fireball"
+         ],
+         "7": [
+          "Arcane Eye",
+          "Wall of Fire"
+         ],
+         "9": [
+          "Flame Strike",
+          "Scrying"
+         ]
+        }
+       },
+       {
+        "name": "Trickery",
+        "text": "stealth, disguise and control (Invisibility, Pass without Trace, Hypnotic Pattern, Dimension Door…). Always prepared: lvl 3: Charm Person, Disguise Self, Invisibility, Pass without Trace · lvl 5: Hypnotic Pattern, Nondetection · lvl 7: Confusion, Dimension Door · lvl 9: Dominate Person, Modify Memory.",
+        "spells": {
+         "3": [
+          "Charm Person",
+          "Disguise Self",
+          "Invisibility",
+          "Pass without Trace"
+         ],
+         "5": [
+          "Hypnotic Pattern",
+          "Nondetection"
+         ],
+         "7": [
+          "Confusion",
+          "Dimension Door"
+         ],
+         "9": [
+          "Dominate Person",
+          "Modify Memory"
+         ]
+        }
+       },
+       {
+        "name": "War",
+        "text": "weapon support and frontline magic (Shield of Faith, Spiritual Weapon, Spirit Guardians, Steel Wind Strike…). Always prepared: lvl 3: Guiding Bolt, Magic Weapon, Shield of Faith, Spiritual Weapon · lvl 5: Crusader's Mantle, Spirit Guardians · lvl 7: Fire Shield, Freedom of Movement · lvl 9: Hold Monster, Steel Wind Strike.",
+        "spells": {
+         "3": [
+          "Guiding Bolt",
+          "Magic Weapon",
+          "Shield of Faith",
+          "Spiritual Weapon"
+         ],
+         "5": [
+          "Crusader's Mantle",
+          "Spirit Guardians"
+         ],
+         "7": [
+          "Fire Shield",
+          "Freedom of Movement"
+         ],
+         "9": [
+          "Hold Monster",
+          "Steel Wind Strike"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "vestige_type",
+      "lvl": 3,
+      "label": "Vestige type",
+      "n": 1,
+      "change": "long",
+      "opts": [
+       {
+        "name": "Celestial",
+        "text": "Strike deals Radiant; Divine Power = Healing Touch (heal 2d8 + CHA and end Blinded/Deafened/Poisoned). Radiant Resistance."
+       },
+       {
+        "name": "Fiend",
+        "text": "Strike deals Fire; Divine Power = Fiendish Swap (you and the vestige trade places within 60 ft). Fire Resistance."
+       },
+       {
+        "name": "Undead",
+        "text": "Strike deals Necrotic; Divine Power = Cursed Invocation (a creature has Disadvantage on attacks vs you and the vestige for 1 minute). Necrotic Resistance."
+       }
+      ]
+     }
     ]
    },
    {
@@ -4795,7 +5642,27 @@
       "note": "",
       "lvl": 3
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Bane",
+      "Blindness/Deafness",
+      "Phantasmal Force",
+      "Ray of Sickness"
+     ],
+     "5": [
+      "Speak with Dead",
+      "Summon Undead"
+     ],
+     "7": [
+      "Greater Invisibility",
+      "Phantasmal Killer"
+     ],
+     "9": [
+      "Antilife Shell",
+      "Cloudkill"
+     ]
+    }
    },
    {
     "name": "Ancient Dragons",
@@ -5112,6 +5979,12 @@
        "text": "Advantage on saving throws against spells, and Resistance to the damage of spells."
       }
      ]
+    },
+    "spells": {
+     "10": [
+      "Counterspell",
+      "Dispel Magic"
+     ]
     }
    },
    {
@@ -5181,6 +6054,15 @@
        "name": "Illusory Reality",
        "text": "When you cast an Illusion spell with a slot, as a Bonus Action you can make one inanimate, nonmagical object in the illusion real for 1 minute. It can't deal damage or give conditions."
       }
+     ]
+    },
+    "spells": {
+     "3": [
+      "Minor Illusion"
+     ],
+     "6": [
+      "Summon Beast",
+      "Summon Fey"
      ]
     }
    },
@@ -5317,6 +6199,14 @@
        "text": "While holding your spellbook:\n• Bonus Action: your created/summoned Undead within 60 ft gain Temp HP = Wizard level (once per Long Rest).\n• When an Undead you can see drops to 0 HP, make it explode: d6s = half its remaining Hit Dice (min 1d6), DEX save in 10 ft, Necrotic and no Reactions until their next turn (half on success). For an Undead you don't control, this costs your Reaction and a level 5+ slot."
       }
      ]
+    },
+    "spells": {
+     "3": [
+      "Find Familiar"
+     ],
+     "6": [
+      "Animate Dead"
+     ]
     }
    },
    {
@@ -5369,7 +6259,15 @@
       "note": "",
       "lvl": 6
      }
-    ]
+    ],
+    "spells": {
+     "3": [
+      "Alter Self"
+     ],
+     "10": [
+      "Polymorph"
+     ]
+    }
    },
    {
     "name": "Bladesinger",
@@ -5801,5 +6699,270 @@
     }
    }
   ]
+ },
+ "patch": {
+  "cleric": {
+   "Life Domain": {
+    "spells": {
+     "3": [
+      "Aid",
+      "Bless",
+      "Cure Wounds",
+      "Lesser Restoration"
+     ],
+     "5": [
+      "Mass Healing Word",
+      "Revivify"
+     ],
+     "7": [
+      "Aura of Life",
+      "Death Ward"
+     ],
+     "9": [
+      "Greater Restoration",
+      "Mass Cure Wounds"
+     ]
+    }
+   }
+  },
+  "druid": {
+   "Circle of the Land": {
+    "picks": [
+     {
+      "id": "land",
+      "lvl": 3,
+      "label": "Land type",
+      "n": 1,
+      "change": "long",
+      "opts": [
+       {
+        "name": "Arid",
+        "text": "Fire and desert magic.",
+        "spells": {
+         "3": [
+          "Blur",
+          "Burning Hands",
+          "Fire Bolt"
+         ],
+         "5": [
+          "Fireball"
+         ],
+         "7": [
+          "Blight"
+         ],
+         "9": [
+          "Wall of Stone"
+         ]
+        }
+       },
+       {
+        "name": "Polar",
+        "text": "Cold and ice magic.",
+        "spells": {
+         "3": [
+          "Fog Cloud",
+          "Hold Person",
+          "Ray of Frost"
+         ],
+         "5": [
+          "Sleet Storm"
+         ],
+         "7": [
+          "Ice Storm"
+         ],
+         "9": [
+          "Cone of Cold"
+         ]
+        }
+       },
+       {
+        "name": "Temperate",
+        "text": "Mobility and lightning.",
+        "spells": {
+         "3": [
+          "Misty Step",
+          "Shocking Grasp",
+          "Sleep"
+         ],
+         "5": [
+          "Lightning Bolt"
+         ],
+         "7": [
+          "Freedom of Movement"
+         ],
+         "9": [
+          "Tree Stride"
+         ]
+        }
+       },
+       {
+        "name": "Tropical",
+        "text": "Poison and jungle magic.",
+        "spells": {
+         "3": [
+          "Acid Splash",
+          "Ray of Sickness",
+          "Web"
+         ],
+         "5": [
+          "Stinking Cloud"
+         ],
+         "7": [
+          "Polymorph"
+         ],
+         "9": [
+          "Insect Plague"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "paladin": {
+   "Oath of Devotion": {
+    "spells": {
+     "3": [
+      "Protection from Evil and Good",
+      "Shield of Faith"
+     ],
+     "5": [
+      "Aid",
+      "Zone of Truth"
+     ],
+     "9": [
+      "Beacon of Hope",
+      "Dispel Magic"
+     ],
+     "13": [
+      "Freedom of Movement",
+      "Guardian of Faith"
+     ],
+     "17": [
+      "Commune",
+      "Flame Strike"
+     ]
+    }
+   }
+  },
+  "sorcerer": {
+   "Draconic Sorcery": {
+    "spells": {
+     "3": [
+      "Alter Self",
+      "Chromatic Orb",
+      "Command",
+      "Dragon's Breath"
+     ],
+     "5": [
+      "Fear",
+      "Fly"
+     ],
+     "7": [
+      "Arcane Eye",
+      "Charm Monster"
+     ],
+     "9": [
+      "Legend Lore",
+      "Summon Dragon"
+     ]
+    },
+    "picks": [
+     {
+      "id": "draconic_affinity",
+      "lvl": 6,
+      "label": "Elemental Affinity",
+      "n": 1,
+      "opts": [
+       {
+        "name": "Acid",
+        "text": "Resistance to Acid; add CHA mod to one damage roll of your Acid spells."
+       },
+       {
+        "name": "Cold",
+        "text": "Resistance to Cold; add CHA mod to one damage roll of your Cold spells."
+       },
+       {
+        "name": "Fire",
+        "text": "Resistance to Fire; add CHA mod to one damage roll of your Fire spells."
+       },
+       {
+        "name": "Lightning",
+        "text": "Resistance to Lightning; add CHA mod to one damage roll of your Lightning spells."
+       },
+       {
+        "name": "Poison",
+        "text": "Resistance to Poison; add CHA mod to one damage roll of your Poison spells."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "warlock": {
+   "Fiend Patron": {
+    "spells": {
+     "3": [
+      "Burning Hands",
+      "Command",
+      "Scorching Ray",
+      "Suggestion"
+     ],
+     "5": [
+      "Fireball",
+      "Stinking Cloud"
+     ],
+     "7": [
+      "Fire Shield",
+      "Wall of Fire"
+     ],
+     "9": [
+      "Geas",
+      "Insect Plague"
+     ]
+    }
+   }
+  },
+  "ranger": {
+   "Hunter": {
+    "picks": [
+     {
+      "id": "hunters_prey",
+      "lvl": 3,
+      "label": "Hunter's Prey",
+      "n": 1,
+      "change": "long",
+      "opts": [
+       {
+        "name": "Colossus Slayer",
+        "text": "Once per turn, +1d8 damage on a weapon hit against a creature that's missing HP."
+       },
+       {
+        "name": "Horde Breaker",
+        "text": "Once per turn, make an extra attack with the same weapon against another creature within 5 ft of your target."
+       }
+      ]
+     },
+     {
+      "id": "defensive_tactics",
+      "lvl": 7,
+      "label": "Defensive Tactics",
+      "n": 1,
+      "change": "long",
+      "opts": [
+       {
+        "name": "Escape the Horde",
+        "text": "Opportunity Attacks against you have Disadvantage."
+       },
+       {
+        "name": "Multiattack Defense",
+        "text": "When a creature hits you with an attack roll, it has Disadvantage on its other attack rolls against you this turn."
+       }
+      ]
+     }
+    ]
+   }
+  }
  }
 }
