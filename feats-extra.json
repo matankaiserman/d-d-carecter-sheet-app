@@ -7,7 +7,7 @@
 "ab": [],
 "max": 20,
 "rep": false,
-"text": "Tool Proficiency: three Artisan's Tools of your choice.\nDiscount: nonmagical items you buy cost you 20% less.\nFast Crafting: when you finish a Long Rest, you can craft one simple piece of gear (from the list in the book) using Artisan's Tools you're proficient with; it lasts until your next Long Rest.",
+"text": "Tool Proficiency: three Artisan's Tools of your choice.\nDiscount: nonmagical items you buy cost you 20% less.\nFast Crafting: when you finish a Long Rest, craft one item with tools you're proficient with; it falls apart after your next Long Rest. Carpenter's: ladder, torch · Leatherworker's: bolt case, map/scroll case, pouch · Mason's: block and tackle · Potter's: jug, lamp · Smith's: ball bearings, bucket, caltrops, grappling hook, iron pot · Tinker's: bell, shovel, tinderbox · Weaver's: basket, rope, net, tent · Woodcarver's: club, greatclub, quarterstaff.",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -103,7 +103,7 @@
 ],
 "max": 20,
 "rep": false,
-"text": "+1 to STR/DEX (max 20).\n\nImproved Dash: when you Dash, your Speed increases by 10 ft for that action.\nCharge Attack: if you move at least 10 ft in a straight line toward a target right before hitting it with a melee attack as part of the Attack action, choose: +1d8 damage, or push it up to 10 ft (Large or smaller). Once per turn.",
+"text": "+1 to STR/DEX (max 20).\n\nImproved Dash: when you Dash, your Speed increases by 10 ft for that action.\nCharge Attack: if you move at least 10 ft in a straight line toward a target right before hitting it with a melee attack as part of the Attack action, choose: +1d8 damage, or push it up to 10 ft (if it's no more than one size larger than you). Once per turn.",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -203,7 +203,7 @@
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
-"name": "Fey Touched",
+"name": "Fey-Touched",
 "cat": "general",
 "pre": "Level 4+",
 "lvl": 4,
@@ -409,7 +409,7 @@
 ],
 "max": 20,
 "rep": false,
-"text": "+1 to DEX/INT (max 20).\n\nPotent Poison: your poison damage ignores Resistance to Poison.\nBrew Poison: proficiency with the Poisoner's Kit; with 1 hour of work and 50 GP of materials, make doses equal to your PB. As a Bonus Action, coat a weapon or ammunition; a creature hit by it makes a CON save (DC 8 + mod + PB) or takes 2d8 Poison damage and is Poisoned until the end of your next turn.",
+"text": "+1 to DEX/INT (max 20).\n\nPotent Poison: your poison damage ignores Resistance to Poison.\nBrew Poison: proficiency with the Poisoner's Kit; with 1 hour of work and 50 GP of materials, make doses equal to your PB. As a Bonus Action, coat a weapon or ammunition (lasts 1 minute or until it deals damage); a creature damaged by it makes a CON save (DC 8 + mod + PB) or takes 2d8 Poison damage and is Poisoned until the end of your next turn.",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -456,7 +456,7 @@
 ],
 "max": 20,
 "rep": false,
-"text": "+1 to INT/WIS/CHA (max 20).\n\nRitual Spells: choose level 1 spells with the Ritual tag, a number equal to your PB; they're always prepared and you can cast them as Rituals. You learn another one each time your PB increases.\nQuick Ritual: once per Long Rest, cast one of these rituals in its normal casting time without a slot.",
+"text": "+1 to INT/WIS/CHA (max 20).\n\nRitual Spells: choose level 1 spells with the Ritual tag, a number equal to your PB; they're always prepared and you can cast them with your spell slots (or as Rituals). You learn another one each time your PB increases.\nQuick Ritual: once per Long Rest, cast one of these rituals in its normal casting time without a slot.",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -474,7 +474,7 @@
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
-"name": "Shadow Touched",
+"name": "Shadow-Touched",
 "cat": "general",
 "pre": "Level 4+",
 "lvl": 4,
@@ -511,7 +511,7 @@
 ],
 "max": 20,
 "rep": false,
-"text": "+1 to STR (max 20).\n\nShield Bash: when you hit with a melee weapon as part of the Attack action, you can bash with your Shield: the target makes a STR save or is pushed 5 ft or knocked Prone (your choice). Once per turn.\nInterpose Shield: when you make a DEX save for half damage while holding a Shield, you take none on a success.",
+"text": "+1 to STR (max 20).\n\nShield Bash: when you hit with a melee weapon as part of the Attack action, you can bash with your Shield: the target makes a STR save (DC 8 + STR mod + PB) or is pushed 5 ft or knocked Prone (your choice). Once per turn.\nInterpose Shield: when you make a DEX save for half damage while holding a Shield, you can use your Reaction to take none on a success.",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -615,7 +615,7 @@
 ],
 "max": 20,
 "rep": false,
-"text": "+1 to INT/WIS/CHA (max 20).\n\nYou can speak telepathically to any creature you can see within 60 ft (it needs to know a language to understand).\nYou always have Detect Thoughts prepared and can cast it once per Long Rest without a slot or components (and with slots).",
+"text": "+1 to INT/WIS/CHA (max 20).\n\nYou can speak telepathically to any creature you can see within 60 ft (it must know your language, and can't reply telepathically).\nYou always have Detect Thoughts prepared and can cast it once per Long Rest without a slot or components (and with slots).",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -728,7 +728,7 @@
 ],
 "max": 30,
 "rep": false,
-"text": "+1 to any ability (max 30).\n\nResistance to two of: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic, Radiant, Thunder (change after a Long Rest). When you take damage of one of those types, you can use your Reaction to make a creature within 60 ft make a DEX save or take 2d12 + CON mod damage of that type.",
+"text": "+1 to any ability (max 30).\n\nResistance to two of: Acid, Cold, Fire, Lightning, Necrotic, Poison, Psychic, Radiant, Thunder (change after a Long Rest). When you take damage of one of those types, you can use your Reaction to make a creature within 60 ft (not behind Cover) make a DEX save (DC 8 + CON mod + PB) or take 2d12 + CON mod damage of that type.",
 "src": "Player's Handbook (2024) · summary in our words"
 },
 {
@@ -802,6 +802,1040 @@
 "rep": false,
 "text": "+1 to any ability (max 30).\n\nYour Speed increases by 30 ft.\nEscape Artist: as a Bonus Action, take the Disengage action, which also ends the Grappled condition on you.",
 "src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Blessed Warrior",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Paladin only. Learn two Cleric cantrips (e.g. Guidance, Sacred Flame); they're Paladin spells for you, using CHA. Swap one when you gain a Paladin level.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Druidic Warrior",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Ranger only. Learn two Druid cantrips (e.g. Guidance, Starry Wisp); they're Ranger spells for you, using WIS. Swap one when you gain a Ranger level.",
+"src": "Player's Handbook (2024) · summary in our words"
+},
+{
+"name": "Abjuration Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Shield (1), Lesser Restoration (2), Protection from Energy (3), Banishment (4), Mass Cure Wounds (5).\nProtective Ward: when you cast a slotted Abjuration spell, you or a creature within 30 ft gains Temp HP = 2 × the slot level.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Conjuration Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Entangle (1), Misty Step (2), Conjure Animals (3), Dimension Door (4), Conjure Elemental (5).\nPersistent Conjuration: add the raised ability's modifier to Concentration saves for Conjuration spells.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Divination Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Detect Evil and Good (1), Mind Spike (2), Clairvoyance (3), Divination (4), Scrying (5).\nPrescient Intervention: Reaction when a creature within 60 ft makes a D20 Test, give it Advantage or Disadvantage. Once per Long Rest, or regain it by casting a slotted Divination spell.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Enchantment Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Dissonant Whispers (1), Enthrall (2), Hold Person (3), Dominate Beast (4), Modify Memory (5).\nSubtle Enchantments: slotted Enchantment spells need no V/S/M components (except costly or consumed ones).",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Evocation Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Chromatic Orb (1), Shatter (2), Fireball (3), Vitriolic Sphere (4), Wall of Force (5).\nFueled Evocation: once per turn when an Evocation spell deals damage, spend up to two Hit Point Dice and add their roll to one damage roll.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Illusion Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Silent Image (1), Phantasmal Force (2), Major Image (3), Hallucinatory Terrain (4), Seeming (5).\nMasterful Illusions: slotted Illusion spells need no V/S/M components (except costly/consumed), and Investigation checks to see through your illusions have Disadvantage.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Necromancy Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Inflict Wounds (1), Ray of Enfeeblement (2), Vampiric Touch (3), Blight (4), Raise Dead (5).\nLife Manipulation: when you cast a slotted Necromancy spell, spend up to two Hit Point Dice and heal their roll + the slot level.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Transmutation Adept",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAlways prepared as you gain slots of each level: Jump (1), Spider Climb (2), Slow (3), Polymorph (4), Animate Objects (5).\nMagical Augmentation: when you cast a slotted Transmutation spell on your turn, +5 ft Speed per slot level this turn.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Artist",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Minor Illusion (INT, WIS or CHA). Once per Long Rest, when you cast an Illusion spell, give Heroic Inspiration to an ally within 30 ft who sees you.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Eloquence",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Vicious Mockery (INT, WIS or CHA). Add 1d4 to CHA (Deception, Intimidation, Persuasion) checks.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Infiltrator",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Friends (INT, WIS or CHA). Take the Dodge action as a Bonus Action, PB times per Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Omens",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Guidance (INT, WIS or CHA). Reaction when you or a creature within 30 ft fails a save: add 1d4. PB times per Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Overload",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Fire Bolt (INT, WIS or CHA). Once per Long Rest, add your PB to one damage roll of an Evocation spell.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Safeguard",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Resistance (INT, WIS or CHA) and cast it as a Bonus Action PB times per Long Rest. When you Help an ally's ability check, it gains Temp HP = your PB.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Undertaker",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn a Necromancy cantrip from the Cleric or Wizard list (INT, WIS or CHA). Add 1d4 to INT (History) and WIS (Medicine) checks. Once per Long Rest, stabilizing a creature with Help gives you Heroic Inspiration.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Arcane Warrior",
+"cat": "fighting style",
+"pre": "Fighting Style Feature",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn two Wizard cantrips (e.g. Mage Hand, Ray of Frost) using INT, WIS or CHA; swap one when you gain a level.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Familiar Friend",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Find Familiar always prepared; cast it once per Long Rest without a slot or materials (INT, WIS or CHA). Your familiar gets +2 × your level HP. With your familiar within 5 ft, Advantage on a proficient skill check, PB times per Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Portal Jumper",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Resistance to Necrotic, Psychic or Radiant (choose). Spend 15 ft of movement to teleport 15 ft, once per turn, PB times per Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Transmuted Anatomy",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "+5 ft Speed. Advantage on saves against forced shape-shifting. Reaction when you fail a CON save: add 1d4, PB times per Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Elemental Familiar",
+"cat": "general",
+"pre": "Level 4+, Familiar Friend feat",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to any ability (max 20).\n\nWhen you cast Find Familiar, pick Acid, Cold, Fire, Lightning or Thunder: the familiar resists it, and as a Bonus Action you can have it (within 120 ft, using its Reaction) burst: creatures within 5 ft of it make a DEX save (DC 8 + your casting mod + PB) or take 2d4 of that type and, if Medium or smaller, fall Prone.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Otherworldly Familiar",
+"cat": "general",
+"pre": "Level 4+, Familiar Friend feat",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to any ability (max 20).\n\nWhen you cast Find Familiar, it gains Resistance to Necrotic, Poison, Psychic, Radiant or Thunder, and can move through creatures and objects as Difficult Terrain.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Soothing Familiar",
+"cat": "general",
+"pre": "Level 4+, Familiar Friend feat",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to any ability (max 20).\n\nWhile your familiar is within 120 ft, allies within 5 ft of it treat 1s and 2s on healing dice as 3s.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Warlike Familiar",
+"cat": "general",
+"pre": "Level 4+, Familiar Friend feat",
+"lvl": 4,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to any ability (max 20).\n\nBattle Familiar always prepared, once per Long Rest without a slot. Your familiar can use its Reaction to add your PB to the AC of a creature within 5 ft of it that's hit.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Magic Connoisseur",
+"cat": "general",
+"pre": "Level 4+, Magic Initiate feat",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nChoose a level 1 and a level 2 spell from your Magic Initiate list: always prepared, each once per Long Rest without a slot (and with slots). Swap one when you gain a level.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Spell Resistant",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"con",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CON/DEX (max 20).\n\nResistance to Necrotic, Psychic, Radiant or Thunder (choose). When you'd fail a save against a spell or magical effect, add 1d6, PB times per Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Spell Subterfuge",
+"cat": "general",
+"pre": "Level 4+, Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAfter casting a slotted spell that takes an action, take Dash and Hide as a Bonus Action (uses = the raised ability's modifier per Long Rest). While hidden (Invisible), Verbal spells and spell attacks don't reveal you if you end the turn behind cover.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Boon of Erupting Spellpower",
+"cat": "epic boon",
+"pre": "Level 19+, Spellcasting",
+"lvl": 19,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 30).\n\nWhen a slotted spell deals damage, treat 1s and 2s on its damage dice as 3s, and creatures it damages fall Prone. Recharges when you roll Initiative or finish a Short/Long Rest.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Boon of Magic School Mastery",
+"cat": "epic boon",
+"pre": "Level 19+, Spellcasting",
+"lvl": 19,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": true,
+"text": "+1 to INT/WIS/CHA (max 30).\n\nPick a school: a level 1 spell of it from your class list is always prepared and castable without slot or components; a level 7-or-lower spell of it is always prepared and castable once per Long Rest without a slot. Repeatable (different school).",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Boon of the Iron Mind",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nYour Concentration only breaks if you start another Concentration effect, become Petrified or Unconscious, or die.",
+"src": "Arcana Unleashed (2026) · summary in our words"
+},
+{
+"name": "Cult of the Dragon Initiate",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Draconic (or another language). Magic action: a creature within 30 ft makes a WIS save (DC 8 + WIS mod + PB) or is Frightened until the end of your next turn; then it's immune for 24 hours. Once per Short/Long Rest, frightening a creature gives you Heroic Inspiration.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Emerald Enclave Fledgling",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Speak with Animals always prepared (INT, WIS or CHA; 8 hours as a Ritual). When you Help, you can swap places with a willing ally within 5 ft.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Harper Agent",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Thieves' Cant and one Musical Instrument. When you Help an ally's attack, the enemy can be up to 30 ft from you (if it sees or hears you).",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Lords' Alliance Agent",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Once per turn when you crit, an ally within 30 ft gains Heroic Inspiration. When an enemy damages an ally within 5 ft of you, you have Advantage on your next attack against it before the end of your next turn.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Purple Dragon Rook",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Proficiency in Insight, Performance or Persuasion. Once per Long Rest, when you roll Initiative, up to PB creatures within 30 ft gain Heroic Inspiration.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Spellfire Spark",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Once per turn, reduce damage from a spell or magical effect by 1d4. Learn Sacred Flame (INT, WIS or CHA) and cast it as a Bonus Action PB times per Long Rest.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Tyro of the Gauntlet",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Reaction: stop an ally within 5 ft from being pushed or pulled. When you Ready an action, the next attack against you before your next turn has Disadvantage.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Zhentarim Ruffian",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Roll Opportunity Attack damage twice and use either. When you roll Initiative with Heroic Inspiration, spend it to give you and allies Advantage on Initiative.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Cold Caster",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nLearn Ray of Frost (or another Wizard cantrip). Once per turn when you hit and deal Cold damage, the target subtracts 1d4 from its next save before the end of your next turn.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Dragonscarred",
+"cat": "general",
+"pre": "Level 4+, Cult of the Dragon Initiate feat",
+"lvl": 4,
+"ab": [
+"cha",
+"con"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA/CON (max 20).\n\nResistance to Acid, Cold, Fire, Lightning or Poison (choose). When you damage a creature with the Attack or Magic action, you can use Dragon's Terror as a Bonus Action that turn.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Enclave Magic",
+"cat": "general",
+"pre": "Level 4+, Emerald Enclave Fledgling feat",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nAdvantage on Influence checks with Beasts. Beast Sense always prepared; once per Long Rest without a slot and without Concentration.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Fairy Trickster",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"cha",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA/DEX (max 20).\n\nWhen you Disengage, ignore Difficult Terrain that turn. When you hit, the target makes a WIS save or has Disadvantage on saves until the end of your next turn; PB times per Long Rest.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Genie Magic",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nOnce per Long Rest, Magic action: cast any level 1 Sorcerer spell that takes an action (as level 2 from character level 11, level 3 from 17).",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Harper Teamwork",
+"cat": "general",
+"pre": "Level 4+, Harper Agent feat",
+"lvl": 4,
+"ab": [
+"cha",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA/DEX (max 20).\n\nWhen you Help an ally's attack, the enemy also has Disadvantage on its next save before your next turn. When you shake off Frightened or Paralyzed, end the same condition on an ally within 30 ft.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Lordly Resolve",
+"cat": "general",
+"pre": "Level 4+, Lords' Alliance Agent feat",
+"lvl": 4,
+"ab": [
+"cha",
+"str"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA/STR (max 20).\n\nOnce per Long Rest, Bonus Action: up to three creatures within 60 ft can stand up with their Reaction and for 1 minute can't be possessed, Charmed or Frightened (Advantage on saves against existing effects).",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Mythal Touched",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nReaction when a spell attack hits you or you fail a save against a spell: roll a d20 for a random wild effect (force burst, telepathic link, reverse gravity, stun, +2 AC, flames, or on a 20 the spell fizzles). PB times per Long Rest.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Order's Resilience",
+"cat": "general",
+"pre": "Level 4+, Tyro of the Gauntlet feat",
+"lvl": 4,
+"ab": [
+"cha",
+"str",
+"wis"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA/STR/WIS (max 20).\n\nStand up from Prone with 5 ft of movement. While within 5 ft of an active ally, you and that ally have Advantage on STR saves.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Purple Dragon Commandant",
+"cat": "general",
+"pre": "Level 4+, Purple Dragon Rook feat or Martial weapon proficiency",
+"lvl": 4,
+"ab": [
+"dex",
+"str"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX/STR (max 20).\n\nBonus Action: an ally within 30 ft gains 2d6 + the raised ability's modifier Temp HP, PB times per Long Rest. Advantage on attacks while you're Bloodied.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Spellfire Adept",
+"cat": "general",
+"pre": "Level 4+, Spellfire Spark feat or Spellcasting",
+"lvl": 4,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 20).\n\nOnce per turn when your spell deals Radiant damage, spend up to two Hit Point Dice and add their roll. Your Radiant damage ignores Resistance.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Street Justice",
+"cat": "general",
+"pre": "Level 4+",
+"lvl": 4,
+"ab": [
+"dex",
+"str"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to DEX/STR (max 20).\n\nAllies have Advantage on attacks against creatures you're grappling. Add your PB to the escape DC of ropes, chains and manacles you tie. Hostile attitude doesn't give you Disadvantage on Intimidation.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Zhentarim Tactics",
+"cat": "general",
+"pre": "Level 4+, Zhentarim Ruffian feat",
+"lvl": 4,
+"ab": [
+"cha",
+"dex"
+],
+"max": 20,
+"rep": false,
+"text": "+1 to CHA/DEX (max 20).\n\nWhen a creature within 5 ft hits you with a melee attack, make an Opportunity Attack against it. After each Long Rest, gain Expertise in one proficient skill until the next.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Bloodshed",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nWhen an enemy drops to 0 HP, Advantage on your next attack before the end of your next turn. Once per turn while Bloodied, add your PB to an attack's damage.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Bountiful Health",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nWhenever you gain Temp HP, gain 5 more. Hit Point Dice you spend always roll maximum.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Communication",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 30).\n\nNo Disadvantage influencing Hostile creatures; you understand any spoken, signed or written language; telepathy 120 ft.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Desperate Resilience",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"con",
+"str"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to CON/STR (max 30).\n\nWhile Bloodied, Resistance to all damage except Force.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Exquisite Radiance",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nCreatures you drop to 0 HP can't become Undead. Once per Long Rest, maximize the dice of a Radiant damage roll.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Fluid Forms",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 30).\n\nOnce per Long Rest, Magic action: shape-shift for 1 hour into a Beast, Humanoid or Monstrosity of CR 10 or lower, gaining its HP + 20 as Temp HP; you keep your mind, INT/WIS/CHA, proficiencies and spellcasting.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Fortune's Favor",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nWhen you fail a save, reroll it (must use the new roll). Once per round (until the start of your next turn).",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Poison Mastery",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nImmunity to Poison damage and Poisoned. Once per turn, maximize the dice of Poison damage you deal.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Revelry",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 30).\n\nOtto's Irresistible Dance always prepared, once per Long Rest without a slot; no components and damage can't break your Concentration on it. Dancing victims can't cast Verbal spells.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of Terror",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to CHA (max 30).\n\nImmune to Frightened. Proficiency and Expertise in Intimidation. Once per Short/Long Rest, Reaction when a Frightened creature within 60 ft starts its turn: WIS save (DC 8 + CHA + PB) or it spends the turn fleeing.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of the Bright Sun",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"cha",
+"con",
+"wis"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to CHA/CON/WIS (max 30).\n\nBonus Action: radiate 30 ft of sunlight (dispels overlapping magical Darkness); while active, you and visible allies in it gain 10 Temp HP at the start of each of your turns.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of the Furious Storm",
+"cat": "epic boon",
+"pre": "Level 19+, Spellcasting",
+"lvl": 19,
+"ab": [
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to INT/WIS/CHA (max 30).\n\nResistance to Lightning and Thunder (Immunity while Bloodied). Creatures have Disadvantage on saves against your Lightning or Thunder spells.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Boon of the Soul Drinker",
+"cat": "epic boon",
+"pre": "Level 19+",
+"lvl": 19,
+"ab": [
+"str",
+"dex",
+"con",
+"int",
+"wis",
+"cha"
+],
+"max": 30,
+"rep": false,
+"text": "+1 to any ability (max 30).\n\nResistance to Cold and Necrotic. Once per Short/Long Rest, Reaction when an enemy within 120 ft drops to 0 HP: regain 50 HP.",
+"src": "Heroes of Faerûn (2025) · summary in our words"
+},
+{
+"name": "Sharp Eye",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "When you Search or Study, give yourself Advantage on the check; PB times per Long Rest (a failed check doesn't use it up).",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Survivor",
+"cat": "origin",
+"pre": "",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Reroll Initiative d20s of 9 or lower (use the new roll). Once per Long Rest, Reaction when you fail a save against Charmed or Frightened: add your PB.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Aberrant Anatomy",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Hold your breath for 1 hour. Proficiency and Expertise in Perception; Blindsight 15 ft.\nDrawback: when you roll a 1 on a D20 Test, CON save (DC 13 + PB) or Stunned until the end of your next turn.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Echoing Soul",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Proficiency in two skills, Expertise in one proficient skill (change after a Long Rest), and one extra language.\nDrawback: on a natural 1, CON save (DC 13 + PB) or Incapacitated (Speed halved) until the end of your next turn.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Gathered Whispers",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Message (no material). Augury always prepared, once per Long Rest free. Reaction when hit: add PB to AC, PB times per Long Rest. (INT, WIS or CHA.)\nDrawback: on a natural 1, WIS save (DC 13 + PB) or Deafened with Disadvantage on checks and attacks until the end of your next turn.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Living Shadow",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Mage Hand (no components). Your melee attacks can reach 10 ft farther, PB times per Long Rest.\nDrawback: on a natural 1, WIS save (DC 13 + PB) or your shadow takes over your next turn (random wander, attack or fall Prone).",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Mist Walker",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "You can navigate the Mists to a named domain. Reaction when you take damage or fail a save against Grappled/Restrained: teleport 15 ft, PB times per Long Rest.\nDrawback: after a Long Rest, Short Rests within 10 miles may give no benefit (CON save DC 13 + PB).",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Second Skin",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Alter Self always prepared, once per Long Rest free and without Concentration (INT, WIS or CHA).\nDrawback: a personal trigger (moon phase, a scent, bells…) can force a CHA save (DC 13 + PB) or you transform (or are Stunned if the free use is spent).",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Symbiotic Being",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "A symbiote shares your body: proficiency in one of several knowledge/social skills and one language. Reaction when you fail a save: spend a Hit Die and add its roll, PB times per Long Rest.\nDrawback: on a natural 1, CHA save (DC 13 + PB) or Charmed by the symbiote for 1d12 hours.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Touch of Death",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Learn Chill Touch (no components; its Necrotic ignores Resistance).\nDrawback: Disadvantage on Death Saving Throws.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
+},
+{
+"name": "Watchers",
+"cat": "origin",
+"pre": "Dark Gift (Ravenloft campaign)",
+"lvl": 1,
+"ab": [],
+"max": 20,
+"rep": false,
+"text": "Beast Sense and Speak with Animals always prepared, each once per Long Rest free. Add 1d4 to Search checks.\nDrawback: Disadvantage on saves against Scrying; on a natural 1, WIS save (DC 13 + PB) or Disadvantage on D20 Tests for 1 minute.",
+"src": "Ravenloft: The Horrors Within (2026) · summary in our words"
 },
 {
 "name": "Boundless Reserves",

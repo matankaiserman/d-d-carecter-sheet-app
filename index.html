@@ -700,9 +700,11 @@ function sheetConfirmMissing(miss){
 let SPELLDB=null, pk={q:'',lvl:'all',cls:'mine',src:'all'}, pkOpen={};
 const CLASSES=['bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard'];
 async function loadSpells(){ if(SPELLDB) return SPELLDB; const r=await fetch('spells.json'); const A=(await r.json()).map(x=>(x[11]=x[11]||'SRD 5.2',x));
+  let N=[]; try{ const J=await (await fetch('spells-2024.json')).json(); N=J.spells||[]; const al=J.aliases||{}; A.forEach(x=>{ if(al[x[0]]){ x[10]=x[10]+'\n(SRD name: '+x[0]+')'; x[0]=al[x[0]]; } }) }catch(e){}
   let B=[]; try{ B=await (await fetch('spells-extra.json')).json() }catch(e){}
-  SPELLDB=A.concat(B); return SPELLDB; }
-const spSrcs=()=>[...new Set((SPELLDB||[]).map(x=>x[11]))];
+  const seen=new Set(A.concat(N).map(x=>x[0].toLowerCase())); B=B.filter(x=>!seen.has(x[0].toLowerCase()));
+  SPELLDB=A.concat(N,B).sort((x,y)=>x[1]-y[1]||x[0].localeCompare(y[0])); return SPELLDB; }
+const spSrcs=()=>{const o=s=>/^SRD/.test(s)?0:/Handbook/.test(s)?1:/Unleashed|Faer|Ravenloft|Eberron/.test(s)?2:3; return [...new Set((SPELLDB||[]).map(x=>x[11]))].sort((a,b)=>o(a)-o(b))};
 const hasSpell=(c,name)=>c.spells.some(x=>(x.name||'').toLowerCase()===name.toLowerCase());
 function prepLimits(c){ const k=clsKey(c), l=Math.max(1,num(c.level));
   const L=RULES&&RULES.classes[k]&&RULES.classes[k].levels[l]; if(L&&(L.cant||L.prep)) return {cant:L.cant||0,prep:L.prep||0};

@@ -16,7 +16,7 @@ def S(name, src, desc, feat, res=None):
 def R(name, mx, reset='long', note='', lvl=3):
     return {"name": name, "max": mx, "reset": reset, "note": note, "lvl": lvl}
 
-AU, FR, RHW = "Arcana Unleashed (2026)", "Forgotten Realms: Heroes of Faerûn (2025)", "2024-rules supplement (RHW)"
+AU, FR, RHW = "Arcana Unleashed (2026)", "Forgotten Realms: Heroes of Faerûn (2025)", "Ravenloft: The Horrors Within (2026)"
 
 NEW = {
 "warlock": [
@@ -216,6 +216,7 @@ PHB_RES = {
 
 p = pathlib.Path(__file__).resolve().parent.parent / 'subclasses.json'
 D = json.loads(p.read_text())
+D['classes']['warlock'] = [x for x in D['classes']['warlock'] if x['name'] != 'The Vestiges']  # homebrew removed (we play the official Vestige Patron)
 for k, lst in NEW.items():
     names = {s['name'] for s in lst}
     D['classes'][k] = [s for s in D['classes'].get(k, []) if s['name'] not in names]
