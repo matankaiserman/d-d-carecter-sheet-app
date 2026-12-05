@@ -143,3 +143,47 @@ D['patch'] = PATCH
 p.write_text(json.dumps(D, ensure_ascii=False, indent=1))
 missing = [(k, n) for (k, n) in list(SPELLS) + list(PICKS) if not any(s['name'] == n for s in D['classes'][k])]
 print('ok; not found:', missing)
+
+# ---------------- companions: stats computed live from the character ----------------
+# formulas: numbers, lvl, pb, str..cha (character's modifier). hit:'spell' = your spell attack bonus.
+COMP = {
+ ("warlock", "Vestige Patron"): {"name": "Vestige Companion", "formPick": "vestige_type", "res": "Vestige Companion HP",
+   "base": {"size": "Small", "ac": "13+cha", "hp": "4+4*lvl", "hd": "d6", "speed": "5 ft, fly 30 ft (hover)", "senses": "Darkvision 60 ft",
+            "ab": [1, 14, 10, 15, 15, 16], "immune": "Charmed, Frightened, Prone", "lang": "the languages you know",
+            "traits": ["Pact Bond: adds your Proficiency Bonus to its ability checks and saving throws."]},
+   "forms": {
+     "Celestial": {"resist": "Radiant", "attacks": [{"name": "Vestige's Strike", "hit": "spell", "reach": "5 ft or range 60 ft", "dmg": "1d6+3+cha", "type": "Radiant"}],
+                   "bonus": ["Divine Power – Healing Touch (1/day): touch a creature; it regains 2d8 + {cha} HP and ends Blinded, Deafened or Poisoned."]},
+     "Fiend": {"resist": "Fire", "attacks": [{"name": "Vestige's Strike", "hit": "spell", "reach": "5 ft or range 60 ft", "dmg": "1d6+3+cha", "type": "Fire"}],
+               "bonus": ["Divine Power – Fiendish Swap (1/day): you and the vestige (within 60 ft of each other) teleport, swapping places."]},
+     "Undead": {"resist": "Necrotic", "attacks": [{"name": "Vestige's Strike", "hit": "spell", "reach": "5 ft or range 60 ft", "dmg": "1d6+3+cha", "type": "Necrotic"}],
+                "bonus": ["Divine Power – Cursed Invocation (1/day): a creature within 30 ft of the vestige has Disadvantage on attacks against you and the vestige for 1 minute."]}},
+   "levels": {"6": "Divine Power also recharges on a Short Rest or Magical Cunning; within 30 ft of it you share its Resistance.",
+              "10": "Vestige Recovery: Reaction + Pact slot when it would drop to 0 HP → full HP and teleport 30 ft (1/Long Rest).",
+              "14": "Semblance of Life: Magic action → becomes the Summon Celestial/Fiend/Undead spirit (spell level = half Warlock level) for 1 hour (1/Long Rest)."},
+   "cmd": "Acts on your turn. Only Dodges unless you use a Bonus Action to command it, or give up one of your attacks for Vestige's Strike. Acts freely if you're Incapacitated."},
+ ("ranger", "Beast Master"): {"name": "Primal Companion", "formPick": "primal_form", "res": "Primal Companion HP",
+   "base": {"ac": "13+wis", "senses": "", "traits": ["Primal Bond: adds your Proficiency Bonus to its ability checks and saving throws."]},
+   "forms": {
+     "Beast of the Land": {"size": "Medium", "hp": "5+5*lvl", "hd": "d8", "speed": "40 ft, climb 40 ft", "senses": "Darkvision 60 ft", "ab": [14, 14, 15, 8, 14, 11],
+        "attacks": [{"name": "Beast's Strike", "hit": "spell", "reach": "5 ft", "dmg": "1d8+2+wis", "type": "Bludgeoning/Piercing/Slashing (choose)", "note": "If it moved 20+ ft straight first: +1d6 and Large-or-smaller target falls Prone."}]},
+     "Beast of the Sea": {"size": "Medium", "hp": "5+5*lvl", "hd": "d8", "speed": "5 ft, swim 60 ft", "senses": "Darkvision 90 ft", "ab": [14, 14, 15, 8, 14, 11], "traits": ["Amphibious."],
+        "attacks": [{"name": "Beast's Strike", "hit": "spell", "reach": "5 ft", "dmg": "1d6+2+wis", "type": "Bludgeoning or Piercing", "note": "The target is Grappled (escape DC = your spell save DC)."}]},
+     "Beast of the Sky": {"size": "Small", "hp": "4+4*lvl", "hd": "d6", "speed": "10 ft, fly 60 ft", "senses": "Darkvision 60 ft", "ab": [6, 16, 13, 8, 14, 11], "traits": ["Flyby: doesn't provoke Opportunity Attacks when flying out of reach."],
+        "attacks": [{"name": "Beast's Strike", "hit": "spell", "reach": "5 ft", "dmg": "1d4+3+wis", "type": "Slashing"}]}},
+   "levels": {"7": "Exceptional Training: when you command it with a Bonus Action it can also Dash, Disengage, Dodge or Help; its hits can deal Force damage.",
+              "11": "Bestial Fury: Beast's Strike twice per command; first hit each turn on your Hunter's Mark target adds that spell's damage as Force.",
+              "15": "Share Spells: spells you cast on yourself can also affect it (within 30 ft)."},
+   "cmd": "Acts on your turn. Only Dodges unless you use a Bonus Action to command it, or give up one of your attacks for Beast's Strike. If it died within the last hour: Magic action + a spell slot revives it."},
+}
+D = json.loads(p.read_text())
+for (k, n), v in COMP.items():
+    for s in D['classes'][k]:
+        if s['name'] == n:
+            s['companion'] = v
+            if n == "Beast Master":
+                s['picks'] = [{"id": "primal_form", "lvl": 3, "label": "Primal Companion", "n": 1, "change": "long",
+                               "opts": [{"name": f, "text": "Speed " + d['speed'] + "; " + d['attacks'][0]['dmg'].replace('wis', 'WIS') + " " + d['attacks'][0]['type'] + "."} for f, d in v['forms'].items()]}]
+                s['res'] = [{"name": "Primal Companion HP", "max": "5+5*lvl", "reset": "long", "note": "Its HP (the card in Features shows its full stats)", "lvl": 3}]
+p.write_text(json.dumps(D, ensure_ascii=False, indent=1))
+print('companions ok')

@@ -442,6 +442,7 @@ function rSpells(c){
 function rFeatures(c){
   let h=''; const Sx=RULES&&RULES.classes[clsKey(c)]&&findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim());
   if(Sx&&!Sx.stub&&((Sx.picks||[]).length||Sx.spells)) { const todo=(Sx.picks||[]).some(P=>pickNeed(P,num(c.level),true)>((c.subPicks||{})[P.id]||[]).length); h+=`<button class="btn ${todo?'':'g'} w mb" data-a="subsheet">⚙ ${esc(Sx.name)}: choices & spells${todo?' — choice needed!':''}</button>` }
+  if(Sx&&Sx.companion) h+=companionHTML(c,Sx);
   FEAT_CATS.forEach(([k,l])=>{const list=c.features.filter(f=>(f.cat||'other')===k); if(!list.length) return;
     h+=`<div class="card"><h2>${l.toUpperCase()}</h2>`+list.map(f=>`<div class="item"><div class="hd"><div class="nm" dir="auto">${esc(f.title)}</div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
   if(!c.features.length) h+=`<div class="card muted">No features yet. Tap ✎ Edit to add some.</div>`;
@@ -547,6 +548,21 @@ function setSubPick(c,S,P,names){ c.subPicks=c.subPicks||{}; const old=c.subPick
   c.features=c.features.filter(f=>!(old.includes((f.title||'').slice(P.label.length+2))&&(f.title||'').startsWith(P.label+': ')&&!names.includes((f.title||'').slice(P.label.length+2))));
   names.filter(n=>!old.includes(n)||!c.features.some(f=>f.title===P.label+': '+n)).forEach(n=>{ const o=P.opts.find(x=>x.name===n); if(!c.features.some(f=>f.title===P.label+': '+n)) c.features.push({id:uid(),cat:'class',title:P.label+': '+n,text:o?o.text:''}) }) }
 const spkHTML=(P,n,known)=>`<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${(lu.sp[P.id]||[]).length}/${n}</span></h2>${P.change==='long'?'<div class="muted mb">You can change this later after a Long Rest (Features tab → Subclass choices).</div>':''}${P.opts.map(o=>pickRow('spk:'+P.id,o.name,(lu.sp[P.id]||[]).includes(o.name),o.name,'',o.text,known.includes(o.name)?'✓ Known':'')).join('')}</div>`;
+// companion stat block computed live from the character (formulas: lvl, pb, str..cha = modifiers)
+const cEval=(f,c)=>{ if(f==null||f==='') return ''; let e=String(f).replace(/\b(str|dex|con|int|wis|cha)\b/g,a=>'('+am(c,a)+')').replace(/\bpb\b/g,pb(c)).replace(/\blvl\b/g,num(c.level)); return /^[\d+\-*\/()\s]+$/.test(e)?Math.floor(Function('return ('+e+')')()):f };
+const cDice=(f,c)=>{ const m=String(f).match(/^(\d+d\d+)\+(.*)$/); if(!m) return f; const b=cEval(m[2],c); return m[1]+(b>=0?' + ':' − ')+Math.abs(b) };
+function companionHTML(c,S){ const K=S.companion; if(!K) return ''; const form=((c.subPicks||{})[K.formPick]||[])[0]; const F=Object.assign({},K.base,(K.forms||{})[form]||{}); F.traits=[...(K.base.traits||[]),...(((K.forms||{})[form]||{}).traits||[])];
+  const L=num(c.level), hpMax=cEval(F.hp,c), r=c.resources.find(x=>x.name===K.res);
+  if(r&&hpMax&&r.max!==hpMax){ r.cur=Math.min(r.cur+Math.max(0,hpMax-r.max),hpMax); r.max=hpMax; r.f=F.hp; save(c) }
+  const AB=['str','dex','con','int','wis','cha'], abl=(F.ab||[]).map((s,i)=>`<div class="box"><div class="l">${AB[i].toUpperCase()}</div><div class="v">${s}</div><div class="s">${fmt(mod(s))} · save ${fmt(mod(s)+pb(c))}</div></div>`).join('');
+  const atk=(F.attacks||[]).map(a=>`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(spellAtk(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}${a.note?'\n'+esc(a.note):''}</div></div>`).join('');
+  const lv=Object.entries(K.levels||{}).map(([l,x])=>`<div class="desc" style="${+l>L?'opacity:.45':''}">Lvl ${l}${+l>L?' (later)':''}: ${esc(x)}</div>`).join('');
+  return `<div class="card"><h2>${esc(K.name.toUpperCase())}${form?' — '+esc(form):''}</h2>${form?'':'<div class="muted mb">Choose its form in the subclass choices (⚙) above.</div>'}
+   <div class="g3"><div class="box"><div class="l">AC</div><div class="v">${cEval(F.ac,c)}</div><div class="s">&nbsp;</div></div><div class="box"><div class="l">HP max</div><div class="v">${hpMax||'—'}</div><div class="s">${r?'now '+r.cur:''}</div></div><div class="box"><div class="l">Hit Dice</div><div class="v">${L}${esc(F.hd||'')}</div><div class="s">&nbsp;</div></div></div>
+   <div class="desc mt">${esc([F.size,'Speed '+(F.speed||'—'),F.senses,F.resist?'Resistance: '+F.resist:'',F.immune?'Immune: '+F.immune:'',F.lang?'Languages: '+F.lang:''].filter(Boolean).join(' · '))}</div>
+   ${abl?`<div class="g3 mt">${abl}</div><div class="muted">Checks also add your PB (${fmt(pb(c))}).</div>`:''}
+   ${atk}${(F.bonus||[]).map(b=>`<div class="desc">${esc(b.replace(/\{cha\}/g,am(c,'cha')))}</div>`).join('')}
+   ${F.traits.map(x=>`<div class="desc">${esc(x)}</div>`).join('')}<div class="desc muted">${esc(K.cmd||'')}</div>${lv}</div>` }
 const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
@@ -971,7 +987,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='pdffile'&&el.files[0]){pdfRun(el.files[0]);return}if(el.dataset&&el.dataset.pdf&&pdfDraft){pdfDraft.c[el.dataset.pdf]=el.dataset.pdf==='level'?Math.max(1,num(el.value)):el.value;return}if(el.dataset&&el.dataset.lu){lu[el.dataset.lu]=el.value;luSheet(true);return}if(el.dataset&&el.dataset.lut){lu[el.dataset.lut]=el.dataset.lut==='extra'?num(el.value):el.value;if(el.dataset.lut==='extra')luSheet(true);return}if(!el.dataset||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.dataset.num?num(el.value):el.value);save();});
 document.addEventListener('input',e=>{if(e.target.id==='pkq'){pk.q=e.target.value;pkRender();return}if(e.target.dataset&&e.target.dataset.lut&&e.target.dataset.lut!=='extra'){lu[e.target.dataset.lut]=e.target.value;return}const el=e.target;if(el.tagName!=='TEXTAREA'||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.value);clearTimeout(saveT);saveT=setTimeout(()=>save(c),600)});
 render();
-loadRules().catch(()=>{}); loadSpells().catch(()=>{});
+Promise.all([loadRules(),loadSpells()]).then(()=>{ if(typeof render==='function'&&!document.querySelector('#modal .sheet')) render() }).catch(()=>{});
 </script>
 </body>
 </html>
