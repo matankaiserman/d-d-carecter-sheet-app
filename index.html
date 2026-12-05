@@ -713,12 +713,12 @@ function applyLevelUp(force){
       else if(lu.asi==='asi11'){bump(lu.a1,1);bump(lu.a2,1);addF('feat',`${lbl} (level ${p.nl})`,`+1 ${ABN[lu.a1]||''}, +1 ${ABN[lu.a2]||''}`)}
       else if(lu.asi==='__other') addF('feat',(lu.featOther||'Feat').trim(),'Add the rules text from your book with ✎ Edit.');
       else { const f=RULES.feats.find(x=>'feat:'+x.name===lu.asi); if(f){ addF('feat',f.name,f.text); if(lu.fa) bump(lu.fa,1,f.max) } } }
-    if(ch.t==='order'&&lu.order){ const o=ch.O.opts.find(x=>x.name===lu.order); addF('class',ch.O.label+': '+o.name,o.text); if(o.prof){ c.prof.armor=[c.prof.armor,o.prof.armor].filter(Boolean).join(', '); c.prof.weapons=[c.prof.weapons,o.prof.weapons].filter(Boolean).join(', ') } }
+    if(ch.t==='order'&&lu.order){ const o=ch.O.opts.find(x=>x.name===lu.order); addF('class',ch.O.label+': '+o.name,o.text); if(o.prof){ c.prof.armor=[c.prof.armor,o.prof.armor].filter(Boolean).join(', '); c.prof.weapons=[c.prof.weapons,o.prof.weapons].filter(Boolean).join(', '); if(CRE) c.attacks.forEach(a=>{ const w=CRE.weapons.find(x=>x[0]===a.name); if(w) a.prof=weaponProf(c,w) }) } }
     if(ch.t==='fs'&&lu.fs){const f=RULES.feats.find(x=>x.name===lu.fs); addF('feat','Fighting Style: '+lu.fs,f?f.text:'')}
     if(ch.t==='inv') lu.inv.forEach(n=>{const i=RULES.inv.find(x=>x.name===n); addF('class','Eldritch Invocation: '+n,i?i.text:'')});
     if(ch.t==='meta') lu.meta.forEach(n=>{const m=RULES.meta.find(x=>x.name===n); addF('class','Metamagic: '+n,m?m.text:'')});
     if(ch.t==='exp') lu.exp.forEach(k=>{c.skills[k]=2});
-    if(ch.t==='wm') lu.wm.forEach(n=>{const w=RULES.weapons.find(x=>x.name===n); addF('class',`Weapon Mastery: ${n} (${w?w.m:''})`,'')});
+    if(ch.t==='wm') lu.wm.forEach(n=>{const w=RULES.weapons.find(x=>x.name===n); addF('class',`Weapon Mastery: ${n} (${w?w.m:''})`,''); c.attacks.forEach(a=>{ if(a.name===n&&w) a.mastery=w.m })});
     if(ch.t==='arc'&&lu.arc){const x=SPELLDB.find(y=>y[0]===lu.arc); if(x&&!hasSpell(c,x[0])) c.spells.push({id:uid(),lvl:x[1],name:x[0],time:x[4],range:x[5],comp:x[6],dur:x[7],conc:!!x[8],ritual:!!x[9],prep:true,desc:'Mystic Arcanum: cast once per Long Rest without a spell slot.\n\n'+x[10]})}
   });
   { const S=findSub(p.R,(c.subclass||'').trim()); if(S&&!S.stub){ (S.picks||[]).forEach(P=>{ const sel=(lu.sp||{})[P.id]; if(!sel||!sel.length) return; const old=(c.subPicks||{})[P.id]||[]; setSubPick(c,S,P,(P.n===1&&!P.per)?sel.slice(0,1):old.concat(sel.filter(x=>!old.includes(x)))) });
@@ -917,7 +917,7 @@ function ncSheet(keep){ const ov=document.querySelector('#modal .sheet'), st=kee
   <div class="card"><h2>4 · BACKGROUND</h2><select data-nc="bg"><option value="">Choose a background…</option>${[...new Set(CRE.backgrounds.map(b=>b.src))].map(src=>`<optgroup label="${esc(src)}">${CRE.backgrounds.filter(b=>b.src===src).map(b=>`<option ${nc.bg===b.name?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup>`).join('')}</select>
    ${B?`<div class="desc mt">Abilities: ${B.ab.map(a=>ABN[a]).join(', ')} · Origin feat: ${esc(B.feat||'see your book')} · Skills: ${B.skills.map(skillName).join(', ')} · Tool: ${esc(B.tool)}</div>
     ${chips('bgMode',[['21','+2 / +1'],['111','+1 / +1 / +1']],nc.bgMode)}
-    ${nc.bgMode==='21'?`<div class="g2 mt"><div class="fld"><label>+2 to</label>${chips('p2',bgOpts.map(a=>[a,a.toUpperCase()]),nc.p2)}</div><div class="fld"><label>+1 to</label>${chips('p1',bgOpts.map(a=>[a,a.toUpperCase()]),nc.p1)}</div></div>`:''}`:''}</div>
+    ${nc.bgMode==='21'?`<div class="mt"><div class="fld"><label>+2 to (pick one)</label>${chips('p2',bgOpts.map(a=>[a,ABN[a]]),nc.p2)}</div><div class="fld"><label>+1 to (a different one)</label>${chips('p1',bgOpts.filter(a=>a!==nc.p2).map(a=>[a,ABN[a]]),nc.p1)}</div></div>`:'<div class="muted mt">+1 to each: '+bgOpts.map(a=>ABN[a]).join(', ')+'</div>'}`:''}</div>
   <div class="card"><h2>5 · ABILITY SCORES</h2>${chips('method',[['std','Standard array'],['pb','Point buy'],['man','Rolled / manual']],nc.method)}
    ${nc.method==='pb'?`<div class="muted mt">Points used: ${pbUsed()}/27 (scores 8–15)</div>`:nc.method==='std'?'<div class="muted mt">Give each ability one of 15, 14, 13, 12, 10, 8.</div>':''}
    <div class="mt">${ABL.map(abRow).join('')}</div></div>
@@ -928,22 +928,34 @@ function ncSheet(keep){ const ov=document.querySelector('#modal .sheet'), st=kee
   ${Cl&&B?`<div class="card"><h2>8 · STARTING EQUIPMENT</h2><div class="fld"><label>${cap(nc.cls)}</label>${Object.entries(Cl.equip).map(([k,v])=>pickRow('nceqc',k,nc.eqC===k,'Option '+k,v,'')).join('')}</div>
    <div class="fld"><label>${esc(B.name)}</label>${Object.entries(B.equip).map(([k,v])=>pickRow('nceqb',k,nc.eqB===k,'Option '+k,v,'')).join('')}</div></div>`:''}
   <p class="muted" style="font-size:.7rem">Species and background texts are short summaries in our own words; check your book for details.</p>
-  <div class="g2"><button class="btn g" data-a="ncblank">Empty sheet (by hand)</button><button class="btn" data-a="nccreate">Create ✓</button></div>`);
+  ${(()=>{ const m=ncMissing(); return m.length?`<div class="card" style="border-color:var(--danger,#e66)"><h2>STILL MISSING</h2>${m.map(x=>'<div class="small">☐ '+esc(x)+'</div>').join('')}</div>`:'<div class="card"><h2>READY ✓</h2><div class="small">Everything is filled in.</div></div>' })()}
+  <div class="g2"><button class="btn g" data-a="ncblank">Empty sheet (by hand)</button><button class="btn ${ncMissing().length?'g':''}" data-a="nccreate">Create ✓</button></div>`);
   const nv=document.querySelector('#modal .sheet'); if(nv&&st) nv.scrollTop=st }
 function parseItems(str,c){ str.split(/,\s*/).forEach(x=>{ x=x.trim(); if(!x) return; const g=x.match(/^(\d+)\s*GP$/i); if(g){ c.coins.gp+=num(g[1]); return }
   const q=x.match(/^(\d+)\s+(.*)$/); c.inventory.push({id:uid(),name:q?q[2]:x,qty:q?num(q[1]):1,wt:0,eq:false,notes:''}) }) }
+const PROPN={F:'Finesse',L:'Light',T:'Thrown',V:'Versatile',H:'Heavy','2H':'Two-Handed',R:'Reach',A:'Ammunition',LD:'Loading'};
+function weaponProf(c,w){ const parts=(c.prof.weapons||'').toLowerCase().split(',').map(s=>s.trim()), p=w[4].split(' ');
+  if(w[1]==='s'&&parts.includes('simple')) return true;
+  if(w[1]==='m'){ if(parts.includes('martial')) return true; if(parts.some(x=>/light property/.test(x))&&p.includes('L')) return true; if(parts.some(x=>/finesse or light/.test(x))&&(p.includes('F')||p.includes('L'))) return true }
+  return false }
+function addWeaponAttacks(c){ (c.inventory||[]).forEach(it=>{ const n=(it.name||'').toLowerCase().replace(/\s*\(.*\)$/,'');
+  const w=CRE.weapons.find(x=>{ const a=x[0].toLowerCase(); return n===a||n===a+'s'||n===a+'es' }); if(!w||c.attacks.some(a=>a.name===w[0])) return;
+  const p=w[4].split(' ').filter(Boolean), ranged=w[8]==='R';
+  c.attacks.push({id:uid(),name:w[0],kind:'atk',abil:p.includes('F')?'fin':ranged?'dex':'str',prof:weaponProf(c,w),bonusAtk:0,dice:w[2],bonusDmg:0,dmgAbil:true,type:w[3],
+    range:ranged?w[5]+' ft':(p.includes('R')?'10 ft':'5 ft')+(p.includes('T')?' or thrown '+w[5]+' ft':''),mastery:'',
+    notes:[p.map(x=>PROPN[x]||x).join(', '),w[6]?'Two hands: '+w[6]:'','Mastery property: '+w[7]+' (only if you have Weapon Mastery for it)'].filter(Boolean).join(' · ')}) }) }
 function ncAC(c,dexM){ const has=n=>c.inventory.some(i=>new RegExp(n,'i').test(i.name)); let ac=10+dexM, note='No armor';
   if(has('Chain Mail')){ac=16;note='Chain Mail'} else if(has('Chain Shirt')){ac=13+Math.min(2,dexM);note='Chain Shirt'} else if(has('Studded Leather')){ac=12+dexM;note='Studded Leather'} else if(has('Leather Armor')){ac=11+dexM;note='Leather Armor'}
   else if(clsKey(c)==='barbarian'){ac=10+dexM+am(c,'con');note='Unarmored Defense'} else if(clsKey(c)==='monk'){ac=10+dexM+am(c,'wis');note='Unarmored Defense'}
   if(has('^Shield$')){ac+=2;note+=' + Shield'} c.ac=ac; c.acNote=note }
-function ncCreate(){ const miss=ncMissing(); if(miss.length) return msg('Missing: '+miss.join(', '));
+function ncCreate(){ const miss=ncMissing(); if(miss.length){ msg('Missing: '+miss.join(', ')); const ov=document.querySelector('#modal .sheet'); if(ov) ov.scrollTop=ov.scrollHeight; return }
   const Cl=ncCl(), B=ncBg(), Sp=ncSp(), o=Sp.choice?Sp.choice.opts.find(x=>x.name===nc.spOpt):null;
   const c=blankChar(); c.name=nc.name.trim(); c.cls=cap(nc.cls); c.level=0; c.species=Sp.name+(o?' ('+o.name+')':''); c.background=B.name; c.size=nc.size||Sp.size[0]; c.speed=(o&&o.speed)||Sp.speed;
   c.abilities=ncFinal(); Cl.saves.forEach(a=>c.saveProf[a]=true); [...B.skills,...nc.skills,nc.spSkill].filter(Boolean).forEach(k=>c.skills[k]=1);
   c.hd={die:'d'+RULES.classes[nc.cls].hd,total:0,used:0}; c.hp={cur:0,max:0,temp:0}; c.spellAbility=Cl.spell||'none';
   c.prof={armor:Cl.armor,weapons:Cl.weapons,tools:[Cl.tools,B.tool].filter(Boolean).join(', '),languages:'Common + 2 of your choice'};
   c.senses=((o&&o.dv)||Sp.dv)?'Darkvision '+((o&&o.dv)||Sp.dv)+' ft':'';
-  parseItems(Cl.equip[nc.eqC]||'',c); parseItems(B.equip[nc.eqB]||'',c); ncAC(c,mod(c.abilities.dex));
+  parseItems(Cl.equip[nc.eqC]||'',c); parseItems(B.equip[nc.eqB]||'',c); ncAC(c,mod(c.abilities.dex)); addWeaponAttacks(c);
   Sp.traits.forEach(t=>c.features.push({id:uid(),cat:'species',title:t.name,text:t.text})); if(o) c.features.push({id:uid(),cat:'species',title:Sp.choice.label+': '+o.name,text:o.text});
   c.features.push({id:uid(),cat:'background',title:'Background: '+B.name,text:`Skills: ${B.skills.join(', ')} · Tool: ${B.tool} · Ability bonuses: ${Object.entries(ncBonus()).map(([a,n])=>'+'+n+' '+a.toUpperCase()).join(', ')}`});
   [B.feat,nc.hFeat].filter(Boolean).forEach(fn=>{ const f=RULES.feats.find(x=>x.name.toLowerCase()===fn.split(' (')[0].toLowerCase()); c.features.push({id:uid(),cat:'feat',title:fn,text:f?f.text:'Add the text from your book with ✎ Edit.'}) });
@@ -973,7 +985,7 @@ const A={
   pick:el=>{curId=el.dataset.id;save(null);closeModal();render()},
   newchar:async()=>{ closeModal(); try{ await Promise.all([loadRules(),loadSpells(),loadCreation()]) }catch(e){ return A.ncblank() } nc=ncNew(); ncSheet() },
   ncblank:()=>{const c=blankChar();chars.push(c);curId=c.id;save(c);closeModal();editing=true;tab='combat';render();A.editBasics()},
-  ncset:el=>{ const k=el.dataset.k,v=el.dataset.v; if(k==='cls'&&nc.cls!==v) nc.skills=[]; if(k==='species'&&nc.species!==v){nc.spOpt='';nc.size='';nc.spSkill='';nc.hFeat=''} if(k==='bgMode'||k==='bg'){nc.p2='';nc.p1=''} nc[k]=nc[k]===v&&!['cls','species','method','bgMode'].includes(k)?'':v; ncSheet(true) },
+  ncset:el=>{ const k=el.dataset.k,v=el.dataset.v; if(k==='p2'&&nc.p1===v) nc.p1=''; if(k==='species'){ const S=CRE.species.find(x=>x.name===v); if(S&&nc.species!==v){ nc.species=v; nc.spOpt=''; nc.spSkill=''; nc.hFeat=''; nc.size=S.size[0]; ncSheet(true); return } } if(k==='cls'&&nc.cls!==v) nc.skills=[]; if(k==='species'&&nc.species!==v){nc.spOpt='';nc.size='';nc.spSkill='';nc.hFeat=''} if(k==='bgMode'||k==='bg'){nc.p2='';nc.p1=''} nc[k]=v; ncSheet(true) },
   ncskill:el=>{ const v=el.dataset.v, Cl=ncCl(); const i=nc.skills.indexOf(v); if(i>=0) nc.skills.splice(i,1); else { if(nc.skills.length>=Cl.skills.n) nc.skills.shift(); nc.skills.push(v) } if(nc.spSkill===v) nc.spSkill=''; ncSheet(true) },
   nclvl:el=>{ nc.level=Math.max(1,Math.min(20,nc.level+num(el.dataset.d))); ncSheet(true) },
   ncpb:el=>{ const a=el.dataset.k, v=nc.pb[a]+num(el.dataset.d); if(v<8||v>15) return; nc.pb[a]=v; if(pbUsed()>27){ nc.pb[a]-=num(el.dataset.d); return msg('Only 27 points') } ncSheet(true) },
