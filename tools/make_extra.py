@@ -88,6 +88,11 @@ for v2, v1, label in SPELL_DOCS:
         extra.append([name, int(f['level']), (f.get('school') or '').capitalize(), classes, time,
                       f.get('range_text') or '', comp, dur, 1 if f.get('concentration') else 0,
                       1 if f.get('ritual') else 0, text, label])
+# Deep Magic spells that share a name with an official spell of a different level get a suffix,
+# so they never replace the official one (e.g. Frostbite is an official cantrip, Deep Magic's is level 5)
+OFFICIAL_SAME_NAME = {'thunderclap', 'power word pain', 'frostbite', 'catapult'}
+for x in extra:
+    if x[0].lower() in OFFICIAL_SAME_NAME: x[0] += ' (Deep Magic)'
 extra.sort(key=lambda x: (x[1], x[0].lower()))
 (ROOT / 'spells-extra.json').write_text(json.dumps(extra, ensure_ascii=False, separators=(',', ':')))
 

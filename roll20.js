@@ -195,7 +195,7 @@ function parseRoll20(items,opt){
       c.attacks.push(a);
     });
   }
-  spellRows.forEach(s=>{ const x=SN(s.name);
+  spellRows.forEach(s=>{ let x=SN(s.name); if(x&&s.lvl!=null&&!isNaN(s.lvl)&&x[1]!==s.lvl){ x=SDB.find(y=>y[0].toLowerCase()===s.name.toLowerCase()&&y[1]===s.lvl)||null } // never take a same-named spell of another level
     if(x) c.spells.push({id:uid(),lvl:x[1],name:x[0],time:x[4],range:x[5],comp:x[6],dur:x[7],conc:!!x[8],ritual:!!x[9],prep:true,desc:x[10]});
     else c.spells.push({id:uid(),lvl:s.lvl,name:s.name,time:s.time,range:s.range,comp:'',dur:'',conc:false,ritual:/ritual/i.test(s.time),prep:true,desc:(detail[s.name]||'')+'\n\n(Imported from Roll20 — not in the SRD; check components and duration.)'}) });
   if(c.features===undefined){}

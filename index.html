@@ -295,7 +295,7 @@ chars.forEach(normalize);
 let curId=LS.get('dnd24.cur',chars[0].id); if(!chars.find(c=>c.id===curId)) curId=chars[0].id;
 let tab=LS.get('dnd24.tab','combat');
 let editing=false, rollMode=0; // 0 normal,1 adv,2 dis
-let openSpell={},openAtk={};
+let openSpell={},openAtk={},openFeat={};
 const C=()=>chars.find(c=>c.id===curId);
 function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)c[k]=b[k]}for(const k in b.notes)if(c.notes[k]===undefined)c.notes[k]='';return c}
 let saveT=null;
@@ -450,7 +450,7 @@ function rFeatures(c){
   if(Sx&&!Sx.stub&&((Sx.picks||[]).length||Sx.spells)) { const todo=(Sx.picks||[]).some(P=>pickNeed(P,num(c.level),true)>((c.subPicks||{})[P.id]||[]).length); h+=`<button class="btn ${todo?'':'g'} w mb" data-a="subsheet">⚙ ${esc(Sx.name)}: choices & spells${todo?' — choice needed!':''}</button>` }
   if(Sx&&Sx.companion) h+=companionHTML(c,Sx);
   FEAT_CATS.forEach(([k,l])=>{const list=c.features.filter(f=>(f.cat||'other')===k); if(!list.length) return;
-    h+=`<div class="card"><h2>${l.toUpperCase()}</h2>`+list.map(f=>`<div class="item"><div class="hd"><div class="nm" dir="auto">${esc(f.title)}</div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
+    h+=`<div class="card"><h2>${l.toUpperCase()} <span class="tools"><button class="chip" data-a="featAll" data-k="${k}">${list.every(f=>openFeat[f.id])?'Close all':'Open all'}</button></span></h2>`+list.map(f=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleFeat" data-id="${f.id}"><div class="nm" dir="auto">${f.text?(openFeat[f.id]?'▾ ':'▸ '):''}${esc(f.title)}</div></div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text&&openFeat[f.id]?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
   if(!c.features.length) h+=`<div class="card muted">No features yet. Tap ✎ Edit to add some.</div>`;
   if(editing) h+=`<button class="add" data-a="addFeat">+ Add feature / trait / feat / action</button>`;
   return h;
@@ -1082,6 +1082,8 @@ const A={
   addItem:()=>addList('inventory',F.item,{name:'',qty:1,wt:0,eq:false,notes:''},'New item'),
   editMode:el=>{const c=C();editList('modes',modeFields(c),el.dataset.id,'Edit toggle')},
   addMode:()=>{const c=C();addList('modes',modeFields(c),{name:'',active:false,over:{str:'',dex:'',con:'',int:'',wis:'',cha:''},dmgBonus:0,resId:'',note:''},'New toggle')},
+  toggleFeat:el=>{openFeat[el.dataset.id]=!openFeat[el.dataset.id];render()},
+  featAll:el=>{const list=C().features.filter(f=>(f.cat||'other')===el.dataset.k); const open=!list.every(f=>openFeat[f.id]); list.forEach(f=>openFeat[f.id]=open); render()},
   toggleSpell:el=>{openSpell[el.dataset.id]=!openSpell[el.dataset.id];render()},
   toggleAtk:el=>{openAtk[el.dataset.id]=!openAtk[el.dataset.id];render()},
   dmg:()=>{const c=C();let n=num(document.getElementById('hpamt').value);if(n<=0)return msg('Enter an amount');const t=Math.min(c.hp.temp,n);c.hp.temp-=t;n-=t;c.hp.cur=Math.max(0,c.hp.cur-n);save();render();if(c.hp.cur===0)msg('Down to 0 HP!')},
