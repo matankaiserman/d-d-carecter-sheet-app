@@ -71,6 +71,10 @@ for f in feats:
 W=[{'name':e['name'],'m':e['mastery']['name']} for e in EQ if e.get('mastery')]
 rules={'classes':out,'inv':options['invocations'],'meta':options['metamagic'],'feats':FE,'weapons':W,
  'credit':'System Reference Document 5.2.1 © Wizards of the Coast LLC, CC-BY-4.0. Converted via downfallx/dnd-5e-srd-markdown and 5e-bits/5e-database.'}
+# Fixes checked against the 2024 Player's Handbook tables (the source parse had errors here)
+for i,(dc,wp) in enumerate(zip([2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],[4,5,6,7,9,10,11,12,14,15,16,16,17,18,19,21,22,23,24,25])):
+    rules['classes']['druid']['levels'][str(i+1)]['cant']=dc
+    rules['classes']['wizard']['levels'][str(i+1)]['prep']=wp
 json.dump(rules,open(sys.argv[1],'w'),ensure_ascii=False,separators=(',',':'))
 print(len(out),[ (k,len(v['feat']),v['sub']['name'] if v['sub'] else None) for k,v in out.items()])
 print(len(rules['inv']),len(rules['meta']),[(f['name'],f['cat'],f['lvl'],f['ab'],f['max']) for f in FE])

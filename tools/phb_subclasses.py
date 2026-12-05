@@ -37,12 +37,12 @@ PHB = {
  S("College of Glamour", "Your magic carries the beguiling grace of the Feywild.", {
   3: [("Beguiling Magic", "Charm Person and Mirror Image are always prepared. Right after you cast an Enchantment or Illusion spell with a slot, you can make one creature within 60 ft make a WIS save; on a failure it is Charmed or Frightened by you (your choice) for 1 minute, repeating the save at the end of its turns. Once per Long Rest, or spend a Bardic Inspiration to use it again."),
       ("Mantle of Inspiration", "Bonus Action: spend a Bardic Inspiration and roll it. Up to a number of creatures equal to your CHA mod (min 1) within 60 ft each gain Temporary HP equal to twice the roll, and each can immediately use its Reaction to move up to its Speed without provoking Opportunity Attacks.")],
-  6: [("Mantle of Majesty", "Command is always prepared. Bonus Action: cast Command without a slot and take on an unearthly appearance for 1 minute (Concentration); during it you can cast Command as a Bonus Action each turn without a slot. Once per Long Rest, or spend a level 3+ slot.")],
+  6: [("Mantle of Majesty", "Command is always prepared. Bonus Action: cast Command without a slot and take on an unearthly appearance for 1 minute (Concentration); during it you can cast Command as a Bonus Action each turn without a slot. Creatures Charmed by you automatically fail the save against this Command. Once per Long Rest, or spend a level 3+ slot.")],
   14: [("Unbreakable Majesty", "Bonus Action: for 1 minute, the first time each turn a creature hits you with an attack, it must make a CHA save or the attack misses instead. Once per Short or Long Rest.")]}),
  S("College of Valor", "Daring skalds who inspire with deeds in battle.", {
   3: [("Combat Inspiration", "A creature holding one of your Bardic Inspiration dice can also use it to: add it to a weapon's damage roll it just made; or, as a Reaction when an attack roll hits it, add the die to its AC against that attack (possibly turning it into a miss)."),
       ("Martial Training", "Proficiency with Martial weapons, Medium armor and Shields. You can use a Simple or Martial weapon as a spellcasting focus for Bard spells.")],
-  6: [("Extra Attack", "You attack twice when you take the Attack action. You can replace one of those attacks with casting a Bard cantrip that has a casting time of an action.")],
+  6: [("Extra Attack", "You attack twice when you take the Attack action. You can replace one of those attacks with casting one of your cantrips that has a casting time of an action.")],
   14: [("Battle Magic", "After you cast a spell with a casting time of an action, you can make one weapon attack as a Bonus Action.")]}),
 ],
 "cleric": [
@@ -87,12 +87,12 @@ PHB = {
 ],
 "fighter": [
  S("Battle Master", "A student of war who uses special combat maneuvers.", {
-  3: [("Combat Superiority", "You learn 3 maneuvers (more at higher levels; you can swap one when you level up) and have 4 Superiority Dice (d8), regained on a Short or Long Rest. Each maneuver spends a die. Save DC = 8 + STR or DEX mod + PB. Maneuvers include: Ambush, Bait and Switch, Commander's Strike, Commanding Presence, Disarming Attack, Distracting Strike, Evasive Footwork, Feinting Attack, Goading Attack, Lunging Attack, Maneuvering Attack, Menacing Attack, Parry, Precision Attack, Pushing Attack, Rally, Riposte, Sweeping Attack, Tactical Assessment, Trip Attack."),
+  3: [("Combat Superiority", "You learn 3 maneuvers (2 more at Fighter levels 7, 10 and 15; each time, you may also swap one you know) and have 4 Superiority Dice (d8), regained on a Short or Long Rest (5 dice at level 7, 6 at level 15). Only one maneuver per attack. Each maneuver spends a die. Save DC = 8 + STR or DEX mod + PB. Maneuvers include: Ambush, Bait and Switch, Commander's Strike, Commanding Presence, Disarming Attack, Distracting Strike, Evasive Footwork, Feinting Attack, Goading Attack, Lunging Attack, Maneuvering Attack, Menacing Attack, Parry, Precision Attack, Pushing Attack, Rally, Riposte, Sweeping Attack, Tactical Assessment, Trip Attack."),
       ("Student of War", "Proficiency with one Artisan's Tools of your choice and one skill from the Fighter skill list.")],
   7: [("Know Your Enemy", "Bonus Action: learn the Immunities, Resistances and Vulnerabilities of a creature within 30 ft that you can see. Once per Long Rest, or spend a Superiority Die."),
-      ("More maneuvers & dice", "You learn more maneuvers and gain an extra Superiority Die (check the table in your book for exact counts).")],
-  10: [("Improved Combat Superiority", "Your Superiority Dice become d10s.")],
-  15: [("Relentless", "Once per turn, when you use a maneuver, you can roll a d8 and use it instead of spending a Superiority Die.")],
+      ("More maneuvers & dice", "You learn 2 more maneuvers and gain a 5th Superiority Die.")],
+  10: [("Improved Combat Superiority", "Your Superiority Dice become d10s. You learn 2 more maneuvers.")],
+  15: [("Relentless", "Once per turn, when you use a maneuver, you can roll a d8 and use it instead of spending a Superiority Die. You also learn 2 more maneuvers and gain a 6th Superiority Die.")],
   18: [("Ultimate Combat Superiority", "Your Superiority Dice become d12s.")]}),
  S("Eldritch Knight", "A warrior who blends weapons with wizard magic.", {
   3: [("Spellcasting", "You cast Wizard spells using INT. You know 2 cantrips (3 at level 10) and get spell slots on the Eldritch Knight table (third-caster progression)."),
@@ -102,7 +102,7 @@ PHB = {
   15: [("Arcane Charge", "When you use Action Surge you can also teleport up to 30 ft to a space you can see.")],
   18: [("Improved War Magic", "When you take the Attack action, you can replace two of the attacks with casting one of your level 1 or 2 Wizard spells that takes an action.")]}),
  S("Psi Warrior", "You augment your strikes with psionic power.", {
-  3: [("Psionic Power", "You have Psionic Energy Dice (start: 4 × d6; they grow in number and size with level — see your book). Regain one on a Short Rest, all on a Long Rest.\n• Protective Field: Reaction when you or a creature within 30 ft takes damage: spend a die, reduce the damage by the roll + INT mod.\n• Psionic Strike: once per turn, after you hit a creature within 30 ft with a weapon, spend a die: extra Force damage = roll + INT mod.\n• Telekinetic Movement: Magic action, move a Large-or-smaller loose object or willing creature within 30 ft up to 30 ft. Once per Short/Long Rest, or spend a die.")],
+  3: [("Psionic Power", "You have Psionic Energy Dice: 4×d6 at Fighter level 3, 6×d8 at 5, 8×d8 at 9, 8×d10 at 11, 10×d10 at 13, 12×d12 at 17. Regain one on a Short Rest, all on a Long Rest.\n• Protective Field: Reaction when you or a creature within 30 ft takes damage: spend a die, reduce the damage by the roll + INT mod.\n• Psionic Strike: once per turn, after you hit a creature within 30 ft with a weapon, spend a die: extra Force damage = roll + INT mod.\n• Telekinetic Movement: Magic action, move a Large-or-smaller loose object or willing creature within 30 ft up to 30 ft. Once per Short/Long Rest, or spend a die.")],
   7: [("Telekinetic Adept", "• Psi-Powered Leap: Bonus Action, gain a Fly Speed of twice your Speed until the end of the turn. Once per Short/Long Rest, or spend a die.\n• Telekinetic Thrust: when you deal Psionic Strike damage, the target makes a STR save or is knocked Prone or pushed up to 10 ft (your choice).")],
   10: [("Guarded Mind", "Resistance to Psychic damage. If you start your turn Charmed or Frightened, you can spend a die to end those conditions.")],
   15: [("Bulwark of Force", "Bonus Action: up to INT-mod (min 1) creatures within 30 ft, including you, get Half Cover for 1 minute. Once per Long Rest, or spend a die.")],
@@ -133,9 +133,9 @@ PHB = {
   3: [("Oath of Glory Spells", "Always prepared: Guiding Bolt, Heroism (lvl 3) · Enhance Ability, Magic Weapon (lvl 5) · Haste, Protection from Energy (lvl 9) · Compulsion, Freedom of Movement (lvl 13) · Legend Lore, Yolande's Regal Presence (lvl 17)."),
       ("Inspiring Smite", "Right after you cast Divine Smite, spend a Channel Divinity: split 2d8 + your Paladin level Temporary HP among creatures of your choice within 30 ft (you included)."),
       ("Peerless Athlete", "Channel Divinity, Bonus Action: for 1 hour, Advantage on STR (Athletics) and DEX (Acrobatics) checks, and your jump distances increase by 10 ft.")],
-  7: [("Aura of Alacrity", "Your Speed increases by 10 ft. Allies who start their turn in your Aura of Protection, or enter it, get +10 ft Speed until the end of their turn.")],
+  7: [("Aura of Alacrity", "Your Speed increases by 10 ft. Allies who start their turn in your Aura of Protection, or enter it for the first time on a turn, get +10 ft Speed until the end of their next turn.")],
   15: [("Glorious Defense", "Reaction when you or a creature you can see within 10 ft is hit: add your CHA mod to the target's AC against that attack. If it misses, you can make one weapon attack against the attacker if it's in reach. Uses = CHA mod (min 1) per Long Rest.")],
-  20: [("Living Legend", "Bonus Action, 10 minutes: Advantage on CHA checks; once per turn you can turn a missed weapon attack into a hit; and you can reroll a failed saving throw. Once per Long Rest, or spend a level 5 slot.")]}),
+  20: [("Living Legend", "Bonus Action, 10 minutes: Advantage on CHA checks; once per turn you can turn a missed weapon attack into a hit; and you can use your Reaction to reroll a failed saving throw. Once per Long Rest, or spend a level 5 slot.")]}),
  S("Oath of the Ancients", "You protect light, life and the beauty of the natural world.", {
   3: [("Oath of the Ancients Spells", "Always prepared: Ensnaring Strike, Speak with Animals (lvl 3) · Misty Step, Moonbeam (lvl 5) · Plant Growth, Protection from Energy (lvl 9) · Ice Storm, Stoneskin (lvl 13) · Commune with Nature, Tree Stride (lvl 17)."),
       ("Nature's Wrath", "Channel Divinity, Magic action: spectral vines reach for creatures of your choice within 15 ft; each makes a STR save or is Restrained for 1 minute, repeating the save at the end of each of its turns.")],
@@ -144,19 +144,19 @@ PHB = {
   20: [("Elder Champion", "Bonus Action, 1 minute: regain 10 HP at the start of each of your turns; you can cast Paladin spells that take an action as a Bonus Action; enemies in your aura have Disadvantage on saves against your spells and Channel Divinity. Once per Long Rest, or spend a level 5 slot.")]}),
  S("Oath of Vengeance", "You swore to punish those who commit grievous sins.", {
   3: [("Oath of Vengeance Spells", "Always prepared: Bane, Hunter's Mark (lvl 3) · Hold Person, Misty Step (lvl 5) · Haste, Protection from Energy (lvl 9) · Banishment, Dimension Door (lvl 13) · Hold Monster, Scrying (lvl 17)."),
-      ("Vow of Enmity", "When you take the Attack action, spend a Channel Divinity to vow against a creature within 30 ft: you have Advantage on attack rolls against it for 1 minute. If it drops to 0 HP first, you can move the vow to another creature.")],
+      ("Vow of Enmity", "When you take the Attack action, spend a Channel Divinity to vow against a creature within 30 ft: you have Advantage on attack rolls against it for 1 minute or until you use this again. If it drops to 0 HP first, you can move the vow to another creature.")],
   7: [("Relentless Avenger", "When you hit with an Opportunity Attack, the target's Speed becomes 0 until the end of the turn, and you can move up to half your Speed as part of the same Reaction without provoking Opportunity Attacks.")],
-  15: [("Soul of Vengeance", "When the creature under your Vow of Enmity makes an attack, you can use your Reaction to make a melee attack against it if it's in range.")],
-  20: [("Avenging Angel", "Bonus Action, 10 minutes: Fly Speed 60 ft (hover), and your aura frightens: an enemy that enters or starts its turn in it makes a WIS save or is Frightened for 1 minute (or until it takes damage); attacks against Frightened enemies have Advantage. Once per Long Rest, or spend a level 5 slot.")]}),
+  15: [("Soul of Vengeance", "Right after the creature under your Vow of Enmity hits or misses with an attack, you can use your Reaction to make a melee attack against it if it's in range.")],
+  20: [("Avenging Angel", "Bonus Action, 10 minutes: Fly Speed 60 ft (hover), and your aura frightens: an enemy that starts its turn in it makes a WIS save or is Frightened for 1 minute (or until it takes damage); attacks against Frightened enemies have Advantage. Once per Long Rest, or spend a level 5 slot.")]}),
 ],
 "ranger": [
  S("Beast Master", "You fight alongside a primal beast companion.", {
-  3: [("Primal Companion", "You get a Primal Beast (Beast of the Land, Sea or Sky; its stats scale with your level and PB). It acts on your turn and takes the Dodge action unless you command it: as a Bonus Action (or by giving up one of your attacks when you take the Attack action) it can take an action such as Beast's Strike. If it dies, you can revive it within an hour by touching it and spending a spell slot; or summon a new one after a Long Rest.")],
+  3: [("Primal Companion", "You get a Primal Beast (Beast of the Land, Sea or Sky; its stats scale with your level and PB). It acts on your turn and takes the Dodge action unless you command it: as a Bonus Action (or by giving up one of your attacks when you take the Attack action) it can take an action such as Beast's Strike. If it died within the last hour, take a Magic action, touch it and spend a spell slot: it returns after 1 minute with full HP. After a Long Rest you can summon a different beast instead.")],
   7: [("Exceptional Training", "When you command the beast with a Bonus Action, it can also take the Dash, Disengage, Dodge or Help action as its Bonus Action. Its attacks can deal Force damage instead of their normal type.")],
   11: [("Bestial Fury", "When you command Beast's Strike, the beast attacks twice. The first time each turn it hits a creature marked by your Hunter's Mark, it adds the spell's extra damage (as Force).")],
   15: [("Share Spells", "When you cast a spell that targets only yourself, you can also have it affect your beast if it's within 30 ft.")]}),
  S("Fey Wanderer", "A ranger touched by the Feywild's joy and terror.", {
-  3: [("Dreadful Strikes", "Once per turn, when you hit a creature with a weapon, deal an extra 1d4 Psychic damage (1d6 from level 11)."),
+  3: [("Dreadful Strikes", "When you hit a creature with a weapon, deal an extra 1d4 Psychic damage (1d6 from level 11); each creature can take this extra damage only once per turn."),
       ("Fey Wanderer Spells", "Always prepared: Charm Person (lvl 3) · Misty Step (lvl 5) · Summon Fey (lvl 9) · Dimension Door (lvl 13) · Mislead (lvl 17). You also get a minor fey gift (see your book's table)."),
       ("Otherworldly Glamour", "Add your WIS mod (min +1) to CHA checks. Gain proficiency in one of Deception, Performance or Persuasion.")],
   7: [("Beguiling Twist", "Advantage on saves against Charmed or Frightened. When you or a creature within 120 ft succeeds on a save against those, you can use your Reaction to force another creature within 120 ft to make a WIS save or be Charmed or Frightened (your choice) for 1 minute, repeating the save each turn.")],
@@ -168,23 +168,23 @@ PHB = {
       ("Umbral Sight", "Darkvision 60 ft (or +60 ft). While entirely in Darkness, you are Invisible to creatures that rely on Darkvision to see you.")],
   7: [("Iron Mind", "Proficiency in WIS saving throws (if you already have it, choose INT or CHA instead).")],
   11: [("Stalker's Flurry", "Dreadful Strike becomes 2d8. When you use it, add one effect:\n• Sudden Strike: make another attack with the same weapon against a different creature within 5 ft of the first.\n• Mass Fear: the target and each creature within 10 ft of it make a WIS save or are Frightened until the start of your next turn.")],
-  15: [("Shadowy Dodge", "When a creature makes an attack roll against you without Advantage, use your Reaction to impose Disadvantage; then you can teleport up to 30 ft to a space you can see.")]}),
+  15: [("Shadowy Dodge", "When a creature makes an attack roll against you, use your Reaction to impose Disadvantage; hit or miss, you can then teleport up to 30 ft to a space you can see.")]}),
 ],
 "rogue": [
  S("Arcane Trickster", "A rogue who adds illusion and enchantment magic to stealth.", {
   3: [("Spellcasting", "You cast Wizard spells using INT. You know Mage Hand plus 2 other cantrips and get slots on the Arcane Trickster table (third-caster progression)."),
-      ("Mage Hand Legerdemain", "Your Mage Hand is Invisible, and you can control it as a Bonus Action. Through it you can stow or take objects in containers and use Thieves' Tools at range (using your Sleight of Hand / tool checks).")],
+      ("Mage Hand Legerdemain", "You can cast Mage Hand as a Bonus Action and make the hand Invisible. You control it as a Bonus Action, and you can make DEX (Sleight of Hand) checks through it.")],
   9: [("Magical Ambush", "If you have the Invisible condition when you cast a spell on a creature, it has Disadvantage on any save it makes against that spell this turn.")],
   13: [("Versatile Trickster", "When you use the Trip option of Cunning Strike, you can also target a creature within 5 ft of your spectral Mage Hand.")],
-  17: [("Spell Thief", "Reaction when a creature casts a spell that targets you or includes you in its area: it makes a save with its spellcasting ability against your spell DC. On a failure, the spell has no effect on you, and if it's level 1+ and of a level you can cast, you steal it: you know it for 8 hours and the caster can't cast it during that time. Once per Long Rest.")]}),
+  17: [("Spell Thief", "Reaction when a creature casts a spell that targets you or includes you in its area: it makes an INT save against your spell DC. On a failure, the spell has no effect on you, and if it's level 1+ and of a level you can cast, you steal it: you have it prepared for 8 hours and the caster can't cast it during that time. Once per Long Rest.")]}),
  S("Assassin", "A master of the quick, quiet kill and of disguise.", {
-  3: [("Assassinate", "Advantage on Initiative rolls. During the first round of combat you have Advantage on attack rolls against any creature that hasn't taken a turn yet, and if your Sneak Attack hits during that round, the target takes extra damage equal to your Rogue level."),
+  3: [("Assassinate", "Advantage on Initiative rolls. During the first round of combat you have Advantage on attack rolls against any creature that hasn't taken a turn yet, and if your Sneak Attack hits during that round, the target takes extra damage (of the weapon's type) equal to your Rogue level."),
       ("Assassin's Tools", "Proficiency with the Disguise Kit and the Poisoner's Kit.")],
   9: [("Infiltration Expertise", "• Masterful Mimicry: after studying a creature's speech, writing or behavior for at least an hour, you can mimic it.\n• Roving Aim: using Steady Aim no longer sets your Speed to 0.")],
-  13: [("Envenom Weapons", "When you use the Poison option of Cunning Strike, the target also takes 2d6 Poison damage, and this ignores Resistance to Poison.")],
+  13: [("Envenom Weapons", "When you use the Poison option of Cunning Strike, the target also takes 2d6 Poison damage whenever it fails the save, and this ignores Resistance to Poison.")],
   17: [("Death Strike", "When you hit with Sneak Attack in the first round of combat, the target makes a CON save (DC 8 + DEX mod + PB); on a failure, the attack's damage is doubled.")]}),
  S("Soulknife", "You strike with blades of pure psychic energy.", {
-  3: [("Psionic Power", "You have Psionic Energy Dice (start: 4 × d6; they grow with level — see your book). Regain one on a Short Rest, all on a Long Rest.\n• Psi-Bolstered Knack: if you fail an ability check with a skill or tool you're proficient in, roll a die and add it; the die is spent only if that makes you succeed.\n• Psychic Whispers: Magic action, open telepathy with up to PB creatures you can see; lasts hours equal to a die roll. First use per Long Rest is free, later ones spend a die."),
+  3: [("Psionic Power", "You have Psionic Energy Dice: 4×d6 at Rogue level 3, 6×d8 at 5, 8×d8 at 9, 8×d10 at 11, 10×d10 at 13, 12×d12 at 17. Regain one on a Short Rest, all on a Long Rest.\n• Psi-Bolstered Knack: if you fail an ability check with a skill or tool you're proficient in, roll a die and add it; the die is spent only if that makes you succeed.\n• Psychic Whispers: Magic action, open telepathy with up to PB creatures you can see; lasts hours equal to a die roll, within 1 mile. First use per Long Rest is free, later ones spend a die."),
       ("Psychic Blades", "When you take the Attack action or make an Opportunity Attack, you can manifest a Psychic Blade: Simple melee, Finesse, Thrown (60/120), 1d6 Psychic + ability mod, Vex mastery. It vanishes after the attack. After attacking with one, you can make a second blade attack as a Bonus Action with a different hand (1d4 Psychic).")],
   9: [("Soul Blades", "• Homing Strikes: if a Psychic Blade attack misses, roll a die and add it to the roll; it's spent only if the attack then hits.\n• Psychic Teleportation: Bonus Action, spend a die and throw a blade to teleport up to 10 × the roll feet to a space you can see.")],
   13: [("Psychic Veil", "Magic action: become Invisible for 1 hour, ending early if you deal damage or force a creature to make a save. Once per Long Rest, or spend a die.")],
@@ -194,7 +194,7 @@ PHB = {
  S("Aberrant Sorcery", "Your magic comes from an alien, psionic influence.", {
   3: [("Psionic Spells", "Always prepared: Arms of Hadar, Calm Emotions, Detect Thoughts, Dissonant Whispers, Mind Sliver (lvl 3) · Hunger of Hadar, Sending (lvl 5) · Evard's Black Tentacles, Summon Aberration (lvl 7) · Rary's Telepathic Bond, Telekinesis (lvl 9)."),
       ("Telepathic Speech", "Bonus Action: link telepathically with a creature you can see within 30 ft. You can talk mind-to-mind for minutes equal to your Sorcerer level, within miles equal to your CHA mod (min 1).")],
-  6: [("Psionic Sorcery", "When you cast a level 1+ spell from Psionic Spells, you can spend Sorcery Points equal to its level instead of a slot; cast that way it needs no Verbal or Somatic components."),
+  6: [("Psionic Sorcery", "When you cast a level 1+ spell from Psionic Spells, you can spend Sorcery Points equal to its level instead of a slot; cast that way it needs no Verbal or Somatic components, and no Material components unless they're consumed or have a cost."),
       ("Psychic Defenses", "Resistance to Psychic damage, and Advantage on saves against being Charmed or Frightened.")],
   14: [("Revelation in Flesh", "Bonus Action, spend 1+ Sorcery Points: for 10 minutes gain one benefit per point spent: see Invisible creatures within 60 ft; Fly Speed equal to your Speed (hover); Swim Speed twice your Speed and water breathing; or squeeze through 1-inch spaces and spend 5 ft of movement to escape Grapples/Restraints.")],
   18: [("Warping Implosion", "Magic action: teleport up to 120 ft. Each creature within 30 ft of the space you left makes a STR save, taking 3d10 Force damage and being pulled toward that space on a failure (half damage, no pull, on success). Once per Long Rest, or spend 5 Sorcery Points.")]}),
@@ -220,7 +220,7 @@ PHB = {
   14: [("Bewitching Magic", "When you cast an Enchantment or Illusion spell using an action and a spell slot, you can also cast Misty Step as part of that action without a slot.")]}),
  S("Celestial Patron", "Your patron is a being of the Upper Planes — light and healing.", {
   3: [("Celestial Spells", "Always prepared: Light, Sacred Flame (cantrips), Aid, Cure Wounds, Guiding Bolt, Lesser Restoration (lvl 3) · Daylight, Revivify (lvl 5) · Guardian of Faith, Wall of Fire (lvl 7) · Greater Restoration, Summon Celestial (lvl 9)."),
-      ("Healing Light", "You have a pool of d6s equal to 1 + your Warlock level. Bonus Action: heal a creature you can see within 60 ft by spending dice from the pool (max dice per use = your CHA mod, min 1) and adding them up. The pool refills on a Long Rest.")],
+      ("Healing Light", "You have a pool of d6s equal to 1 + your Warlock level. Bonus Action: heal yourself or a creature you can see within 60 ft by spending dice from the pool (max dice per use = your CHA mod, min 1) and adding them up. The pool refills on a Long Rest.")],
   6: [("Radiant Soul", "Resistance to Radiant damage. Once per turn, when a spell you cast deals Radiant or Fire damage, add your CHA mod to that damage against one of the targets.")],
   10: [("Celestial Resilience", "When you use Magical Cunning or finish a Short or Long Rest, you gain Temporary HP = Warlock level + CHA mod, and up to five creatures you can see gain Temporary HP = half your Warlock level + CHA mod.")],
   14: [("Searing Vengeance", "When you or an ally within 60 ft is about to make a Death Saving Throw, you can make that creature regain HP equal to half its HP maximum and stand up (end Prone); creatures of your choice within 30 ft of it take 2d8 + CHA mod Radiant damage and are Blinded until the end of the current turn. Once per Long Rest.")]}),
@@ -231,7 +231,7 @@ PHB = {
   6: [("Clairvoyant Combatant", "When you form a link with Awakened Mind, you can force the creature to make a WIS save; on a failure, for the link's duration it has Disadvantage on attacks against you and you have Advantage on attacks against it. Once per Short or Long Rest, or spend a Pact Magic slot.")],
   10: [("Eldritch Hex", "Hex is always prepared. When you cast it, choose an ability: the target also has Disadvantage on saving throws of that ability for the spell's duration."),
        ("Thought Shield", "Your thoughts can't be read unless you allow it. Resistance to Psychic damage, and a creature that deals Psychic damage to you takes the same amount.")],
-  14: [("Create Thrall", "When you cast Summon Aberration you can modify it: it needs no Concentration (lasts 1 minute), the aberration gains Temporary HP = Warlock level + CHA mod, and the first time each turn it hits a creature under your Hex, it deals the Hex extra damage too.")]}),
+  14: [("Create Thrall", "When you cast Summon Aberration you can modify it: it needs no Concentration (lasts 1 minute), the aberration gains Temporary HP = Warlock level + CHA mod, and the first time each turn it hits a creature under your Hex, it deals extra Psychic damage equal to Hex's bonus damage.")]}),
 ],
 "wizard": [
  S("Abjurer", "A specialist in protective and warding magic.", {
@@ -244,11 +244,11 @@ PHB = {
   3: [("Divination Savant", "Add two Divination spells (level 2 or lower) to your spellbook for free, plus one free Divination spell each time you gain a new spell-slot level."),
       ("Portent", "After each Long Rest roll two d20s and record them. You can replace any D20 Test made by you or a creature you can see with one of these rolls (decide before the roll). Each roll can be used once; once per turn.")],
   6: [("Expert Divination", "When you cast a Divination spell of level 2+ with a slot, you regain one expended slot of a lower level (max level 5).")],
-  10: [("The Third Eye", "Bonus Action: choose one benefit until your next Short or Long Rest: Darkvision 120 ft · see the Ethereal Plane within 60 ft · read any language · cast See Invisibility without a slot. Once per Short or Long Rest.")],
+  10: [("The Third Eye", "Bonus Action: choose one benefit, lasting until you start a Short or Long Rest: Darkvision 120 ft · read any language · cast See Invisibility without a slot. Then not again until you finish a Short or Long Rest.")],
   14: [("Greater Portent", "You roll three d20s for Portent instead of two.")]}),
  S("Illusionist", "A wizard who weaves images and sounds that fool the senses.", {
   3: [("Illusion Savant", "Add two Illusion spells (level 2 or lower) to your spellbook for free, plus one free Illusion spell each time you gain a new spell-slot level."),
-      ("Improved Illusions", "Illusion spells need no Verbal components, and those with a range of 10 ft+ get +60 ft range. You know Minor Illusion, can create a sound and an image with one casting, and can cast it as a Bonus Action.")],
+      ("Improved Illusions", "Illusion spells need no Verbal components, and those with a range of 10 ft+ get +60 ft range. You know Minor Illusion (if you already did, learn another Wizard cantrip; it doesn't count against your cantrips), can create a sound and an image with one casting, and can cast it as a Bonus Action.")],
   6: [("Phantasmal Creatures", "Summon Beast and Summon Fey are always prepared. You can cast them as Illusion spells without Material components, making the creature spectral. Once per Long Rest each, you can cast one without a slot, but the creature has half HP.")],
   10: [("Illusory Self", "Reaction when a creature hits you with an attack roll: an illusory duplicate takes the hit and the attack misses. Once per Short or Long Rest, or spend a level 2+ slot.")],
   14: [("Illusory Reality", "When you cast an Illusion spell with a slot, as a Bonus Action you can make one inanimate, nonmagical object in the illusion real for 1 minute. It can't deal damage or give conditions.")]}),

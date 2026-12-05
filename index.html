@@ -533,6 +533,8 @@ async function loadRules(){ if(RULES) return RULES; const r=await fetch('rules.j
   Object.entries(R.classes).forEach(([k,cl])=>{ cl.subs=[...(cl.sub?[Object.assign({src:'SRD 5.2.1'},cl.sub)]:[]),...((X&&X.classes[k])||[])] });
   RULES=R; return RULES; }
 const findSub=(R,n)=>R&&n?(R.subs||[]).find(s=>s.name.toLowerCase()===n.toLowerCase()):null;
+const resEval=(f,c,pb,lvl)=>{ if(f==null) return 0; if(f==='pb') return pb; let e=String(f).replace(/\b(str|dex|con|int|wis|cha)\b/g,a=>Math.max(1,am(c,a))).replace(/\bpb\b/g,pb).replace(/\blvl\b/g,lvl);
+  if(!/^[\d+\-*\/()<>=\s.]+$/.test(e)) return num(f); try{ return Math.max(0,Math.floor(Number(Function('return ('+e+')')()))) }catch(x){ return num(f) } };
 const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
@@ -573,9 +575,10 @@ function plan(c){
   // resources
   const cs=L1.cs; p.res=[];
   c.resources.forEach(r=>{ let m=null;
-    if(/luck|adrenaline|eyes of the vestige/i.test(r.name)) m=p.pbNew; else if(/^rage/i.test(r.name)&&cs.rage_count) m=cs.rage_count;
+    if(r.f) m=resEval(r.f,c,p.pbNew,p.nl); else if(/luck|adrenaline|eyes of the vestige/i.test(r.name)) m=p.pbNew; else if(/^rage/i.test(r.name)&&cs.rage_count) m=cs.rage_count;
     else if(/sorcery/i.test(r.name)&&cs.sorcery_points!=null) m=cs.sorcery_points; else if(/second wind/i.test(r.name)&&cs.second_wind_uses) m=cs.second_wind_uses;
     if(m!=null&&m!==r.max){p.changes.push(`${r.name}: max ${r.max} → ${m}`);p.res.push([r.id,m])} });
+  { const S2=findSub(R,(c.subclass||'').trim()); if(S2&&!S2.stub) (S2.res||[]).forEach(r=>{ if((r.lvl||3)===p.nl&&(r.lvl||3)>3&&!c.resources.some(x=>(x.name||'').toLowerCase()===r.name.toLowerCase())){ const m=resEval(r.max,c,p.pbNew,p.nl); p.changes.push(`New counter: ${r.name} (${m})`); (p.addRes=p.addRes||[]).push({id:uid(),name:r.name,cur:m,max:m,reset:r.reset||'long',note:r.note||'',f:r.max}) } }) }
   if(cs.sorcery_points&&!c.resources.some(r=>/sorcery/i.test(r.name))){p.changes.push(`Sorcery Points: ${cs.sorcery_points}`);p.newRes={name:'Sorcery Points',cur:cs.sorcery_points,max:cs.sorcery_points,reset:'long',note:'Font of Magic'}}
   if(cs.rage_damage_bonus) c.modes.forEach(m=>{if(/rage/i.test(m.name)&&num(m.dmgBonus)!==cs.rage_damage_bonus){p.changes.push(`Rage damage +${m.dmgBonus} → +${cs.rage_damage_bonus}`);p.rageDmg=cs.rage_damage_bonus}});
   return p;
@@ -658,6 +661,7 @@ function applyLevelUp(force){
   p.add.forEach(f=>addF(f.cat,f.title,f.text));
   if(p.pact){c.pact.t=p.pact.t;c.pact.lvl=p.pact.lv;c.pact.u=Math.min(c.pact.u,c.pact.t)}
   if(p.slots) for(let l=1;l<=9;l++){c.slots[l].t=p.slots[l-1]||0;c.slots[l].u=Math.min(c.slots[l].u,c.slots[l].t)}
+  (p.addRes||[]).forEach(r=>c.resources.push(r));
   (p.res||[]).forEach(([id,m])=>{const r=findIn(c.resources,id); if(r){r.cur+=Math.max(0,m-r.max);r.max=m}});
   if(p.newRes) c.resources.push(Object.assign({id:uid()},p.newRes));
   if(p.rageDmg) c.modes.forEach(m=>{if(/rage/i.test(m.name))m.dmgBonus=p.rageDmg});
@@ -666,7 +670,7 @@ function applyLevelUp(force){
     if(ch.t==='sub'&&lu.sub){ if(lu.sub==='__other'){c.subclass=(lu.subOther||'').trim(); addF('class',`${c.subclass}: subclass features (level ${p.nl})`,'Add the rules text from your book with ✎ Edit.')}
       else { const S=findSub(p.R,lu.sub); c.subclass=lu.sub;
         if(S&&!S.stub){ if(!hasFeat(c,S.name)) addF('class',S.name,S.desc||''); subUpTo(S,p.nl).forEach(f=>{ if(!hasFeat(c,f.name)) addF('class',f.name+' ('+S.name+')',f.text) });
-          (S.res||[]).forEach(r=>{ if(c.resources.some(x=>(x.name||'').toLowerCase()===r.name.toLowerCase())) return; const m=r.max==='pb'?p.pbNew:num(r.max); c.resources.push({id:uid(),name:r.name,cur:m,max:m,reset:r.reset||'long',note:r.note||''}) }) }
+          (S.res||[]).forEach(r=>{ if((r.lvl||3)>p.nl||c.resources.some(x=>(x.name||'').toLowerCase()===r.name.toLowerCase())) return; const m=resEval(r.max,c,p.pbNew,p.nl); c.resources.push({id:uid(),name:r.name,cur:m,max:m,reset:r.reset||'long',note:r.note||'',f:r.max}) }) }
         else addF('class',`${lu.sub}: subclass features (level ${p.nl})`,'Add the rules text from your book with ✎ Edit.') } }
     if(ch.t==='asi'&&lu.asi){ const lbl=ch.boon?'Epic Boon':'Ability Score Improvement';
       if(lu.asi==='asi2'){bump(lu.a1,2);addF('feat',`${lbl} (level ${p.nl})`,`+2 ${ABN[lu.a1]||''}`)}

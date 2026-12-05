@@ -101,7 +101,16 @@
        "text": "When you start a Rage you can take a divine form for 1 minute (or until you drop to 0 HP): Fly Speed equal to your Speed (can hover); Resistance to Necrotic, Psychic and Radiant; and when a creature within 30 ft would drop to 0 HP, you can use your Reaction and spend a use of Rage to set its HP to your Barbarian level instead. Once per Long Rest."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Warrior of the Gods (d12)",
+      "max": "4+(lvl>=6)+(lvl>=12)+(lvl>=17)",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Path of Booming Magnificence",
@@ -393,7 +402,7 @@
      "6": [
       {
        "name": "Mantle of Majesty",
-       "text": "Command is always prepared. Bonus Action: cast Command without a slot and take on an unearthly appearance for 1 minute (Concentration); during it you can cast Command as a Bonus Action each turn without a slot. Once per Long Rest, or spend a level 3+ slot."
+       "text": "Command is always prepared. Bonus Action: cast Command without a slot and take on an unearthly appearance for 1 minute (Concentration); during it you can cast Command as a Bonus Action each turn without a slot. Creatures Charmed by you automatically fail the save against this Command. Once per Long Rest, or spend a level 3+ slot."
       }
      ],
      "14": [
@@ -422,13 +431,71 @@
      "6": [
       {
        "name": "Extra Attack",
-       "text": "You attack twice when you take the Attack action. You can replace one of those attacks with casting a Bard cantrip that has a casting time of an action."
+       "text": "You attack twice when you take the Attack action. You can replace one of those attacks with casting one of your cantrips that has a casting time of an action."
       }
      ],
      "14": [
       {
        "name": "Battle Magic",
        "text": "After you cast a spell with a casting time of an action, you can make one weapon attack as a Bonus Action."
+      }
+     ]
+    }
+   },
+   {
+    "name": "College of the Moon",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "Bards of the Moonshae druid tradition who weave fey moon-magic into their tales.",
+    "feat": {
+     "3": [
+      {
+       "name": "Primal Lore",
+       "text": "Learn Druidic and one Druid cantrip (extra, swappable on level-up). Proficiency in Animal Handling, Insight, Medicine, Nature, Perception or Survival."
+      },
+      {
+       "name": "Moon's Inspiration",
+       "text": "• Inspired Eclipse: when you give Bardic Inspiration with a Bonus Action, you can also teleport 30 ft and turn Invisible until the start of your next turn (ends when you attack, deal damage or cast).\n• Lunar Vitality: once per turn when you heal with a spell, spend a Bardic Inspiration die to add its roll; the creature also gets +10 ft Speed until the end of its next turn."
+      }
+     ],
+     "6": [
+      {
+       "name": "Blessing of Moonlight",
+       "text": "Moonbeam always prepared. Once per Long Rest, cast it so you glow: whenever a creature fails its save against that Moonbeam, a creature you choose within 60 ft regains 2d4 HP."
+      }
+     ],
+     "14": [
+      {
+       "name": "Eventide's Splendor",
+       "text": "Inspired Eclipse can also make the inspired creature Invisible and let it teleport 30 ft with its Reaction. Lunar Vitality can use a d6 instead of spending a die."
+      }
+     ]
+    }
+   },
+   {
+    "name": "College of Spirits",
+    "src": "2024-rules supplement (RHW) · summary in our words",
+    "desc": "You call on the spirits of the dead and channel their stories.",
+    "feat": {
+     "3": [
+      {
+       "name": "Channeler",
+       "text": "You know Guidance (range 60 ft). Proficiency with playing cards; cards, a crystal/orb, a candle or an ink pen can be your spellcasting focus."
+      },
+      {
+       "name": "Spirits from Beyond",
+       "text": "When you give Bardic Inspiration (Bonus Action), you can also channel a random spirit: roll your Bardic Inspiration die. Or spend a use as a Bonus Action to pick one (up to your die's size). Magic action: unleash it on a creature within 30 ft (save DC = your spell DC).\n1 Beloved – heal 1 die + CHA · 2 Sharpshooter – 1 die + CHA Force · 3 Avenger – melee attackers of the target take 1 die Force · 4 Renegade – target teleports 30 ft with its Reaction · 5 Fortune Teller – Advantage on D20 Tests · 6 Wayfarer – Temp HP 1 die + Bard level and +10 ft Speed · 7 Trickster – WIS save, 2 dice Psychic and Charmed · 8 Shade – Invisible, then a 5-ft burst of 2 dice Necrotic (CON) · 9 Arsonist – DEX save, 4 dice Fire · 10 Coward – 30-ft WIS save or Frightened and slowed · 11 Brute – 30-ft STR save, 3 dice Thunder and Prone · 12 Priest – heal 2 dice and end one condition."
+      }
+     ],
+     "6": [
+      {
+       "name": "Empowered Channeling",
+       "text": "Once per turn, when a slotted Bard spell deals damage or heals, add 1d6. Spirit Guardians always prepared, once per Long Rest without a slot; once per Short/Long Rest it also gives you and allies inside Cover."
+      }
+     ],
+     "14": [
+      {
+       "name": "Mystical Connection",
+       "text": "When you roll for Spirits from Beyond, roll twice and choose; on doubles, pick any spirit."
       }
      ]
     }
@@ -669,7 +736,16 @@
        "text": "Magic action: for 1 minute you shed Bright Light 60 ft (Dim 30 ft more). Enemies in the Bright Light have Disadvantage on saves against Radiance of the Dawn and against spells that deal Fire or Radiant damage. Uses = WIS mod (min 1) per Long Rest."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Warding Flare",
+      "max": "wis",
+      "reset": "long",
+      "note": "From level 6: Short or Long Rest",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Trickery Domain",
@@ -735,7 +811,124 @@
        "text": "Resistance to Bludgeoning, Piercing and Slashing damage."
       }
      ]
+    },
+    "res": [
+     {
+      "name": "War Priest",
+      "max": "wis",
+      "reset": "short",
+      "note": "",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Arcana Domain",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "You treat magic itself as a divine gift to be studied and shared.",
+    "feat": {
+     "3": [
+      {
+       "name": "Arcana Domain Spells",
+       "text": "Always prepared: Detect Magic, Magic Missile, Magic Weapon, Nystul's Magic Aura (lvl 3) · Counterspell, Dispel Magic (lvl 5) · Arcane Eye, Leomund's Secret Chest (lvl 7) · Bigby's Hand, Teleportation Circle (lvl 9)."
+      },
+      {
+       "name": "Student of Arcana",
+       "text": "Proficiency in Arcana (or another Cleric skill). You learn two Wizard cantrips (swap one when you gain a Cleric level)."
+      },
+      {
+       "name": "Modify Magic",
+       "text": "When you cast a spell you can spend a Channel Divinity use to alter it:\n• Fortifying Spell: one target gains 2d8 + Cleric level Temporary HP.\n• Tenacious Spell: if a creature succeeds on its save against the spell, roll 1d6 and subtract it from its first save against the spell's effect."
+      }
+     ],
+     "6": [
+      {
+       "name": "Dispelling Recovery",
+       "text": "Right after you cast a slotted spell that heals or ends a condition, you can also cast Dispel Magic as part of the same action without a slot. Once per Short/Long Rest, or spend a Channel Divinity to use it again."
+      }
+     ],
+     "17": [
+      {
+       "name": "Magical Mastery",
+       "text": "Learn four Wizard spells — one each of levels 6, 7, 8 and 9 — always prepared. You can swap one for another Wizard spell of the same level when you gain a Cleric level."
+      }
+     ]
     }
+   },
+   {
+    "name": "Knowledge Domain",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "You prize learning above all and draw power from secrets and the mind.",
+    "feat": {
+     "3": [
+      {
+       "name": "Knowledge Domain Spells",
+       "text": "Always prepared: Command, Comprehend Languages, Detect Magic, Detect Thoughts, Identify, Mind Spike (lvl 3) · Dispel Magic, Nondetection, Tongues (lvl 5) · Arcane Eye, Banishment, Confusion (lvl 7) · Legend Lore, Scrying, Synaptic Static (lvl 9)."
+      },
+      {
+       "name": "Blessings of Knowledge",
+       "text": "Proficiency with one Artisan's Tools, and proficiency plus Expertise in two of Arcana, History, Nature or Religion."
+      },
+      {
+       "name": "Mind Magic",
+       "text": "Magic action, spend a Channel Divinity: cast one Divination spell from your domain list that you have prepared, without a slot or Material components."
+      }
+     ],
+     "6": [
+      {
+       "name": "Unfettered Mind",
+       "text": "Telepathy 60 ft, reaching up to WIS-mod creatures at once. Proficiency in INT saves (or another save you lack)."
+      }
+     ],
+     "17": [
+      {
+       "name": "Divine Foreknowledge",
+       "text": "Bonus Action: for 1 hour you have Advantage on D20 Tests. Once per Long Rest, or spend a level 6+ slot."
+      }
+     ]
+    }
+   },
+   {
+    "name": "Grave Domain",
+    "src": "2024-rules supplement (RHW) · summary in our words",
+    "desc": "You guard the line between life and death: you shepherd the dying and destroy the undead.",
+    "feat": {
+     "3": [
+      {
+       "name": "Grave Domain Spells",
+       "text": "Always prepared: Detect Evil and Good, False Life, Gentle Repose, Ray of Enfeeblement, Spare the Dying (lvl 3) · Revivify, Vampiric Touch (lvl 5) · Blight, Death Ward (lvl 7) · Dispel Evil and Good, Raise Dead (lvl 9)."
+      },
+      {
+       "name": "Circle of Mortality",
+       "text": "• Once per turn, when you damage a creature that is missing HP (spell or attack), add 1d4 Necrotic (1d6 from level 11).\n• Spare the Dying as a Bonus Action.\n• Healing dice you roll for a creature at 0 HP (spell or Channel Divinity) are automatically maximized."
+      },
+      {
+       "name": "Path to the Grave",
+       "text": "Bonus Action, spend a Channel Divinity: curse a creature within 30 ft until the start of your next turn — it has Disadvantage on attacks and saves. When you or an ally hits it, you can end the curse to add Necrotic or Radiant damage equal to your Cleric level."
+      }
+     ],
+     "6": [
+      {
+       "name": "Sentinel at Death's Door",
+       "text": "Reaction when you or a Bloodied creature within 60 ft is hit: halve the damage; if it was a Critical Hit, cancel the crit's extra effects. Uses = WIS mod per Long Rest."
+      }
+     ],
+     "17": [
+      {
+       "name": "Divine Reaper",
+       "text": "• Spend a Channel Divinity when casting a single-target Necromancy spell (level 5 or lower) or a Grave Domain spell to add a second target.\n• When an enemy dies within 60 ft, you or a creature within 60 ft regains 2 × Cleric level HP. Once per Short/Long Rest, or spend a level 6+ slot."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Sentinel at Death's Door",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 6
+     }
+    ]
    },
    {
     "name": "Hunt Domain",
@@ -1237,7 +1430,16 @@
        "text": "Once per turn, when you hit with an attack in Wild Shape, deal an extra 2d10 Radiant damage. When you use Moonlight Step you can also teleport one willing creature within 10 ft of you to a space within 10 ft of your destination."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Moonlight Step",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 10
+     }
+    ]
    },
    {
     "name": "Circle of the Sea",
@@ -1307,7 +1509,23 @@
        "text": "While in Starry Form you have Resistance to Bludgeoning, Piercing and Slashing damage."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Star Map: free Guiding Bolt",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     },
+     {
+      "name": "Cosmic Omen",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 6
+     }
+    ]
    },
    {
     "name": "Circle of Ash",
@@ -1603,7 +1821,7 @@
      "3": [
       {
        "name": "Combat Superiority",
-       "text": "You learn 3 maneuvers (more at higher levels; you can swap one when you level up) and have 4 Superiority Dice (d8), regained on a Short or Long Rest. Each maneuver spends a die. Save DC = 8 + STR or DEX mod + PB. Maneuvers include: Ambush, Bait and Switch, Commander's Strike, Commanding Presence, Disarming Attack, Distracting Strike, Evasive Footwork, Feinting Attack, Goading Attack, Lunging Attack, Maneuvering Attack, Menacing Attack, Parry, Precision Attack, Pushing Attack, Rally, Riposte, Sweeping Attack, Tactical Assessment, Trip Attack."
+       "text": "You learn 3 maneuvers (2 more at Fighter levels 7, 10 and 15; each time, you may also swap one you know) and have 4 Superiority Dice (d8), regained on a Short or Long Rest (5 dice at level 7, 6 at level 15). Only one maneuver per attack. Each maneuver spends a die. Save DC = 8 + STR or DEX mod + PB. Maneuvers include: Ambush, Bait and Switch, Commander's Strike, Commanding Presence, Disarming Attack, Distracting Strike, Evasive Footwork, Feinting Attack, Goading Attack, Lunging Attack, Maneuvering Attack, Menacing Attack, Parry, Precision Attack, Pushing Attack, Rally, Riposte, Sweeping Attack, Tactical Assessment, Trip Attack."
       },
       {
        "name": "Student of War",
@@ -1617,19 +1835,19 @@
       },
       {
        "name": "More maneuvers & dice",
-       "text": "You learn more maneuvers and gain an extra Superiority Die (check the table in your book for exact counts)."
+       "text": "You learn 2 more maneuvers and gain a 5th Superiority Die."
       }
      ],
      "10": [
       {
        "name": "Improved Combat Superiority",
-       "text": "Your Superiority Dice become d10s."
+       "text": "Your Superiority Dice become d10s. You learn 2 more maneuvers."
       }
      ],
      "15": [
       {
        "name": "Relentless",
-       "text": "Once per turn, when you use a maneuver, you can roll a d8 and use it instead of spending a Superiority Die."
+       "text": "Once per turn, when you use a maneuver, you can roll a d8 and use it instead of spending a Superiority Die. You also learn 2 more maneuvers and gain a 6th Superiority Die."
       }
      ],
      "18": [
@@ -1638,7 +1856,16 @@
        "text": "Your Superiority Dice become d12s."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Superiority Dice",
+      "max": "4+(lvl>=7)+(lvl>=15)",
+      "reset": "short",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Eldritch Knight",
@@ -1689,7 +1916,7 @@
      "3": [
       {
        "name": "Psionic Power",
-       "text": "You have Psionic Energy Dice (start: 4 × d6; they grow in number and size with level — see your book). Regain one on a Short Rest, all on a Long Rest.\n• Protective Field: Reaction when you or a creature within 30 ft takes damage: spend a die, reduce the damage by the roll + INT mod.\n• Psionic Strike: once per turn, after you hit a creature within 30 ft with a weapon, spend a die: extra Force damage = roll + INT mod.\n• Telekinetic Movement: Magic action, move a Large-or-smaller loose object or willing creature within 30 ft up to 30 ft. Once per Short/Long Rest, or spend a die."
+       "text": "You have Psionic Energy Dice: 4×d6 at Fighter level 3, 6×d8 at 5, 8×d8 at 9, 8×d10 at 11, 10×d10 at 13, 12×d12 at 17. Regain one on a Short Rest, all on a Long Rest.\n• Protective Field: Reaction when you or a creature within 30 ft takes damage: spend a die, reduce the damage by the roll + INT mod.\n• Psionic Strike: once per turn, after you hit a creature within 30 ft with a weapon, spend a die: extra Force damage = roll + INT mod.\n• Telekinetic Movement: Magic action, move a Large-or-smaller loose object or willing creature within 30 ft up to 30 ft. Once per Short/Long Rest, or spend a die."
       }
      ],
      "7": [
@@ -1714,6 +1941,110 @@
       {
        "name": "Telekinetic Master",
        "text": "Telekinesis is always prepared; you can cast it without a slot or components (INT). While concentrating on it, you can make a weapon attack as a Bonus Action each turn. Once per Long Rest, or spend a die."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Psionic Energy Dice",
+      "max": "4+2*(lvl>=5)+2*(lvl>=9)+2*(lvl>=13)+2*(lvl>=17)",
+      "reset": "long",
+      "note": "Regain one on a Short Rest",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Arcane Archer",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "You weave elven arcane techniques into your ranged attacks.",
+    "feat": {
+     "3": [
+      {
+       "name": "Arcane Archer Lore",
+       "text": "Learn Druidcraft or Prestidigitation (INT). Proficiency in Arcana and Nature (if you already have one, pick another Fighter skill)."
+      },
+      {
+       "name": "Arcane Shot",
+       "text": "Learn 2 Arcane Shot options (+1 at levels 7, 10, 15, 18; swap one each time). Once per turn, when you hit and deal damage with a ranged attack using an ammunition weapon, apply one option. Uses = INT mod per Short/Long Rest. Arcane Shot Die: d6 (d8 at 10, d10 at 15, d12 at 18). Save DC 8 + INT mod + PB.\nOptions:\n• Banishing: +1 die Psychic; CHA save or banished until the end of its next turn (Incapacitated, Speed 0).\n• Beguiling: +2 dice Psychic; WIS save or Charmed by you or an ally within 30 ft until your next turn (ends if the charmer harms it).\n• Bursting: target and creatures within 10 ft take 2 dice Force.\n• Enfeebling: +2 dice Necrotic; CON save or Poisoned until the end of its next turn, and its hits deal 1 die less damage.\n• Grasping: +1 die Slashing; STR save or Restrained by brambles for 1 minute (an action and an Athletics check frees it).\n• Piercing: no attack roll — a 30-ft line through cover; DEX save: normal hit damage + 2 dice Piercing (half on success).\n• Seeking: no attack roll — hits a creature you saw in the last minute around corners and cover; DEX save: hit damage + 2 dice Force and you learn where it is (half on success).\n• Shadow: +1 die Psychic; WIS save or Blinded until the end of its next turn."
+      }
+     ],
+     "7": [
+      {
+       "name": "Curving Shot",
+       "text": "When you miss with a ranged weapon attack, Bonus Action: redirect it to another creature within 60 ft of the first target and roll a new attack."
+      },
+      {
+       "name": "Magical Ammunition",
+       "text": "Magic action: fire enchanted ammunition at a surface — Darkening (15-ft area of shadow, −5 Perception, puts out flames, 1 minute), Unlocking (unlocks one lock/bar in 15 ft, loud knock), or Vine (a 120-ft climbable vine for 10 minutes). Once per Short/Long Rest, or spend a Second Wind use."
+      }
+     ],
+     "10": [
+      {
+       "name": "Ever-Ready Shot",
+       "text": "When you roll Initiative, regain one Arcane Shot use."
+      }
+     ],
+     "15": [
+      {
+       "name": "Indomitable Teleport",
+       "text": "When Indomitable makes you succeed on a save, you can also teleport up to 60 ft."
+      }
+     ],
+     "18": [
+      {
+       "name": "Masterful Shots",
+       "text": "Reaction when a creature misses you: move up to half your Speed away without provoking, then make a ranged attack against it."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Arcane Shot",
+      "max": "int",
+      "reset": "short",
+      "note": "",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Banneret",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "A knightly leader who rallies allies and speaks for a noble cause.",
+    "feat": {
+     "3": [
+      {
+       "name": "Group Recovery",
+       "text": "When you use Second Wind, up to CHA-mod allies within 30 ft each regain 1d4 + Fighter level HP. Once per Short/Long Rest."
+      },
+      {
+       "name": "Knightly Envoy",
+       "text": "Cast Comprehend Languages as a Ritual (CHA). Learn one language (you can swap it after a Long Rest for one you met in the last 24 hours). Proficiency in Insight, Intimidation, Persuasion or Performance."
+      }
+     ],
+     "7": [
+      {
+       "name": "Team Tactics",
+       "text": "Allies helped by Group Recovery have Advantage on D20 Tests until the start of your next turn."
+      }
+     ],
+     "10": [
+      {
+       "name": "Rallying Surge",
+       "text": "When you Action Surge, up to CHA-mod allies within 30 ft can use their Reaction to attack once or move half their Speed without provoking."
+      }
+     ],
+     "15": [
+      {
+       "name": "Shared Resilience",
+       "text": "Reaction when an ally within 60 ft fails a save: spend an Indomitable use so it rerolls with a bonus equal to your Fighter level."
+      }
+     ],
+     "18": [
+      {
+       "name": "Inspiring Commander",
+       "text": "Group Recovery and Rallying Surge reach 60 ft. Immunity to Charmed and Frightened."
       }
      ]
     }
@@ -2048,7 +2379,16 @@
        "text": "Magic action, spend 5 Focus Points: touch a creature that died within the past 24 hours; it returns to life with 4d10 + WIS mod HP and is cured of several conditions. Once per Long Rest."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Flurry of Healing and Harm",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 11
+     }
+    ]
    },
    {
     "name": "Warrior of Shadow",
@@ -2112,6 +2452,41 @@
       {
        "name": "Elemental Epitome",
        "text": "While attuned:\n• Resistance to one of Acid, Cold, Fire, Lightning or Thunder (change at the start of each turn).\n• Destructive Stride: when you use Step of the Wind your Speed increases by 20 ft, and creatures you pass within 5 ft of take a Martial Arts die of damage (once per turn each).\n• Empowered Strikes: once per turn, an Unarmed Strike deals an extra Martial Arts die of your chosen type."
+      }
+     ]
+    }
+   },
+   {
+    "name": "Warrior of the Mystic Arts",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "A monk who blends martial focus with sorcerous spellcasting.",
+    "feat": {
+     "3": [
+      {
+       "name": "Spellcasting",
+       "text": "You cast Sorcerer spells using WIS (third-caster table like an Eldritch Knight). 2 Sorcerer cantrips (3 at level 10), start with 3 level-1 spells; swap one each Monk level. Arcane Focus allowed."
+      }
+     ],
+     "6": [
+      {
+       "name": "Mystic Fighting Style",
+       "text": "When you take the Attack action, you can replace one Unarmed Strike with a Sorcerer cantrip that takes an action."
+      },
+      {
+       "name": "Mystic Focus",
+       "text": "Spend a spell slot to regain Focus Points equal to its level. After a Short Rest or Uncanny Metabolism, turn Focus Points into one spell slot: level 1 = 2 FP (Monk 6+), level 2 = 3 FP (7+), level 3 = 5 FP (13+), level 4 = 6 FP (19+)."
+      }
+     ],
+     "11": [
+      {
+       "name": "Focused Strike",
+       "text": "After you use Stunning Strike (success or fail), the target has Disadvantage on saves against your spells until the start of your next turn."
+      }
+     ],
+     "17": [
+      {
+       "name": "Improved Mystic Fighting Style",
+       "text": "With Flurry of Blows you can replace two strikes with a level 1 or 2 Sorcerer spell that takes an action, cast as part of the same Bonus Action."
       }
      ]
     }
@@ -2447,7 +2822,7 @@
      "7": [
       {
        "name": "Aura of Alacrity",
-       "text": "Your Speed increases by 10 ft. Allies who start their turn in your Aura of Protection, or enter it, get +10 ft Speed until the end of their turn."
+       "text": "Your Speed increases by 10 ft. Allies who start their turn in your Aura of Protection, or enter it for the first time on a turn, get +10 ft Speed until the end of their next turn."
       }
      ],
      "15": [
@@ -2459,10 +2834,19 @@
      "20": [
       {
        "name": "Living Legend",
-       "text": "Bonus Action, 10 minutes: Advantage on CHA checks; once per turn you can turn a missed weapon attack into a hit; and you can reroll a failed saving throw. Once per Long Rest, or spend a level 5 slot."
+       "text": "Bonus Action, 10 minutes: Advantage on CHA checks; once per turn you can turn a missed weapon attack into a hit; and you can use your Reaction to reroll a failed saving throw. Once per Long Rest, or spend a level 5 slot."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Glorious Defense",
+      "max": "cha",
+      "reset": "long",
+      "note": "",
+      "lvl": 15
+     }
+    ]
    },
    {
     "name": "Oath of the Ancients",
@@ -2511,7 +2895,7 @@
       },
       {
        "name": "Vow of Enmity",
-       "text": "When you take the Attack action, spend a Channel Divinity to vow against a creature within 30 ft: you have Advantage on attack rolls against it for 1 minute. If it drops to 0 HP first, you can move the vow to another creature."
+       "text": "When you take the Attack action, spend a Channel Divinity to vow against a creature within 30 ft: you have Advantage on attack rolls against it for 1 minute or until you use this again. If it drops to 0 HP first, you can move the vow to another creature."
       }
      ],
      "7": [
@@ -2523,16 +2907,64 @@
      "15": [
       {
        "name": "Soul of Vengeance",
-       "text": "When the creature under your Vow of Enmity makes an attack, you can use your Reaction to make a melee attack against it if it's in range."
+       "text": "Right after the creature under your Vow of Enmity hits or misses with an attack, you can use your Reaction to make a melee attack against it if it's in range."
       }
      ],
      "20": [
       {
        "name": "Avenging Angel",
-       "text": "Bonus Action, 10 minutes: Fly Speed 60 ft (hover), and your aura frightens: an enemy that enters or starts its turn in it makes a WIS save or is Frightened for 1 minute (or until it takes damage); attacks against Frightened enemies have Advantage. Once per Long Rest, or spend a level 5 slot."
+       "text": "Bonus Action, 10 minutes: Fly Speed 60 ft (hover), and your aura frightens: an enemy that starts its turn in it makes a WIS save or is Frightened for 1 minute (or until it takes damage); attacks against Frightened enemies have Advantage. Once per Long Rest, or spend a level 5 slot."
       }
      ]
     }
+   },
+   {
+    "name": "Oath of the Noble Genies",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "You draw on the splendor of the four genie lords of the Elemental Planes.",
+    "feat": {
+     "3": [
+      {
+       "name": "Genie Spells",
+       "text": "Always prepared: Chromatic Orb, Elementalism, Thunderous Smite (lvl 3) · Mirror Image, Phantasmal Force (lvl 5) · Fly, Gaseous Form (lvl 9) · Conjure Minor Elementals, Summon Elemental (lvl 13) · Banishing Smite, Contact Other Plane (lvl 17)."
+      },
+      {
+       "name": "Genie's Splendor",
+       "text": "Without armor: AC = 10 + DEX mod + CHA mod (Shield allowed). Proficiency in Acrobatics, Intimidation, Performance or Persuasion."
+      },
+      {
+       "name": "Elemental Smite",
+       "text": "Right after you cast Divine Smite, spend a Channel Divinity for one effect:\n• Dao's Crush: target is Grappled (escape DC = spell DC) and Restrained while grappled.\n• Djinni's Escape: teleport 30 ft and become semi-incorporeal until your next turn ends — Resistance to B/P/S, immune to Grappled, Prone, Restrained.\n• Efreeti's Fury: +2d4 Fire to the target and 2d4 Fire to another creature within 30 ft.\n• Marid's Surge: the target and chosen creatures within 10 ft make a STR save or are pushed 15 ft and knocked Prone."
+      }
+     ],
+     "7": [
+      {
+       "name": "Aura of Elemental Shielding",
+       "text": "You and allies in your aura have Resistance to one of Acid, Cold, Fire, Lightning or Thunder (change at the start of each turn)."
+      }
+     ],
+     "15": [
+      {
+       "name": "Elemental Rebuke",
+       "text": "Reaction when hit: halve the damage, and the attacker makes a DEX save or takes 2d10 + CHA mod of an elemental type (half on success). Uses = CHA mod per Long Rest."
+      }
+     ],
+     "20": [
+      {
+       "name": "Noble Scion",
+       "text": "Bonus Action, 10 minutes: Fly 60 ft (hover), and when you or an ally in your aura fails a D20 Test, use your Reaction to make it succeed. Once per Long Rest, or spend a level 5 slot."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Elemental Rebuke",
+      "max": "cha",
+      "reset": "long",
+      "note": "",
+      "lvl": 15
+     }
+    ]
    },
    {
     "name": "Oath of Justice",
@@ -2765,7 +3197,7 @@
      "3": [
       {
        "name": "Primal Companion",
-       "text": "You get a Primal Beast (Beast of the Land, Sea or Sky; its stats scale with your level and PB). It acts on your turn and takes the Dodge action unless you command it: as a Bonus Action (or by giving up one of your attacks when you take the Attack action) it can take an action such as Beast's Strike. If it dies, you can revive it within an hour by touching it and spending a spell slot; or summon a new one after a Long Rest."
+       "text": "You get a Primal Beast (Beast of the Land, Sea or Sky; its stats scale with your level and PB). It acts on your turn and takes the Dodge action unless you command it: as a Bonus Action (or by giving up one of your attacks when you take the Attack action) it can take an action such as Beast's Strike. If it died within the last hour, take a Magic action, touch it and spend a spell slot: it returns after 1 minute with full HP. After a Long Rest you can summon a different beast instead."
       }
      ],
      "7": [
@@ -2796,7 +3228,7 @@
      "3": [
       {
        "name": "Dreadful Strikes",
-       "text": "Once per turn, when you hit a creature with a weapon, deal an extra 1d4 Psychic damage (1d6 from level 11)."
+       "text": "When you hit a creature with a weapon, deal an extra 1d4 Psychic damage (1d6 from level 11); each creature can take this extra damage only once per turn."
       },
       {
        "name": "Fey Wanderer Spells",
@@ -2825,7 +3257,16 @@
        "text": "Cast Misty Step without a slot WIS-mod (min 1) times per Long Rest. When you cast it, you can bring along one willing creature within 5 ft (it appears within 5 ft of your destination)."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Misty Wanderer",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 15
+     }
+    ]
    },
    {
     "name": "Gloom Stalker",
@@ -2861,7 +3302,99 @@
      "15": [
       {
        "name": "Shadowy Dodge",
-       "text": "When a creature makes an attack roll against you without Advantage, use your Reaction to impose Disadvantage; then you can teleport up to 30 ft to a space you can see."
+       "text": "When a creature makes an attack roll against you, use your Reaction to impose Disadvantage; hit or miss, you can then teleport up to 30 ft to a space you can see."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Dreadful Strike",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Winter Walker",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "Hunters of the frozen north who become icy terrors themselves.",
+    "feat": {
+     "3": [
+      {
+       "name": "Winter Walker Spells",
+       "text": "Always prepared: Ice Knife (lvl 3) · Hold Person (lvl 5) · Remove Curse (lvl 9) · Ice Storm (lvl 13) · Cone of Cold (lvl 17)."
+      },
+      {
+       "name": "Frigid Explorer",
+       "text": "Resistance to Cold. Your weapon attacks, Ranger spells and features ignore Cold Resistance. When you hit with a weapon, add 1d4 Cold (1d6 from level 11), once per turn per creature."
+      },
+      {
+       "name": "Hunter's Rime",
+       "text": "When you cast Hunter's Mark, gain 1d10 + Ranger level Temporary HP. A marked creature can't take the Disengage action."
+      }
+     ],
+     "7": [
+      {
+       "name": "Fortifying Soul",
+       "text": "Magic action: up to WIS-mod creatures regain 1d10 + Ranger level HP and have Advantage on saves against Frightened for 1 hour. Once per Long Rest."
+      }
+     ],
+     "11": [
+      {
+       "name": "Chilling Retribution",
+       "text": "Reaction when a creature hits you: WIS save or it's Stunned (and Speed 0) until the end of your next turn. Uses = WIS mod per Long Rest."
+      }
+     ],
+     "15": [
+      {
+       "name": "Frozen Haunt",
+       "text": "When you cast Hunter's Mark, take a ghostly snow form while it lasts: Immunity to Cold; creatures you choose within 15 ft take 2d4 Cold at the start of your turns; immune to Grappled, Prone, Restrained; move through creatures/objects (1d10 Force if you end inside). Once per Long Rest, or spend a level 4+ slot."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Chilling Retribution",
+      "max": "wis",
+      "reset": "long",
+      "note": "",
+      "lvl": 11
+     }
+    ]
+   },
+   {
+    "name": "Hollow Warden",
+    "src": "2024-rules supplement (RHW) · summary in our words",
+    "desc": "You draw power from ancient, terrible beings of the wild and become a monstrous guardian.",
+    "feat": {
+     "3": [
+      {
+       "name": "Hollow Warden Spells",
+       "text": "Always prepared: Wrathful Smite (lvl 3) · Alter Self (lvl 5) · Phantom Steed (lvl 9) · Dominate Beast (lvl 13) · Steel Wind Strike (lvl 17)."
+      },
+      {
+       "name": "Wrath of the Wild",
+       "text": "Bonus Action, spend a Favored Enemy use: transform for 1 minute — +1 AC (+2 from level 11); when a creature within 5 ft damages you or an ally, you can make an Opportunity Attack against it; when you transform and at the start of your turns, chosen creatures within 10 ft make a WIS save or are Frightened until your next turn."
+      }
+     ],
+     "7": [
+      {
+       "name": "Hungering Might",
+       "text": "Add your WIS mod (min +1) to CON saves. While transformed and Bloodied, once per turn when you hit, regain 1d10 + WIS mod HP."
+      }
+     ],
+     "11": [
+      {
+       "name": "Rot and Violence",
+       "text": "While transformed: creatures that fail against your aura also can't heal or take Reactions until your next turn; your weapon hits can add the Sap or Slow mastery on top of the weapon's own."
+      }
+     ],
+     "15": [
+      {
+       "name": "Ancient Might",
+       "text": "Hits against Frightened creatures add WIS mod damage. If you drop to 0 HP while transformed (not killed outright), your HP becomes 2 × Ranger level instead (once per Long Rest, or spend a level 4+ slot). Immune to Exhaustion."
       }
      ]
     }
@@ -3098,7 +3631,7 @@
       },
       {
        "name": "Mage Hand Legerdemain",
-       "text": "Your Mage Hand is Invisible, and you can control it as a Bonus Action. Through it you can stow or take objects in containers and use Thieves' Tools at range (using your Sleight of Hand / tool checks)."
+       "text": "You can cast Mage Hand as a Bonus Action and make the hand Invisible. You control it as a Bonus Action, and you can make DEX (Sleight of Hand) checks through it."
       }
      ],
      "9": [
@@ -3116,7 +3649,7 @@
      "17": [
       {
        "name": "Spell Thief",
-       "text": "Reaction when a creature casts a spell that targets you or includes you in its area: it makes a save with its spellcasting ability against your spell DC. On a failure, the spell has no effect on you, and if it's level 1+ and of a level you can cast, you steal it: you know it for 8 hours and the caster can't cast it during that time. Once per Long Rest."
+       "text": "Reaction when a creature casts a spell that targets you or includes you in its area: it makes an INT save against your spell DC. On a failure, the spell has no effect on you, and if it's level 1+ and of a level you can cast, you steal it: you have it prepared for 8 hours and the caster can't cast it during that time. Once per Long Rest."
       }
      ]
     }
@@ -3129,7 +3662,7 @@
      "3": [
       {
        "name": "Assassinate",
-       "text": "Advantage on Initiative rolls. During the first round of combat you have Advantage on attack rolls against any creature that hasn't taken a turn yet, and if your Sneak Attack hits during that round, the target takes extra damage equal to your Rogue level."
+       "text": "Advantage on Initiative rolls. During the first round of combat you have Advantage on attack rolls against any creature that hasn't taken a turn yet, and if your Sneak Attack hits during that round, the target takes extra damage (of the weapon's type) equal to your Rogue level."
       },
       {
        "name": "Assassin's Tools",
@@ -3145,7 +3678,7 @@
      "13": [
       {
        "name": "Envenom Weapons",
-       "text": "When you use the Poison option of Cunning Strike, the target also takes 2d6 Poison damage, and this ignores Resistance to Poison."
+       "text": "When you use the Poison option of Cunning Strike, the target also takes 2d6 Poison damage whenever it fails the save, and this ignores Resistance to Poison."
       }
      ],
      "17": [
@@ -3164,7 +3697,7 @@
      "3": [
       {
        "name": "Psionic Power",
-       "text": "You have Psionic Energy Dice (start: 4 × d6; they grow with level — see your book). Regain one on a Short Rest, all on a Long Rest.\n• Psi-Bolstered Knack: if you fail an ability check with a skill or tool you're proficient in, roll a die and add it; the die is spent only if that makes you succeed.\n• Psychic Whispers: Magic action, open telepathy with up to PB creatures you can see; lasts hours equal to a die roll. First use per Long Rest is free, later ones spend a die."
+       "text": "You have Psionic Energy Dice: 4×d6 at Rogue level 3, 6×d8 at 5, 8×d8 at 9, 8×d10 at 11, 10×d10 at 13, 12×d12 at 17. Regain one on a Short Rest, all on a Long Rest.\n• Psi-Bolstered Knack: if you fail an ability check with a skill or tool you're proficient in, roll a die and add it; the die is spent only if that makes you succeed.\n• Psychic Whispers: Magic action, open telepathy with up to PB creatures you can see; lasts hours equal to a die roll, within 1 mile. First use per Long Rest is free, later ones spend a die."
       },
       {
        "name": "Psychic Blades",
@@ -3189,7 +3722,115 @@
        "text": "When you deal Sneak Attack damage with a Psychic Blade, the target makes a WIS save or is Stunned for 1 minute, repeating the save at the end of each of its turns. Once per Long Rest, or spend 3 dice."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Psionic Energy Dice",
+      "max": "4+2*(lvl>=5)+2*(lvl>=9)+2*(lvl>=13)+2*(lvl>=17)",
+      "reset": "long",
+      "note": "Regain one on a Short Rest",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Scion of the Three",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "An agent empowered by the Dead Three — Bane, Bhaal and Myrkul.",
+    "feat": {
+     "3": [
+      {
+       "name": "Dread Allegiance",
+       "text": "Choose a god (change after a Long Rest): Bane – Resistance to Psychic + Minor Illusion; Bhaal – Poison + Blade Ward; Myrkul – Necrotic + Chill Touch (INT for the cantrip)."
+      },
+      {
+       "name": "Bloodthirst",
+       "text": "Reaction when an enemy within 30 ft becomes Bloodied (not killed): teleport next to it and make one melee attack. Uses = INT mod per Long Rest."
+      }
+     ],
+     "9": [
+      {
+       "name": "Strike Fear",
+       "text": "New Cunning Strike – Terrify (cost 1d6): WIS save or Frightened for 1 minute (save each turn); you have Advantage on attacks against it."
+      }
+     ],
+     "13": [
+      {
+       "name": "Aura of Malevolence",
+       "text": "When Bloodthirst teleports you, chosen creatures within 10 ft of where you left or arrived take damage = INT mod, of your Dread Allegiance type, ignoring Resistance."
+      }
+     ],
+     "17": [
+      {
+       "name": "Dread Incarnate",
+       "text": "Regain one Bloodthirst use on a Short Rest. On Sneak Attack dice, treat 1s and 2s as 3s."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Bloodthirst",
+      "max": "int",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Phantom",
+    "src": "2024-rules supplement (RHW) · summary in our words",
+    "desc": "You walk between life and death and carry fragments of departed souls.",
+    "feat": {
+     "3": [
+      {
+       "name": "Whispers of the Dead",
+       "text": "After a Short or Long Rest, gain one skill or tool proficiency you lack (it changes when you use this again)."
+      },
+      {
+       "name": "Wails from the Grave",
+       "text": "Right after you deal Sneak Attack damage on your turn, a second creature within 30 ft of the first takes Necrotic damage = half your Sneak Attack dice (round up). Uses = DEX mod per Long Rest."
+      }
+     ],
+     "9": [
+      {
+       "name": "Tokens of the Departed",
+       "text": "You keep 2 soul trinkets (3 at level 13, 4 at 17); they return to you if more than 30 ft away. Reaction when a creature dies within 30 ft: gain one. Use them: destroy one for a free Wails from the Grave; while you hold any, Advantage on Death Saves and CON saves; destroy one (Magic action) to cast Augury or ask its spirit one question. You refill to 2 after a Long Rest."
+      },
+      {
+       "name": "Voice of Death",
+       "text": "Cast Speak with Dead once per Short/Long Rest without a slot or components (DEX); you can target a soul trinket instead of a corpse."
+      }
+     ],
+     "13": [
+      {
+       "name": "Ghost Walk",
+       "text": "Bonus Action, 10 minutes: Fly 10 ft (hover), attacks against you have Disadvantage, move through creatures/objects (1d10 Force if you end inside). Once per Long Rest, or destroy a soul trinket."
+      }
+     ],
+     "17": [
+      {
+       "name": "Death's Friend",
+       "text": "Wails from the Grave hits both creatures. When you roll Initiative with no trinkets, gain one."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Wails from the Grave",
+      "max": "dex",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     },
+     {
+      "name": "Soul trinkets",
+      "max": "2+(lvl>=13)+(lvl>=17)",
+      "reset": "long",
+      "note": "Refill to 2 after a Long Rest",
+      "lvl": 9
+     }
+    ]
    },
    {
     "name": "Cat Burglar",
@@ -3474,7 +4115,7 @@
      "6": [
       {
        "name": "Psionic Sorcery",
-       "text": "When you cast a level 1+ spell from Psionic Spells, you can spend Sorcery Points equal to its level instead of a slot; cast that way it needs no Verbal or Somatic components."
+       "text": "When you cast a level 1+ spell from Psionic Spells, you can spend Sorcery Points equal to its level instead of a slot; cast that way it needs no Verbal or Somatic components, and no Material components unless they're consumed or have a cost."
       },
       {
        "name": "Psychic Defenses",
@@ -3528,7 +4169,16 @@
        "text": "Magic action: summon spirits of order in a 30-ft cube. They restore up to 100 HP split as you choose among creatures in it, repair damaged objects, and end spells of level 6 or lower on creatures/objects of your choice there. Once per Long Rest, or spend 7 Sorcery Points."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Restore Balance",
+      "max": "cha",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Wild Magic Sorcery",
@@ -3561,6 +4211,76 @@
       {
        "name": "Tamed Surge",
        "text": "Right after you cast a Sorcerer spell with a slot, you can create a Wild Magic Surge effect of your choice from the table (not the last row) instead of rolling. Once per Long Rest."
+      }
+     ]
+    }
+   },
+   {
+    "name": "Spellfire Sorcery",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "You wield spellfire — raw magic from the Weave itself.",
+    "feat": {
+     "3": [
+      {
+       "name": "Spellfire Spells",
+       "text": "Always prepared: Cure Wounds, Guiding Bolt, Lesser Restoration, Scorching Ray (lvl 3) · Aura of Vitality, Dispel Magic (lvl 5) · Fire Shield, Wall of Fire (lvl 7) · Greater Restoration, Flame Strike (lvl 9)."
+      },
+      {
+       "name": "Spellfire Burst",
+       "text": "Once per turn, when you spend at least 1 Sorcery Point as part of a Magic action or Bonus Action, choose: Bolstering Flames – you or a creature within 30 ft gains 1d4 + CHA mod Temp HP; or Radiant Fire – a creature within 30 ft takes 1d4 Fire or Radiant."
+      }
+     ],
+     "6": [
+      {
+       "name": "Absorb Spells",
+       "text": "Counterspell always prepared. When a target fails its save against your Counterspell, regain 1d4 Sorcery Points."
+      }
+     ],
+     "14": [
+      {
+       "name": "Honed Spellfire",
+       "text": "Bolstering Flames adds your Sorcerer level; Radiant Fire becomes 1d8."
+      }
+     ],
+     "18": [
+      {
+       "name": "Crown of Spellfire",
+       "text": "When you activate Innate Sorcery you can also: once per turn when hit, spend up to CHA-mod Hit Dice to reduce the damage by their roll; Fly 60 ft (hover); take no damage on successful DEX-style half-damage saves (half on failure). Once per Long Rest, or 5 Sorcery Points."
+      }
+     ]
+    }
+   },
+   {
+    "name": "Shadow Sorcery",
+    "src": "2024-rules supplement (RHW) · summary in our words",
+    "desc": "Your magic comes from the Shadowfell or another source of supernatural darkness.",
+    "feat": {
+     "3": [
+      {
+       "name": "Shadow Spells",
+       "text": "Always prepared: Bane, Darkness, Inflict Wounds, Pass without Trace (lvl 3) · Hunger of Hadar, Nondetection (lvl 5) · Greater Invisibility, Phantasmal Killer (lvl 7) · Contagion, Creation (lvl 9)."
+      },
+      {
+       "name": "Power of Shadow",
+       "text": "Darkvision 120 ft and Blindsight 10 ft; you see through Darkness from your own spells. Strength of the Grave: when you'd drop to 0 HP (not killed outright), make a CHA save (DC 5 + damage); on a success your HP becomes CHA mod + Sorcerer level. Once per Long Rest after a success."
+      }
+     ],
+     "6": [
+      {
+       "name": "Beasts of Ill Omen",
+       "text": "Spend 3 Sorcery Points: cast Summon Beast as a Bonus Action without a slot, preparation or materials; it's a shadow beast, and enemies within 5 ft of it have Disadvantage on saves against your spells. You can skip Concentration (then it lasts 1 minute)."
+      }
+     ],
+     "14": [
+      {
+       "name": "Shadow Walk",
+       "text": "In Dim Light or Darkness, Bonus Action: teleport up to 120 ft to another dim/dark space you can see."
+      }
+     ],
+     "18": [
+      {
+       "name": "Umbral Form",
+       "text": "When you use Innate Sorcery, take a shadow form while it lasts: move through creatures/objects (1d10 Force if you end inside) and Resistance to all damage except Force and Radiant. Once per Long Rest, or 6 Sorcery Points."
       }
      ]
     }
@@ -3919,7 +4639,16 @@
        "text": "When you cast an Enchantment or Illusion spell using an action and a spell slot, you can also cast Misty Step as part of that action without a slot."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Steps of the Fey (free Misty Step)",
+      "max": "cha",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Celestial Patron",
@@ -3933,7 +4662,7 @@
       },
       {
        "name": "Healing Light",
-       "text": "You have a pool of d6s equal to 1 + your Warlock level. Bonus Action: heal a creature you can see within 60 ft by spending dice from the pool (max dice per use = your CHA mod, min 1) and adding them up. The pool refills on a Long Rest."
+       "text": "You have a pool of d6s equal to 1 + your Warlock level. Bonus Action: heal yourself or a creature you can see within 60 ft by spending dice from the pool (max dice per use = your CHA mod, min 1) and adding them up. The pool refills on a Long Rest."
       }
      ],
      "6": [
@@ -3954,7 +4683,16 @@
        "text": "When you or an ally within 60 ft is about to make a Death Saving Throw, you can make that creature regain HP equal to half its HP maximum and stand up (end Prone); creatures of your choice within 30 ft of it take 2d8 + CHA mod Radiant damage and are Blinded until the end of the current turn. Once per Long Rest."
       }
      ]
-    }
+    },
+    "res": [
+     {
+      "name": "Healing Light dice (d6)",
+      "max": "1+lvl",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Great Old One Patron",
@@ -3994,15 +4732,105 @@
      "14": [
       {
        "name": "Create Thrall",
-       "text": "When you cast Summon Aberration you can modify it: it needs no Concentration (lasts 1 minute), the aberration gains Temporary HP = Warlock level + CHA mod, and the first time each turn it hits a creature under your Hex, it deals the Hex extra damage too."
+       "text": "When you cast Summon Aberration you can modify it: it needs no Concentration (lasts 1 minute), the aberration gains Temporary HP = Warlock level + CHA mod, and the first time each turn it hits a creature under your Hex, it deals extra Psychic damage equal to Hex's bonus damage."
       }
      ]
     }
    },
    {
     "name": "Vestige Patron",
-    "src": "Arcana Unleashed (2026)",
-    "stub": true
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "Your patron is a dying god — a forgotten deity who lost its worshippers and now shares its last power with you so it can rise again.",
+    "feat": {
+     "3": [
+      {
+       "name": "Vestige Companion",
+       "text": "The vestige manifests as a small floating companion (a sigil-covered skull, a ring of runes, a shifting shape — your call). Pick its type: Celestial, Fiend or Undead (you can re-summon it in a new form after each Long Rest).\nStats: AC 13 + your CHA mod · HP 4 + 4 × Warlock level (d6 Hit Dice = Warlock level) · Speed 5 ft, Fly 30 ft (hover) · Darkvision 60 ft · immune to Charmed, Frightened, Prone · adds your PB to its checks and saves · Resistance: Radiant (Celestial) / Fire (Fiend) / Necrotic (Undead).\nVestige's Strike (attack, uses your spell attack bonus, reach 5 ft or range 60 ft): 1d6 + 3 + your CHA mod — Radiant (Celestial), Fire (Fiend) or Necrotic (Undead).\nDivine Power (Bonus Action, once per day):\n• Celestial – Healing Touch: a touched creature regains 2d8 + CHA mod HP and ends Blinded, Deafened or Poisoned.\n• Fiend – Fiendish Swap: you and the vestige swap places by teleport (within 60 ft of each other).\n• Undead – Cursed Invocation: a creature within 30 ft of it has Disadvantage on attacks against you and the vestige for 1 minute.\nIn combat it acts on your turn; it only Dodges unless you spend a Bonus Action to command it (or give up one of your attacks to have it use Vestige's Strike). If you're Incapacitated it acts freely. At 0 HP it vanishes (and drops what it carried); a 1-minute ceremony brings it back at full HP. Magic action: send it to a pocket dimension, or call it back within 30 ft."
+      },
+      {
+       "name": "Vestige Spells",
+       "text": "Choose one Cleric domain: Life, Light, Trickery or War. That domain's spells count as Warlock spells for you, and you always have them prepared at the matching Warlock level (3, 5, 7, 9). Example – War: Guiding Bolt, Magic Weapon, Shield of Faith, Spiritual Weapon at level 3."
+      }
+     ],
+     "6": [
+      {
+       "name": "Vestige Power",
+       "text": "The vestige's Divine Power also recharges on a Short Rest and when you use Magical Cunning. While within 30 ft of the vestige, you share its damage Resistance."
+      }
+     ],
+     "10": [
+      {
+       "name": "Vestige Recovery",
+       "text": "When the vestige would drop to 0 HP, you can use your Reaction and spend a Pact Magic slot to restore it to full HP instead; it then teleports up to 30 ft to a space you can see. Once per Long Rest."
+      }
+     ],
+     "14": [
+      {
+       "name": "Semblance of Life",
+       "text": "Magic action, vestige within 90 ft: for 1 hour it becomes the spirit from Summon Celestial / Summon Fiend / Summon Undead (matching its type), cast at a level equal to half your Warlock level (max 9). It keeps its personality, Divine Power, HP and Hit Dice, and gains Temporary HP equal to the spirit form's HP; the form ends early when those Temp HP run out. Once per Long Rest."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Vestige Companion HP",
+      "max": "4+4*lvl",
+      "reset": "long",
+      "note": "Its HP; Hit Dice: d6 × Warlock level",
+      "lvl": 3
+     },
+     {
+      "name": "Divine Power (vestige)",
+      "max": "1",
+      "reset": "long",
+      "note": "Bonus Action; from level 6 also recharges on a Short Rest or Magical Cunning",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Undead Patron",
+    "src": "2024-rules supplement (RHW) · summary in our words",
+    "desc": "Your patron is a lich, vampire or other being that cheated death, and it lends you a form of dread.",
+    "feat": {
+     "3": [
+      {
+       "name": "Undead Spells",
+       "text": "Always prepared: Bane, Blindness/Deafness, Phantasmal Force, Ray of Sickness (lvl 3) · Speak with Dead, Summon Undead (lvl 5) · Greater Invisibility, Phantasmal Killer (lvl 7) · Antilife Shell, Cloudkill (lvl 9)."
+      },
+      {
+       "name": "Form of Dread",
+       "text": "Bonus Action: transform for 1 minute (ends if Incapacitated). Uses = CHA mod per Long Rest. While transformed:\n• Temporary HP = 1d10 + Warlock level.\n• Immune to Frightened (ends it if you had it).\n• Once per turn when you hit with an attack roll, the target makes a WIS save or is Frightened until the end of your next turn."
+      }
+     ],
+     "6": [
+      {
+       "name": "Grave Touched",
+       "text": "• Necrotic damage from your attacks, Warlock spells and features ignores Resistance; once per turn you can turn a damaging spell's type into Necrotic.\n• In Form of Dread, once per turn when you hit and deal Necrotic damage, roll one extra damage die.\n• You don't need to sleep (and can't be magically put to sleep), and you suffer no Exhaustion from lack of food, water or air."
+      }
+     ],
+     "10": [
+      {
+       "name": "Necrotic Husk",
+       "text": "Resistance to Necrotic (Immunity while in Form of Dread). When you drop to 0 HP but don't die, you can explode with death energy: creatures of your choice within 30 ft make a CON save, 2d10 + CHA mod Necrotic (half on success); your HP becomes 2 × Warlock level and you gain 1 Exhaustion level. Once per Short or Long Rest."
+      }
+     ],
+     "14": [
+      {
+       "name": "Superior Dread",
+       "text": "While in Form of Dread: Resistance to Bludgeoning, Piercing and Slashing; Fly Speed equal to your Speed (hover) and you can move through creatures/objects as Difficult Terrain (1d10 Force if you end your turn inside one); your Conjuration and Necromancy Warlock spells need no V/S/M components (except costly or consumed ones)."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Form of Dread",
+      "max": "cha",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Ancient Dragons",
@@ -4345,7 +5173,7 @@
      "10": [
       {
        "name": "The Third Eye",
-       "text": "Bonus Action: choose one benefit until your next Short or Long Rest: Darkvision 120 ft · see the Ethereal Plane within 60 ft · read any language · cast See Invisibility without a slot. Once per Short or Long Rest."
+       "text": "Bonus Action: choose one benefit, lasting until you start a Short or Long Rest: Darkvision 120 ft · read any language · cast See Invisibility without a slot. Then not again until you finish a Short or Long Rest."
       }
      ],
      "14": [
@@ -4368,7 +5196,7 @@
       },
       {
        "name": "Improved Illusions",
-       "text": "Illusion spells need no Verbal components, and those with a range of 10 ft+ get +60 ft range. You know Minor Illusion, can create a sound and an image with one casting, and can cast it as a Bonus Action."
+       "text": "Illusion spells need no Verbal components, and those with a range of 10 ft+ get +60 ft range. You know Minor Illusion (if you already did, learn another Wizard cantrip; it doesn't count against your cantrips), can create a sound and an image with one casting, and can cast it as a Bonus Action."
       }
      ],
      "6": [
@@ -4390,6 +5218,237 @@
       }
      ]
     }
+   },
+   {
+    "name": "Conjurer",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "You bend distance and summon creatures from thin air.",
+    "feat": {
+     "3": [
+      {
+       "name": "Conjuration Savant",
+       "text": "Two free Conjuration spells (level 2 or lower) in your spellbook, plus one free Conjuration spell each new spell-slot level."
+      },
+      {
+       "name": "Benign Transposition",
+       "text": "Bonus Action: teleport up to 30 ft, or swap places with a willing Medium-or-smaller creature in range. Uses = INT mod per Long Rest."
+      }
+     ],
+     "6": [
+      {
+       "name": "Distant Transposition",
+       "text": "Benign Transposition range becomes 60 ft; spend a level 3+ slot to restore a use."
+      },
+      {
+       "name": "Durable Summons",
+       "text": "Creatures you summon/create with a slotted Conjuration spell get Temporary HP = 2 × Wizard level, and while they have them, Resistance to all damage except Force, Necrotic, Psychic, Radiant."
+      }
+     ],
+     "10": [
+      {
+       "name": "Focused Conjuration",
+       "text": "Taking damage can't break your Concentration on Conjuration spells."
+      }
+     ],
+     "14": [
+      {
+       "name": "Splintered Summons",
+       "text": "When you cast a slotted Conjuration spell that summons a spirit with its own stat block (e.g. Summon Aberration), summon two of them, each with half HP. Once per Long Rest, or spend a level 5+ slot."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Benign Transposition",
+      "max": "int",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Enchanter",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "You beguile and captivate minds with your magic.",
+    "feat": {
+     "3": [
+      {
+       "name": "Enchantment Savant",
+       "text": "Two free Enchantment spells (level 2 or lower), plus one free Enchantment spell each new spell-slot level."
+      },
+      {
+       "name": "Enchanting Conversationalist",
+       "text": "Proficiency in Deception, Intimidation or Persuasion, and add your INT mod (min +1) to checks with it."
+      },
+      {
+       "name": "Hypnotic Presence",
+       "text": "Magic action: a creature within 10 ft that can see or hear you makes a WIS save or is Charmed for 1 minute (Incapacitated, Speed 0); ends if it moves more than 10 ft away, loses sight and hearing of you, or takes damage. Uses = INT mod per Long Rest."
+      }
+     ],
+     "6": [
+      {
+       "name": "Split Enchantment",
+       "text": "When you cast a slotted Enchantment spell that gains extra targets at higher levels, treat it as one level higher. Uses = INT mod per Long Rest."
+      }
+     ],
+     "10": [
+      {
+       "name": "Instinctive Charm",
+       "text": "Reaction when a creature within 30 ft hits you: WIS save or the attack misses and is redirected to another creature in range (you choose). Recharges on a Long Rest or when you cast a slotted Enchantment spell."
+      }
+     ],
+     "14": [
+      {
+       "name": "Alter Memories",
+       "text": "When a slotted Enchantment spell charms creatures, one of them doesn't realize it was charmed. Once before the spell ends, Magic action: INT save or it forgets up to 1 + INT mod hours (no more than the spell's duration)."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Hypnotic Presence",
+      "max": "int",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
+   },
+   {
+    "name": "Necromancer",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "You study the energies of life, death and undeath.",
+    "feat": {
+     "3": [
+      {
+       "name": "Necromancy Savant",
+       "text": "Two free Necromancy spells (level 2 or lower), plus one free Necromancy spell each new spell-slot level."
+      },
+      {
+       "name": "Necromancy Spellbook",
+       "text": "• Resistance to Necrotic.\n• Find Familiar is in your spellbook; the familiar can be a Skeleton or Zombie (or any form as an Undead). When you Attack, you can give up one attack so the familiar attacks with its Reaction.\n• When you cast a slotted Necromancy spell, an Undead within 60 ft regains HP = slot level + Wizard level."
+      }
+     ],
+     "6": [
+      {
+       "name": "Grave Power",
+       "text": "While holding your spellbook: Arcane Recovery also removes 1 Exhaustion level; your Wizard spells and features ignore Necrotic Resistance."
+      },
+      {
+       "name": "Undead Thralls",
+       "text": "Animate Dead always prepared; cast it once per Long Rest without a slot, and cast it one level higher. With your spellbook in hand, Undead you create gain extra HP = INT mod + half Wizard level, and deal extra Necrotic = INT mod (min 1) when they hit (within 60 ft of you)."
+      }
+     ],
+     "10": [
+      {
+       "name": "Harvest Undead",
+       "text": "When you become Bloodied (but not 0 HP), Reaction: drop one of your Undead you can see to 0 HP and regain HP = Wizard level."
+      }
+     ],
+     "14": [
+      {
+       "name": "Death's Master",
+       "text": "While holding your spellbook:\n• Bonus Action: your created/summoned Undead within 60 ft gain Temp HP = Wizard level (once per Long Rest).\n• When an Undead you can see drops to 0 HP, make it explode: d6s = half its remaining Hit Dice (min 1d6), DEX save in 10 ft, Necrotic and no Reactions until their next turn (half on success). For an Undead you don't control, this costs your Reaction and a level 5+ slot."
+      }
+     ]
+    }
+   },
+   {
+    "name": "Transmuter",
+    "src": "Arcana Unleashed (2026) · summary in our words",
+    "desc": "You reshape matter and energy at reality's forge.",
+    "feat": {
+     "3": [
+      {
+       "name": "Transmutation Savant",
+       "text": "Two free Transmutation spells (level 2 or lower), plus one free Transmutation spell each new spell-slot level."
+      },
+      {
+       "name": "Transmuter's Stone",
+       "text": "After a Long Rest, create a stone (also a spellcasting focus). Its holder gains proficiency in CON saves plus one: Darkvision 60 ft (or +60), Resistance to Acid/Cold/Fire/Lightning/Poison/Thunder (pick one), or +10 ft Speed. Change the benefit when you cast a slotted Transmutation spell."
+      },
+      {
+       "name": "Wondrous Alteration",
+       "text": "Alter Self always prepared, once per Long Rest without a slot. Extras: Aquatic Adaptation – Dash as a Bonus Action underwater; Change Appearance – Advantage on Deception; Natural Weapons – 2d6 damage and Advantage on Concentration saves."
+      }
+     ],
+     "6": [
+      {
+       "name": "Empowered Transmutation",
+       "text": "Cast a slotted Transmutation spell that has no attack roll or save (e.g. Fly, Magic Weapon) as if one level higher. Uses = INT mod per Long Rest."
+      }
+     ],
+     "10": [
+      {
+       "name": "Potent Stone",
+       "text": "The stone holds two benefits; new options: Mighty Build (Advantage on STR saves, counts one size larger for carrying) and Tremorsense 30 ft."
+      },
+      {
+       "name": "Shape-Shifter",
+       "text": "Polymorph always prepared, once per Long Rest without a slot. Once per Long Rest when you target yourself, you keep your mind, INT/WIS/CHA, proficiencies, class features and feats, and can cast Transmutation spells (no costly components)."
+      }
+     ],
+     "14": [
+      {
+       "name": "Master Transmuter",
+       "text": "Magic action: use up the stone for one effect — transform a nonmagical object (up to a 10-ft cube) into another of similar size and equal or lower value; heal a touched creature for half its max HP and remove curses, magical diseases, Poisoned and Petrified; cast Raise Dead without a slot; or make a willing creature 3d10 years younger and clear its Exhaustion. The stone crumbles unless you spend a level 7+ slot."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Empowered Transmutation",
+      "max": "int",
+      "reset": "long",
+      "note": "",
+      "lvl": 6
+     }
+    ]
+   },
+   {
+    "name": "Bladesinger",
+    "src": "Forgotten Realms: Heroes of Faerûn (2025) · summary in our words",
+    "desc": "An elven tradition that fuses swordplay, dance and spellcasting.",
+    "feat": {
+     "3": [
+      {
+       "name": "Training in War and Song",
+       "text": "Proficiency with Melee Martial weapons that aren't Two-Handed or Heavy; use them as a spellcasting focus. Proficiency in Acrobatics, Athletics, Performance or Persuasion."
+      },
+      {
+       "name": "Bladesong",
+       "text": "Bonus Action (no armor or Shield): 1 minute — +INT mod (min +1) AC, +10 ft Speed, Advantage on Acrobatics; you can use INT for attack and damage with proficient weapons; add INT mod to Concentration saves. Ends if Incapacitated, you don armor/Shield, or attack two-handed. Uses = INT mod per Long Rest; Arcane Recovery restores one."
+      }
+     ],
+     "6": [
+      {
+       "name": "Extra Attack",
+       "text": "Attack twice with the Attack action; you can replace one attack with a Wizard cantrip that takes an action."
+      }
+     ],
+     "10": [
+      {
+       "name": "Song of Defense",
+       "text": "While in Bladesong, Reaction when you take damage: spend a spell slot to reduce the damage by 5 × the slot's level."
+      }
+     ],
+     "14": [
+      {
+       "name": "Song of Victory",
+       "text": "After casting a spell that takes an action, make one weapon attack as a Bonus Action."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Bladesong",
+      "max": "int",
+      "reset": "long",
+      "note": "",
+      "lvl": 3
+     }
+    ]
    },
    {
     "name": "Cantrip Adept",
