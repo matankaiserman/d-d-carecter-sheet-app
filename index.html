@@ -286,11 +286,12 @@ function seedGregory(){
 /* ================= storage ================= */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let chars=LS.get('dnd24.chars',null);
-if(!Array.isArray(chars)||!chars.length){chars=[seedMerchant(),seedGregory()];LS.set('dnd24.chars',chars)}
+let firstRun=false;
+if(!Array.isArray(chars)||!chars.length){ firstRun=true; chars=/[?&]demo\b/.test(location.search)?[seedMerchant(),seedGregory()]:[blankChar()]; LS.set('dnd24.chars',chars) }
 chars.forEach(normalize);
 let curId=LS.get('dnd24.cur',chars[0].id); if(!chars.find(c=>c.id===curId)) curId=chars[0].id;
 let tab=LS.get('dnd24.tab','combat');
-let editing=false, rollMode=0; // 0 normal,1 adv,2 dis
+let editing=firstRun&&!/[?&]demo\b/.test(location.search), rollMode=0; // 0 normal,1 adv,2 dis
 let openSpell={},openAtk={};
 const C=()=>chars.find(c=>c.id===curId);
 function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)c[k]=b[k]}for(const k in b.notes)if(c.notes[k]===undefined)c.notes[k]='';return c}
