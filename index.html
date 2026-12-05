@@ -363,7 +363,7 @@ function render(){
   document.getElementById('t-modes').innerHTML=activeModes(c).map(m=>`<span class="badge">${esc(m.name).toUpperCase()}</span>`).join('')+(c.conditions||[]).map(x=>`<span class="cond">${esc(x)}</span>`).join('')+(c.exhaustion>0?`<span class="cond">Exhaustion ${c.exhaustion}</span>`:'');
   document.getElementById('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
   const f={combat:rCombat,stats:rStats,spells:rSpells,features:rFeatures,gear:rGear,notes:rNotes}[tab]||rCombat;
-  document.getElementById('main').innerHTML=f(c);
+  document.getElementById('main').innerHTML=(tab==='combat'?backupBanner():'')+f(c);
 }
 const pencil=(a,extra='')=>editing?`<button class="pencil" data-a="${a}" ${extra}>✎</button>`:'';
 function pips(t,u,act,extra){ let h=''; for(let i=0;i<t;i++) h+=`<button class="pip ${i<t-u?'':'u'}" data-a="${act}" data-i="${i}" ${extra}></button>`; return `<div class="pips">${h}</div>` }
@@ -725,7 +725,7 @@ function applyLevelUp(force){
       const ns=syncSubSpells(c,S,p.nl); if(ns) p.changes.push(ns+' subclass spells added') } }
   // a higher CON modifier raises max HP for every level (2024 rules)
   const dCon=am(c,'con')-conBefore; if(dCon) {c.hp.max+=dCon*p.nl; c.hp.cur+=dCon*p.nl}
-  syncExtras(c);
+  syncExtras(c); LS.set('dnd24.backupNag',true);
   c._undo=snap; closeModal(); save(c); render();
   showToast('Level Up!',`Level ${p.nl}`,`+${gain+(dCon*p.nl||0)} HP`,'n20');
   if(c._target){ if(num(c.level)<c._target){ setTimeout(()=>A.levelup(),700); return } delete c._target; save(c); if(c.spellAbility&&c.spellAbility!=='none'){ tab='spells'; LS.set('dnd24.tab',tab); render(); setTimeout(()=>{pk.lvl='all';openPicker()},700) } return }
@@ -828,7 +828,8 @@ function pdfReview(){
 function rosterHTML(){
   return `<h3>Characters</h3>`+chars.map(c=>`<div class="charrow ${c.id===curId?'cur':''}"><div class="info" data-a="pick" data-id="${c.id}"><b dir="auto">${esc(c.name)}</b><span class="muted">Lvl ${c.level} ${esc(c.species)} ${esc(c.cls)}</span></div>
     <button class="btn g sm" data-a="export" data-id="${c.id}">Share</button><button class="pencil" data-a="charmenu" data-id="${c.id}">⋯</button></div>`).join('')
-   +`<button class="btn w mt" data-a="pdfimport">📄 Import from Roll20 PDF</button><div class="g2 mt"><button class="btn" data-a="newchar">+ New</button><button class="btn o" data-a="import">⇩ Import</button></div><div class="sync" id="syncnote"></div><div class="sync">App version ${APP_VERSION}</div>`;
+   +`<div class="card mt"><h2>💾 BACKUP</h2><div class="small mb">Saves all ${chars.length} characters to one file on your phone (Files, Drive, WhatsApp to yourself…). Restore it with ⇩ Import. ${num(LS.get('dnd24.lastBackup',0))?'Last backup: '+new Date(num(LS.get('dnd24.lastBackup',0))).toLocaleString():'No backup yet.'}</div><button class="btn w" data-a="backupall">💾 Back up all characters</button></div>
+   <button class="btn w mt" data-a="pdfimport">📄 Import from Roll20 PDF</button><div class="g2 mt"><button class="btn" data-a="newchar">+ New</button><button class="btn o" data-a="import">⇩ Import</button></div><div class="sync" id="syncnote"></div><div class="sync">App version ${APP_VERSION}</div>`;
 }
 function b64e(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
 function b64d(str){const s=atob(str);return Uint8Array.from(s,ch=>ch.charCodeAt(0))}
@@ -853,13 +854,31 @@ async function exportChar(id){
    <button class="btn w mt" data-a="sharefile" data-id="${c.id}">📤 Send as file (WhatsApp…)</button>
    <div class="g2 mt"><button class="btn o" data-a="copycode">Copy code</button><button class="btn o" data-a="dlfile" data-id="${c.id}">Save file</button></div><button class="btn g w mt" data-a="close">Close</button>`);
 }
+/* ---------- local backup of all characters ---------- */
+const lastChange=()=>Math.max(0,...chars.map(c=>num(c.updatedAt)));
+function backupDue(){ const lb=num(LS.get('dnd24.lastBackup',0)); if(lastChange()<=lb) return false; return !lb||Date.now()-lb>3*864e5||LS.get('dnd24.backupNag',false) }
+const backupBanner=()=>backupDue()?`<div class="card" style="border-color:var(--accent)"><div class="res" style="margin:0"><div class="t">💾 Back up your characters<span>${num(LS.get('dnd24.lastBackup',0))?'Last backup: '+new Date(num(LS.get('dnd24.lastBackup',0))).toLocaleDateString():'No backup yet'} — the characters live only on this device</span></div><button class="btn sm" data-a="backupall">Back up</button></div></div>`:'';
+async function backupAll(){ const d=new Date(), fn='dnd-characters-backup-'+d.toISOString().slice(0,10)+'.json';
+  const data=JSON.stringify({app:'dnd24',backup:true,v:1,date:d.toISOString(),chars:chars.map(c=>Object.assign({},c,{_undo:undefined}))});
+  const done=()=>{ LS.set('dnd24.lastBackup',Date.now()); LS.set('dnd24.backupNag',false); msg('Backup saved ✓ ('+chars.length+' characters)'); render(); if(document.querySelector('#modal .sheet h3')&&/Characters/i.test(document.querySelector('#modal .sheet h3').textContent)) A.roster() };
+  try{ const f=new File([data],fn,{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'D&D characters backup'}); return done() } }catch(e){ if(e&&e.name==='AbortError') return }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); done() }catch(e){ msg('Backup failed: '+e.message) } }
+let pendingRestore=null;
+function restoreSheet(B){ pendingRestore=B; const names=B.chars.map(c=>c.name).join(', ');
+  sheet(`<h3>Restore backup</h3><p class="muted mb">From ${esc(new Date(B.date).toLocaleString())}: ${B.chars.length} characters (${esc(names)}).</p>
+   <button class="btn w mb" data-a="restoremerge">Merge — keep the newer version of each character</button>
+   <button class="btn o w mb" data-a="restoreall">Replace everything on this device</button><button class="btn g w" data-a="close">Cancel</button>`) }
+function doRestore(mode){ const B=pendingRestore; if(!B) return; const incoming=B.chars.map(normalize);
+  if(mode==='all') chars=incoming; else incoming.forEach(ch=>{ const i=chars.findIndex(c=>c.id===ch.id); if(i<0) chars.push(ch); else if(num(ch.updatedAt)>num(chars[i].updatedAt)) chars[i]=ch });
+  if(!chars.find(c=>c.id===curId)) curId=chars[0].id; LS.set('dnd24.chars',chars); LS.set('dnd24.cur',curId); LS.set('dnd24.lastBackup',Date.now()); closeModal(); render(); msg('Restored ✓') }
 function importSheet(){
-  sheet(`<h3>Import a character</h3><p class="muted mb">Paste a share code, or pick a .json file.</p><textarea id="impcode" rows="5" placeholder="DND24z:..."></textarea>
+  sheet(`<h3>Import a character</h3><p class="muted mb">Paste a share code, or pick a .json file — a single character or a full backup file.</p><textarea id="impcode" rows="5" placeholder="DND24z:..."></textarea>
    <input type="file" id="impfile" accept=".json,application/json,text/plain" class="mt"><div class="g2 mt"><button class="btn g" data-a="close">Cancel</button><button class="btn" data-a="doimport">Import</button></div>`);
 }
 let pendingImport=null;
 async function doImport(){
   try{ let t=document.getElementById('impcode').value; const f=document.getElementById('impfile').files[0]; if(f) t=await f.text();
+    try{ const J=JSON.parse(t); if(J&&J.backup&&Array.isArray(J.chars)) return restoreSheet(J) }catch(_){}
     const ch=await decodeText(t);
     if(ch.__items){ const c=C(); pendingImport={items:ch.__items};
       sheet(`<h3>Import ${ch.__items.length} items into “${esc(c.name)}”</h3><p class="muted mb">Replace this character's whole inventory, or add the items to it?</p><button class="btn w mb" data-a="itemsreplace">Replace inventory</button><button class="btn o w mb" data-a="itemsadd">Add to inventory</button><button class="btn g w" data-a="close">Cancel</button>`); return }
@@ -981,6 +1000,7 @@ const A={
   formsave:formSave,
   formdel:()=>{const cb=formCb.onDelete;cb&&cb()},
   confirmyes:()=>{const y=formCb.yes;closeModal();y&&y();save();render()},
+  backupall:()=>backupAll(), restoremerge:()=>doRestore('merge'), restoreall:()=>doRestore('all'),
   roster:()=>{sheet(rosterHTML());syncNote()},
   pick:el=>{curId=el.dataset.id;save(null);closeModal();render()},
   newchar:async()=>{ closeModal(); try{ await Promise.all([loadRules(),loadSpells(),loadCreation()]) }catch(e){ return A.ncblank() } nc=ncNew(); ncSheet() },
@@ -1099,6 +1119,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.nc&&nc){const k=el.dataset.nc; if(k==='name') nc.name=el.value; else if(k==='bg'){nc.bg=el.value;nc.p2='';nc.p1=''} else if(k==='std') nc.std[el.dataset.k]=num(el.value)||''; else if(k==='man') nc.man[el.dataset.k]=Math.max(1,Math.min(30,num(el.value))); if(k!=='name') ncSheet(true); return}if(el.id==='pdffile'&&el.files[0]){pdfRun(el.files[0]);return}if(el.dataset&&el.dataset.pdf&&pdfDraft){pdfDraft.c[el.dataset.pdf]=el.dataset.pdf==='level'?Math.max(1,num(el.value)):el.value;return}if(el.dataset&&el.dataset.lu){lu[el.dataset.lu]=el.value;luSheet(true);return}if(el.dataset&&el.dataset.lut){lu[el.dataset.lut]=el.dataset.lut==='extra'?num(el.value):el.value;if(el.dataset.lut==='extra')luSheet(true);return}if(!el.dataset||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.dataset.num?num(el.value):el.value);save();});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.nc==='name'&&nc){nc.name=e.target.value;return}if(e.target.id==='pkq'){pk.q=e.target.value;pkRender();return}if(e.target.dataset&&e.target.dataset.lut&&e.target.dataset.lut!=='extra'){lu[e.target.dataset.lut]=e.target.value;return}const el=e.target;if(el.tagName!=='TEXTAREA'||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.value);clearTimeout(saveT);saveT=setTimeout(()=>save(c),600)});
 render();
+try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist() }catch(e){}
 Promise.all([loadRules(),loadSpells()]).then(()=>{ if(firstRun&&!/[?&]demo\b/.test(location.search)) A.newchar(); else if(!document.querySelector('#modal .sheet')) render() }).catch(()=>{});
 </script>
 </body>
