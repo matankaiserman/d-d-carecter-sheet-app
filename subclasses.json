@@ -6909,6 +6909,461 @@
      ]
     }
    }
+  ],
+  "artificer": [
+   {
+    "name": "Alchemist",
+    "src": "Eberron: Forge of the Artificer (2025) · summary in our words",
+    "desc": "You brew magical elixirs that heal, protect and harm.",
+    "spells": {
+     "3": [
+      "Healing Word",
+      "Ray of Sickness"
+     ],
+     "5": [
+      "Flaming Sphere",
+      "Melf's Acid Arrow"
+     ],
+     "9": [
+      "Gaseous Form",
+      "Mass Healing Word"
+     ],
+     "13": [
+      "Death Ward",
+      "Vitriolic Sphere"
+     ],
+     "17": [
+      "Cloudkill",
+      "Raise Dead"
+     ]
+    },
+    "feat": {
+     "3": [
+      {
+       "name": "Tools of the Trade",
+       "text": "Proficiency with Alchemist's Supplies and the Herbalism Kit (or other Artisan's Tools if you already have them). Brewing potions takes half the time."
+      },
+      {
+       "name": "Experimental Elixir",
+       "text": "After a Long Rest, with Alchemist's Supplies, make 2 elixirs (3 at level 5, 4 at 9, 5 at 15) and roll 1d6 for each; leftover elixirs vanish at your next Long Rest. Magic action: spend a spell slot to make one more, choosing its effect. Drinking (or giving) one is a Bonus Action.\n1 Healing: 2d8 + INT HP (3d8 at 9, 4d8 at 15) · 2 Swiftness: +10 ft Speed for 1 hour (15 at 9, 20 at 15) · 3 Resilience: +1 AC for 10 minutes (1 hour at 9, 8 hours at 15) · 4 Boldness: +1d4 to attacks and saves for 1 minute (10 minutes at 9, 1 hour at 15) · 5 Flight: Fly 10 ft for 10 minutes (20 at 9, 30 at 15) · 6 your choice."
+      }
+     ],
+     "5": [
+      {
+       "name": "Alchemical Savant",
+       "text": "When a spell you cast through Alchemist's Supplies heals or deals Acid, Fire or Poison damage, add your INT mod (min +1) to one roll."
+      }
+     ],
+     "9": [
+      {
+       "name": "Restorative Reagents",
+       "text": "Cast Lesser Restoration through Alchemist's Supplies without a slot or preparing it, INT mod (min 1) times per Long Rest."
+      }
+     ],
+     "15": [
+      {
+       "name": "Chemical Mastery",
+       "text": "Once per turn, your Artificer spells that deal Acid, Fire or Poison add 2d8 Force. Resistance to Acid and Poison, immune to Poisoned. Once per Long Rest cast Tasha's Bubbling Cauldron free (no slot, no materials)."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Experimental Elixirs (free)",
+      "max": "2+(lvl>=5)+(lvl>=9)+(lvl>=15)",
+      "reset": "long",
+      "lvl": 3,
+      "note": ""
+     },
+     {
+      "name": "Restorative Reagents",
+      "max": "int",
+      "reset": "long",
+      "lvl": 9,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "name": "Armorer",
+    "src": "Eberron: Forge of the Artificer (2025) · summary in our words",
+    "desc": "You turn your armor into a magical second skin with a built-in weapon.",
+    "spells": {
+     "3": [
+      "Magic Missile",
+      "Thunderwave"
+     ],
+     "5": [
+      "Mirror Image",
+      "Shatter"
+     ],
+     "9": [
+      "Hypnotic Pattern",
+      "Lightning Bolt"
+     ],
+     "13": [
+      "Fire Shield",
+      "Greater Invisibility"
+     ],
+     "17": [
+      "Passwall",
+      "Wall of Force"
+     ]
+    },
+    "feat": {
+     "3": [
+      {
+       "name": "Tools of the Trade",
+       "text": "Heavy armor training and proficiency with Smith's Tools (or other Artisan's Tools). Crafting armor takes half the time."
+      },
+      {
+       "name": "Arcane Armor",
+       "text": "Magic action with Smith's Tools: the armor you wear becomes Arcane Armor — no STR requirement, don or doff it as a Utilize action, it can't be removed against your will, and it's a spellcasting focus."
+      },
+      {
+       "name": "Armor Model",
+       "text": "Choose a model (change after a Short or Long Rest with Smith's Tools). Its special weapon uses INT for attack and damage.\n• Dreadnaught: Force Demolisher (simple melee, Reach, 1d10 Force; push or pull a smaller target 10 ft). Giant Stature: Bonus Action, 1 minute, +5 ft reach and become Large; INT-mod uses per Long Rest.\n• Guardian: Thunder Pulse (simple melee, 1d8 Thunder; the target has Disadvantage on attacks against others until your next turn). Defensive Field: while Bloodied, Bonus Action for Temp HP = Artificer level.\n• Infiltrator: Lightning Launcher (simple ranged 90/300, 1d6 Lightning, once per turn +1d6). +5 ft Speed. Advantage on Stealth."
+      }
+     ],
+     "5": [
+      {
+       "name": "Extra Attack",
+       "text": "Attack twice when you take the Attack action."
+      }
+     ],
+     "9": [
+      {
+       "name": "Improved Armorer",
+       "text": "Learn an extra Armor plan and create one extra Armor item with Replicate Magic Item. +1 to attack and damage with your model's weapon."
+      }
+     ],
+     "15": [
+      {
+       "name": "Perfected Armor",
+       "text": "Dreadnaught: 2d6 Demolisher; Giant Stature gives +10 ft reach, Large or Huge, Advantage on STR checks/saves. Guardian: 1d10 Pulse; Reaction (INT-mod uses) to pull a creature ending its turn within 30 ft up to 25 ft (STR save) and attack it. Infiltrator: 2d6 Launcher, hit targets glow and have Disadvantage on attacks vs you; Bonus Action fly at 2 × Speed this turn (INT-mod uses)."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Giant Stature / model uses",
+      "max": "int",
+      "reset": "long",
+      "lvl": 3,
+      "note": ""
+     }
+    ],
+    "picks": [
+     {
+      "id": "armor_model",
+      "lvl": 3,
+      "label": "Armor Model",
+      "n": 1,
+      "change": "long",
+      "opts": [
+       {
+        "name": "Dreadnaught",
+        "text": "Force Demolisher 1d10 Force (reach), Giant Stature."
+       },
+       {
+        "name": "Guardian",
+        "text": "Thunder Pulse 1d8 Thunder, Defensive Field."
+       },
+       {
+        "name": "Infiltrator",
+        "text": "Lightning Launcher 1d6 Lightning (90/300 ft), +5 ft Speed, Advantage on Stealth."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Artillerist",
+    "src": "Eberron: Forge of the Artificer (2025) · summary in our words",
+    "desc": "You hurl destructive energy from afar with a magical cannon.",
+    "spells": {
+     "3": [
+      "Shield",
+      "Thunderwave"
+     ],
+     "5": [
+      "Scorching Ray",
+      "Shatter"
+     ],
+     "9": [
+      "Fireball",
+      "Wind Wall"
+     ],
+     "13": [
+      "Ice Storm",
+      "Wall of Fire"
+     ],
+     "17": [
+      "Cone of Cold",
+      "Wall of Force"
+     ]
+    },
+    "feat": {
+     "3": [
+      {
+       "name": "Tools of the Trade",
+       "text": "Proficiency with Martial Ranged weapons and Woodcarver's Tools (or other Artisan's Tools). Crafting wands takes half the time."
+      },
+      {
+       "name": "Eldritch Cannon",
+       "text": "Magic action with Smith's or Woodcarver's Tools: create a Small or Tiny cannon within 5 ft for 1 hour (once per Long Rest, or spend a spell slot). Only one at a time. See the card in the Features tab for its stats and options."
+      }
+     ],
+     "5": [
+      {
+       "name": "Arcane Firearm",
+       "text": "After a Long Rest, carve sigils into a rod, staff, wand or Martial Ranged weapon: it's a focus, and spells cast through it add 1d8 to one damage roll."
+      }
+     ],
+     "9": [
+      {
+       "name": "Explosive Cannon",
+       "text": "Cannon damage and Protector Temp HP +1d8. Reaction when the cannon takes damage (within 60 ft): detonate it — DEX save within 20 ft, 3d10 Force (half on success)."
+      }
+     ],
+     "15": [
+      {
+       "name": "Fortified Position",
+       "text": "You can have two cannons (created with one action) and activate both with one Bonus Action. You and allies within 10 ft of a cannon have Cover."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Eldritch Cannon (free)",
+      "max": "1",
+      "reset": "long",
+      "lvl": 3,
+      "note": ""
+     },
+     {
+      "name": "Eldritch Cannon HP",
+      "max": "5*lvl",
+      "reset": "long",
+      "lvl": 3,
+      "note": ""
+     }
+    ],
+    "companion": {
+     "name": "Eldritch Cannon",
+     "formPick": "",
+     "res": "Eldritch Cannon HP",
+     "base": {
+      "size": "Small or Tiny",
+      "ac": "18",
+      "hp": "5*lvl",
+      "hd": "",
+      "speed": "15 ft (if it has legs/wheels)",
+      "immune": "Poison, Psychic damage; most conditions — see the book",
+      "traits": [
+       "Activate (Bonus Action, within 60 ft): choose Flamethrower — 15-ft cone, DEX save, 2d8 Fire (half on success) · Force Ballista — ranged spell attack 120 ft, 2d8 Force and push 5 ft · Protector — you and creatures within 10 ft gain 1d8 + INT Temp HP. (+1d8 from level 9.) Exact numbers: check the book."
+      ]
+     },
+     "forms": {},
+     "levels": {
+      "9": "Explosive Cannon: +1d8; can detonate it (3d10 Force, 20 ft).",
+      "15": "Two cannons; Cover within 10 ft."
+     },
+     "cmd": "It acts on your turn when you activate it with a Bonus Action; otherwise it doesn't act. Lasts 1 hour."
+    }
+   },
+   {
+    "name": "Battle Smith",
+    "src": "Eberron: Forge of the Artificer (2025) · summary in our words",
+    "desc": "A protector and medic who fights alongside a Steel Defender.",
+    "spells": {
+     "3": [
+      "Heroism",
+      "Shield"
+     ],
+     "5": [
+      "Shining Smite",
+      "Warding Bond"
+     ],
+     "9": [
+      "Aura of Vitality",
+      "Conjure Barrage"
+     ],
+     "13": [
+      "Aura of Purity",
+      "Fire Shield"
+     ],
+     "17": [
+      "Banishing Smite",
+      "Mass Cure Wounds"
+     ]
+    },
+    "feat": {
+     "3": [
+      {
+       "name": "Tools of the Trade",
+       "text": "Proficiency with Smith's Tools (or other Artisan's Tools). Crafting weapons takes half the time."
+      },
+      {
+       "name": "Battle Ready",
+       "text": "Proficiency with Martial weapons; a proficient weapon can be your spellcasting focus. With magic weapons you can use INT for attack and damage."
+      },
+      {
+       "name": "Steel Defender",
+       "text": "You build a Steel Defender companion (see its card in the Features tab). It only Dodges unless you command it with a Bonus Action. If it died within the last hour, a Magic action and a spell slot revive it; after a Long Rest with Smith's Tools you can build a new one."
+      }
+     ],
+     "5": [
+      {
+       "name": "Extra Attack",
+       "text": "Attack twice with the Attack action; you can give up one attack to have the Defender use Force-Empowered Rend."
+      }
+     ],
+     "9": [
+      {
+       "name": "Arcane Jolt",
+       "text": "When you hit with a magic weapon or your Defender hits: +2d6 Force, or heal a creature within 30 ft of the target 2d6. INT-mod uses per Long Rest, once per turn."
+      }
+     ],
+     "15": [
+      {
+       "name": "Improved Defender",
+       "text": "Arcane Jolt becomes 4d6. Deflect Attack also deals 1d4 + INT Force to the attacker."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Steel Defender HP",
+      "max": "5+5*lvl",
+      "reset": "long",
+      "lvl": 3,
+      "note": ""
+     },
+     {
+      "name": "Arcane Jolt",
+      "max": "int",
+      "reset": "long",
+      "lvl": 9,
+      "note": ""
+     }
+    ],
+    "companion": {
+     "name": "Steel Defender",
+     "formPick": "",
+     "res": "Steel Defender HP",
+     "base": {
+      "size": "Medium",
+      "ac": "12+int",
+      "hp": "5+5*lvl",
+      "hd": "d8",
+      "speed": "40 ft",
+      "senses": "Darkvision 60 ft",
+      "ab": [
+       14,
+       12,
+       14,
+       4,
+       10,
+       6
+      ],
+      "immune": "Poison damage; Charmed, Exhaustion, Poisoned",
+      "traits": [
+       "Steel Bond: adds your PB to its checks and saves."
+      ],
+      "attacks": [
+       {
+        "name": "Force-Empowered Rend",
+        "hit": "spell",
+        "reach": "5 ft",
+        "dmg": "1d8+2+int",
+        "type": "Force"
+       }
+      ],
+      "bonus": [
+       "Repair (3/day, action): it or a Construct/object within 5 ft regains 2d8 + INT HP.",
+       "Deflect Attack (Reaction): a creature within 5 ft attacking someone else has Disadvantage."
+      ]
+     },
+     "forms": {},
+     "levels": {
+      "9": "Arcane Jolt: its hits can add 2d6 Force or heal 2d6.",
+      "15": "Jolt 4d6; Deflect Attack deals 1d4 + INT Force."
+     },
+     "cmd": "Acts on your turn. Only Dodges unless you use a Bonus Action to command it (or give up one attack from level 5). Acts freely if you're Incapacitated."
+    }
+   },
+   {
+    "name": "Cartographer",
+    "src": "Eberron: Forge of the Artificer (2025) · summary in our words",
+    "desc": "A navigator who maps the battlefield and opens shortcuts through space.",
+    "spells": {
+     "3": [
+      "Faerie Fire",
+      "Guiding Bolt",
+      "Healing Word"
+     ],
+     "5": [
+      "Locate Object",
+      "Mind Spike"
+     ],
+     "9": [
+      "Call Lightning",
+      "Clairvoyance"
+     ],
+     "13": [
+      "Banishment",
+      "Locate Creature"
+     ],
+     "17": [
+      "Scrying",
+      "Teleportation Circle"
+     ]
+    },
+    "feat": {
+     "3": [
+      {
+       "name": "Tools of the Trade",
+       "text": "Proficiency with Calligrapher's Supplies and Cartographer's Tools (or other Artisan's Tools). Scribing scrolls takes half the time."
+      },
+      {
+       "name": "Adventurer's Atlas",
+       "text": "After a Long Rest with Cartographer's Tools, give magic maps to 2 to 1 + INT creatures (you can be one). Holders add 1d4 to Initiative, always know where the other holders are, and can target each other with spells regardless of sight or cover (if in range)."
+      },
+      {
+       "name": "Mapping Magic",
+       "text": "Cast Faerie Fire without a slot INT-mod times per Long Rest. Portal Jump: spend half your Speed to teleport 10 ft, or next to a map holder within 30 ft."
+      }
+     ],
+     "5": [
+      {
+       "name": "Guided Precision",
+       "text": "Once per turn, add INT mod to a damage roll of a Cartographer spell or of an attack against a creature lit by your Faerie Fire. Damage can't break your Concentration on Faerie Fire."
+      }
+     ],
+     "9": [
+      {
+       "name": "Ingenious Movement",
+       "text": "When you use Flash of Genius, you or a willing creature within 30 ft can also teleport up to 30 ft."
+      }
+     ],
+     "15": [
+      {
+       "name": "Superior Atlas",
+       "text": "A map holder about to drop to 0 HP can destroy its map to instead have HP = 2 × your Artificer level and teleport next to you or another holder. Once per Long Rest, cast Find the Path free while you hold a map."
+      }
+     ]
+    },
+    "res": [
+     {
+      "name": "Illuminated Cartography (free Faerie Fire)",
+      "max": "int",
+      "reset": "long",
+      "lvl": 3,
+      "note": ""
+     }
+    ]
+   }
   ]
  },
  "patch": {

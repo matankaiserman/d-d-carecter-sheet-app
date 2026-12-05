@@ -563,7 +563,7 @@ function companionHTML(c,S){ const K=S.companion; if(!K) return ''; const form=(
   const AB=['str','dex','con','int','wis','cha'], abl=(F.ab||[]).map((s,i)=>`<div class="box"><div class="l">${AB[i].toUpperCase()}</div><div class="v">${s}</div><div class="s">${fmt(mod(s))} · save ${fmt(mod(s)+pb(c))}</div></div>`).join('');
   const atk=(F.attacks||[]).map(a=>`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(spellAtk(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}${a.note?'\n'+esc(a.note):''}</div></div>`).join('');
   const lv=Object.entries(K.levels||{}).map(([l,x])=>`<div class="desc" style="${+l>L?'opacity:.45':''}">Lvl ${l}${+l>L?' (later)':''}: ${esc(x)}</div>`).join('');
-  return `<div class="card"><h2>${esc(K.name.toUpperCase())}${form?' — '+esc(form):''}</h2>${form?'':'<div class="muted mb">Choose its form in the subclass choices (⚙) above.</div>'}
+  return `<div class="card"><h2>${esc(K.name.toUpperCase())}${form?' — '+esc(form):''}</h2>${form||!K.formPick?'':'<div class="muted mb">Choose its form in the subclass choices (⚙) above.</div>'}
    <div class="g3"><div class="box"><div class="l">AC</div><div class="v">${cEval(F.ac,c)}</div><div class="s">&nbsp;</div></div><div class="box"><div class="l">HP max</div><div class="v">${hpMax||'—'}</div><div class="s">${r?'now '+r.cur:''}</div></div><div class="box"><div class="l">Hit Dice</div><div class="v">${L}${esc(F.hd||'')}</div><div class="s">&nbsp;</div></div></div>
    <div class="desc mt">${esc([F.size,'Speed '+(F.speed||'—'),F.senses,F.resist?'Resistance: '+F.resist:'',F.immune?'Immune: '+F.immune:'',F.lang?'Languages: '+F.lang:''].filter(Boolean).join(' · '))}</div>
    ${abl?`<div class="g3 mt">${abl}</div><div class="muted">Checks also add your PB (${fmt(pb(c))}).</div>`:''}
@@ -744,11 +744,12 @@ function sheetConfirmMissing(miss){
 }
 /* ================= spell picker (SRD 5.2, offline) ================= */
 let SPELLDB=null, pk={q:'',lvl:'all',cls:'mine',src:'all'}, pkOpen={};
-const CLASSES=['bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard'];
+const CLASSES=['artificer','bard','cleric','druid','paladin','ranger','sorcerer','warlock','wizard'];
 async function loadSpells(){ if(SPELLDB) return SPELLDB; const r=await fetch('spells.json'); const A=(await r.json()).map(x=>(x[11]=x[11]||'SRD 5.2',x));
-  let N=[]; try{ const J=await (await fetch('spells-2024.json')).json(); N=J.spells||[]; const al=J.aliases||{}; A.forEach(x=>{ if(al[x[0]]){ x[10]=x[10]+'\n(SRD name: '+x[0]+')'; x[0]=al[x[0]]; } }) }catch(e){}
+  let N=[], CA={}; try{ const J=await (await fetch('spells-2024.json')).json(); N=J.spells||[]; CA=J.classAdd||{}; const al=J.aliases||{}; A.forEach(x=>{ if(al[x[0]]){ x[10]=x[10]+'\n(SRD name: '+x[0]+')'; x[0]=al[x[0]]; } }) }catch(e){}
   let B=[]; try{ B=await (await fetch('spells-extra.json')).json() }catch(e){}
   const seen=new Set(A.concat(N).map(x=>x[0].toLowerCase())); B=B.filter(x=>!seen.has(x[0].toLowerCase()));
+  Object.entries(CA).forEach(([k,names])=>{ const set=new Set(names); A.concat(N).forEach(x=>{ if(set.has(x[0].toLowerCase())&&!x[3].includes(k)) x[3].push(k) }) });
   SPELLDB=A.concat(N,B).sort((x,y)=>x[1]-y[1]||x[0].localeCompare(y[0])); return SPELLDB; }
 const spSrcs=()=>{const o=s=>/^SRD/.test(s)?0:/Handbook/.test(s)?1:/Unleashed|Faer|Ravenloft|Eberron/.test(s)?2:3; return [...new Set((SPELLDB||[]).map(x=>x[11]))].sort((a,b)=>o(a)-o(b))};
 const hasSpell=(c,name)=>c.spells.some(x=>(x.name||'').toLowerCase()===name.toLowerCase());
