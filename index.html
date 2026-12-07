@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.40 (group maps)';
+const APP_VERSION='2.41 (group maps live)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -608,7 +608,7 @@ function mergeMaps(mine,theirs){ const gone=Object.assign({},mine.gone||{}); Obj
 async function storeMap(m,blob){ await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(cleanMap(m)); if(blob) t.objectStore('blob').put(blob,m.id)}) }
 
 /* ================= group maps: live sync through Firebase (Firestore) ================= */
-const FB_CONFIG=null; // ← filled with the group's Firebase web config
+const FB_CONFIG={apiKey:"AIzaSyDwoY6yJ4aGd59YrExtN5r3mNe97VFlCz4",authDomain:"dd-app-bb5c4.firebaseapp.com",projectId:"dd-app-bb5c4",storageBucket:"dd-app-bb5c4.firebasestorage.app",messagingSenderId:"187024750328",appId:"1:187024750328:web:1ec15d177cd939dccded0d"}; // public web config (not a secret); access is limited by Firestore rules
 let FB=null, room=LS.get('dnd24.room',null), syncSt=room?'connecting':'off', syncErr='', fbSubs={}, roomSub=null;
 const hiddenMaps=()=>LS.get('dnd24.hiddenMaps',[]);
 const ROOM_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
