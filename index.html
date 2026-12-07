@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.41 (group maps live)';
+const APP_VERSION='2.42 (personal vs group maps)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -564,16 +564,19 @@ function thumbOf(img){ const W=480, k=Math.min(1,W/img.naturalWidth), cv=documen
 const loadImg=url=>new Promise((res,rej)=>{const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('not an image')); i.src=url});
 async function addMaps(files){ let ok=0,bad=0; msg('Saving map…');
   for(const f of files){ try{ const url=URL.createObjectURL(f); const img=await loadImg(url); const m={id:uid(),name:(f.name||'Map').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim()||'Map',added:Date.now(),order:Date.now(),w:img.naturalWidth,h:img.naturalHeight,size:f.size,thumb:thumbOf(img)}; URL.revokeObjectURL(url);
-      await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(m); t.objectStore('blob').put(f,m.id)}); MAPS.push(m); ok++; if(room&&FB_CONFIG) shareToGroup(m) }catch(e){ bad++ } }
+      await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(m); t.objectStore('blob').put(f,m.id)}); MAPS.push(m); ok++ }catch(e){ bad++ } }
   render(); msg(ok?`${ok} map${ok>1?'s':''} saved ✓${bad?' · '+bad+' failed':''}`:'Could not read that file as an image');
-  if(ok===1&&files.length===1){ const m=MAPS[MAPS.length-1]; sheet(`<h3>Name this map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}" placeholder="e.g. Aetherion"></div><button class="btn w" data-a="mapRename" data-id="${m.id}">Save</button><button class="btn g w mt" data-a="close">Keep “${esc(m.name)}”</button>`); setTimeout(()=>{const i=document.getElementById('mapname'); if(i){i.focus();i.select()}},50) } }
+  if(ok===1&&files.length===1){ const m=MAPS[MAPS.length-1]; sheet(`<h3>Name this map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}" placeholder="e.g. Aetherion"></div>${room&&FB_CONFIG?`<div class="g2"><button class="btn g" data-a="mapRename" data-id="${m.id}">🔒 Keep personal</button><button class="btn" data-a="mapRename" data-id="${m.id}" data-share="1">👥 Share with group</button></div><div class="muted mt">Personal maps stay only on your phone. You can share later from the map's ✎ menu.</div>`:`<button class="btn w" data-a="mapRename" data-id="${m.id}">Save</button><button class="btn g w mt" data-a="close">Keep “${esc(m.name)}”</button>`}`); setTimeout(()=>{const i=document.getElementById('mapname'); if(i){i.focus();i.select()}},50) } }
 function rMaps(){
   if(MAPS===null){ loadMaps(); return `<div class="card"><div class="muted">Loading maps…</div></div>` }
   let h=rGroup()+`<div class="card"><h2>🗺️ CAMPAIGN MAPS <span class="tools">${MAPS.length?`<button class="chip ${editing?'on':''}" data-a="edit">${editing?'✓ Done':'✎ Edit'}</button>`:''}</span></h2>
    <div class="muted mb">Saved on this device and shared by all your characters. Tap a map to open it — pinch, drag or double-tap to zoom.</div>${mapsErr?`<div class="mb" style="color:var(--red)">${esc(mapsErr)}</div>`:''}
    <div class="g2 mb"><label class="btn" style="display:block;text-align:center">＋ Add map image<input type="file" id="mapfile" accept="image/*" multiple style="display:none"></label><label class="btn o" style="display:block;text-align:center">⇩ Open shared map<input type="file" id="mapimport" accept=".json,application/json,text/plain" style="display:none"></label></div>`;
   if(!MAPS.length) h+=`<div class="muted" style="text-align:center;padding:20px 0">No maps yet. Add a picture of your campaign map (JPG / PNG / WEBP).</div>`;
-  else h+=`<div class="mapgrid">${MAPS.map((m,i)=>`<div class="mapcard"><img src="${m.thumb}" alt="" data-a="openMap" data-id="${m.id}"><div class="mn"><span dir="auto" data-a="openMap" data-id="${m.id}">${esc(m.name)}</span>${m.shared&&room&&m.shared===room.code?'<small title="Shared with the group">☁</small>':''}${(m.pins||[]).length?`<small class="muted">📍${m.pins.length}</small>`:''}${editing?`<button class="pencil" data-a="mapMenu" data-id="${m.id}">✎</button>`:''}</div></div>`).join('')}</div>`;
+  else { const card=m=>`<div class="mapcard"><img src="${m.thumb}" alt="" data-a="openMap" data-id="${m.id}"><div class="mn"><span dir="auto" data-a="openMap" data-id="${m.id}">${esc(m.name)}</span>${m.shared&&room&&m.shared===room.code?'<small title="Shared with the group">☁</small>':''}${(m.pins||[]).length?`<small class="muted">📍${m.pins.length}</small>`:''}${editing?`<button class="pencil" data-a="mapMenu" data-id="${m.id}">✎</button>`:''}</div></div>`;
+    const grp=room?MAPS.filter(m=>m.shared===room.code):[], mine=MAPS.filter(m=>!grp.includes(m));
+    if(grp.length) h+=`<h2 style="margin-top:4px">👥 Group maps</h2><div class="mapgrid mb">${grp.map(card).join('')}</div>`;
+    if(mine.length) h+=`${grp.length||room?'<h2>🔒 My maps <span class="muted" style="letter-spacing:0">only on this phone</span></h2>':''}<div class="mapgrid">${mine.map(card).join('')}</div>`; }
   return h+`</div>`;
 }
 
@@ -581,7 +584,7 @@ function rMaps(){
 const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(b)});
 async function shareMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; msg('Packing map…');
   try{ const blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id));
-    const data=JSON.stringify({app:'dnd24',appv:APP_VERSION,map:2,sid:m.sid||m.id,name:m.name,w:m.w,h:m.h,pins:m.pins||[],strokes:m.strokes||[],gone:m.gone||{},mime:blob.type||'image/jpeg',img:await blobToB64(blob),sent:Date.now()});
+    const data=JSON.stringify({app:'dnd24',appv:APP_VERSION,map:2,sid:m.sid||m.id,name:m.name,w:m.w,h:m.h,pins:(m.pins||[]).filter(x=>!x.priv),strokes:(m.strokes||[]).filter(x=>!x.priv),gone:m.gone||{},mime:blob.type||'image/jpeg',img:await blobToB64(blob),sent:Date.now()});
     const fn=(m.name||'map').replace(/[^\w֐-׿ -]/g,'').trim()+' (map).json', f=new File([data],fn,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:m.name+' — map'}); return }catch(e){ if(e&&e.name==='AbortError') return } }
     const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); msg('Map file saved — send it to your friends') }
@@ -622,11 +625,12 @@ const serItem=(o,isPin)=>isPin?{k:'pin',x:+o.x||0,y:+o.y||0,name:o.name||'',note
 const unflat=p=>{const o=[]; for(let i=0;i+1<p.length;i+=2) o.push([p[i],p[i+1]]); return o};
 function setSync(st,err){ syncSt=st; syncErr=err||''; if(tab==='maps'&&!mv&&!document.querySelector('#modal .sheet')) render() }
 async function pushItems(m,ch){ if(!room||m.shared!==room.code||!ch||(!ch.changed.length&&!ch.removed.length)) return;
-  try{ await fbInit(); const ops=[...ch.changed.map(o=>[o.id,serItem(o,m.pins.includes(o))]),...ch.removed.map(id=>[id,{del:true,u:(m.gone||{})[id]||Date.now()}])];
+  try{ await fbInit(); const ops=[...ch.changed.map(o=>[o.id,o.priv?{del:true,u:o.u||Date.now()}:serItem(o,m.pins.includes(o))]),...ch.removed.map(id=>[id,{del:true,u:(m.gone||{})[id]||Date.now()}])];
     for(let i=0;i<ops.length;i+=400){ const b=FB.api.writeBatch(FB.db); ops.slice(i,i+400).forEach(([id,d])=>b.set(mref(m.sid,'items',id),d)); await b.commit() } }
   catch(e){ setSync('error',e.message||String(e)) } }
 function applyRemote(m,changes){ m.pins=m.pins||[]; m.strokes=m.strokes||[]; m.gone=m.gone||{}; let n=0;
   changes.forEach(c=>{ if(c.type==='removed') return; const d=c.doc.data(), id=c.doc.id;
+    const mineP=m.pins.find(q=>q.id===id)||m.strokes.find(q=>q.id===id); if(mineP&&mineP.priv) return;
     if(d.del){ const had=m.pins.some(q=>q.id===id)||m.strokes.some(q=>q.id===id); m.pins=m.pins.filter(q=>q.id!==id||(q.u||0)>d.u); m.strokes=m.strokes.filter(q=>q.id!==id||(q.u||0)>d.u); if(!(m.gone[id]>=d.u)) m.gone[id]=d.u; if(had) n++; return }
     if(m.gone[id]>=d.u) return;
     const list=d.k==='pin'?m.pins:m.strokes, cur=list.find(q=>q.id===id);
@@ -665,12 +669,12 @@ function rGroup(){ if(!FB_CONFIG) return '';
   if(!room) return `<div class="card"><h2>👥 GROUP MAPS</h2><div class="muted mb">Share maps with your party: pins and drawings update on everyone's phone live.</div><div class="g2"><button class="btn" data-a="grpNew">Create group</button><button class="btn o" data-a="grpJoin">Join with code</button></div></div>`;
   const st={on:'🟢 live',connecting:'🟡 connecting…',error:'🔴 offline',off:''}[syncSt]||'';
   return `<div class="card"><h2>👥 GROUP MAPS <span class="muted" style="letter-spacing:0">${st}</span></h2><div class="small mb">Group code: <b style="font-size:1.1rem;letter-spacing:1px">${esc(room.code)}</b></div>${syncSt==='error'&&syncErr?`<div class="small mb" style="color:var(--red)">${esc(syncErr)}</div>`:''}
-   <div class="muted mb">Maps marked ☁ are shared. New maps you add are shared with the group automatically.</div><div class="g2"><button class="btn" data-a="grpInvite">Invite friends</button><button class="btn g" data-a="grpLeave">Leave group</button></div></div>` }
+   <div class="muted mb">Group maps sync live with everyone. Your other maps stay private until you share them (✎ → ☁ Share). On a group map you can still add 🔒 private pins and lines.</div><div class="g2"><button class="btn" data-a="grpInvite">Invite friends</button><button class="btn g" data-a="grpLeave">Leave group</button></div></div>` }
 let mv=null;
 const PIN_ICONS=['📍','🏰','🏠','⚔️','💀','🐉','⛵','⛰️','🌲','💰','⭐','❓','🚩','🔥'];
 const MAP_COLORS=['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7','#ffffff','#111111'];
 const cleanMap=m=>{ const {_t,_snap,...x}=m; return x };
-const mapSig=o=>JSON.stringify([Math.round(o.x||0),Math.round(o.y||0),o.name,o.note,o.icon,o.color,o.color&&o.pts?o.pts.length:0]);
+const mapSig=o=>JSON.stringify([Math.round(o.x||0),Math.round(o.y||0),o.name,o.note,o.icon,o.color,o.color&&o.pts?o.pts.length:0,!!o.priv]);
 const snapMap=m=>{ m._snap={}; [...(m.pins||[]),...(m.strokes||[])].forEach(o=>m._snap[o.id]=mapSig(o)) };
 function stampMap(m){ const now=Date.now(), prev=m._snap; m.gone=m.gone||{}; if(!prev){ snapMap(m); return null } const cur={};
   const changed=[], removed=[];
@@ -687,13 +691,14 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   document.body.appendChild(box);
   const img=box.querySelector('img'), cv=box.querySelector('canvas'), ctx=cv.getContext('2d'), pinsEl=box.querySelector('.pins'), tools=box.querySelector('.mvtools');
   mv={m,box,img,url,s:1,x:0,y:0,min:1,max:8,pts:new Map(),last:null,tap:0,mode:'move',color:MAP_COLORS[0],width:4,labels:LS.get('dnd24.maplabels',true),stroke:null,drag:null,sel:null,undo:[]};
+  const isGrp=()=>!!(room&&m.shared===room.code);
   const toImg=(cx,cy)=>[(cx-mv.x)/mv.s,(cy-mv.y)/mv.s];
   const draw=()=>{ const dpr=window.devicePixelRatio||1, W=box.clientWidth, H=box.clientHeight;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px' }
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.setTransform(dpr*mv.s,0,0,dpr*mv.s,dpr*mv.x,dpr*mv.y); ctx.lineCap='round'; ctx.lineJoin='round';
     [...m.strokes,...(mv.stroke?[mv.stroke]:[])].forEach(st=>{ ctx.strokeStyle=st.color; ctx.lineWidth=st.w; ctx.beginPath(); st.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(st.pts.length===1) ctx.lineTo(st.pts[0][0]+0.01,st.pts[0][1]); ctx.stroke() }) };
   const placePins=()=>{ pinsEl.querySelectorAll('.pin').forEach(el=>{ const p=m.pins.find(q=>q.id===el.dataset.pin); if(!p) return; el.style.left=(mv.x+p.x*mv.s)+'px'; el.style.top=(mv.y+p.y*mv.s)+'px' }) };
-  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}" ${/draw|erase/.test(mv.mode)?'style="pointer-events:none"':''}><div class="pi" style="background:${p.color||MAP_COLORS[0]}"><span>${p.icon||'📍'}</span></div>${mv.labels&&p.name?`<div class="pl" dir="auto">${esc(p.name)}</div>`:''}</div>`).join(''); placePins() };
+  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}" ${/draw|erase/.test(mv.mode)?'style="pointer-events:none"':''}><div class="pi" style="background:${p.color||MAP_COLORS[0]}${p.priv?';border-style:dashed':''}"><span>${p.icon||'📍'}</span></div>${mv.labels&&(p.name||p.priv)?`<div class="pl" dir="auto">${p.priv&&isGrp()?'🔒 ':''}${esc(p.name||'')}</div>`:''}</div>`).join(''); placePins() };
   const apply=()=>{ const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth*mv.s,ih=img.naturalHeight*mv.s;
     mv.x=iw<=W?(W-iw)/2:Math.min(W*0.4,Math.max(W*0.6-iw,mv.x)); mv.y=ih<=H?(H-ih)/2:Math.min(H*0.4,Math.max(H*0.6-ih,mv.y));
     img.style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.s})`; draw(); placePins() };
@@ -703,19 +708,20 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   const closeSheetIn=()=>{ box.querySelectorAll('.mvsheet').forEach(x=>{ if(x.dataset.isnew==='1') m.pins=m.pins.filter(q=>q.id!==x.dataset.pin); x.remove() }); if(mv.sel){ mv.sel=null; renderPins() } };
   const HINT={move:'Drag to move · pinch or double-tap to zoom · tap a pin to read it',pin:'Tap the map to drop a pin · drag a pin to move it',draw:'Draw with one finger · two fingers move/zoom',erase:'Swipe over a line to erase it'};
   const renderTools=()=>{ let h=`<div class="hint">${HINT[mv.mode]}</div>`;
-    if(mv.mode==='draw') h+=`<div class="mvrow">${MAP_COLORS.map(c=>`<button class="sw ${mv.color===c?'on':''}" style="background:${c}" data-mv="color" data-c="${c}"></button>`).join('')}</div><div class="mvrow">${[[2,'Thin'],[4,'Medium'],[9,'Thick']].map(([w,l])=>`<button class="mb ${mv.width===w?'on':''}" data-mv="width" data-w="${w}">${l}</button>`).join('')}<button class="mb" data-mv="undo" ${m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button></div>`;
+    if(mv.mode==='draw') h+=`<div class="mvrow">${MAP_COLORS.map(c=>`<button class="sw ${mv.color===c?'on':''}" style="background:${c}" data-mv="color" data-c="${c}"></button>`).join('')}</div><div class="mvrow">${[[2,'Thin'],[4,'Medium'],[9,'Thick']].map(([w,l])=>`<button class="mb ${mv.width===w?'on':''}" data-mv="width" data-w="${w}">${l}</button>`).join('')}<button class="mb" data-mv="undo" ${m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button></div>${isGrp()?`<div class="mvrow"><button class="mb ${mv.privDraw?'':'on'}" data-mv="privdraw" data-v="0">👥 Lines for group</button><button class="mb ${mv.privDraw?'on':''}" data-mv="privdraw" data-v="1">🔒 Only me</button></div>`:''}`;
     if(mv.mode==='erase') h+=`<div class="mvrow"><button class="mb" data-mv="undo" ${mv.undo.length||m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button><button class="mb" data-mv="clear" ${m.strokes.length?'':'disabled style="opacity:.4"'}>🗑 Clear all drawing</button></div>`;
     h+=`<div class="mvrow">${[['move','✋','Move'],['pin','📍','Pin'],['draw','✏️','Draw'],['erase','🧽','Erase']].map(([k,i,l])=>`<button class="mb mode ${mv.mode===k?'on':''}" data-mv="mode" data-k="${k}"><i>${i}</i>${l}</button>`).join('')}</div>`;
     tools.innerHTML=h };
   const pinCard=p=>{ mv.sel=p.id; renderPins();
-    const d=sheetIn(`<h3 dir="auto">${p.icon||'📍'} ${esc(p.name||'Pin')}</h3>${p.note?`<div class="desc mb" dir="auto" style="white-space:pre-wrap">${esc(p.note)}</div>`:'<div class="muted mb">No notes yet.</div>'}
+    const d=sheetIn(`<h3 dir="auto">${p.icon||'📍'} ${esc(p.name||'Pin')}${p.priv&&isGrp()?' <small class="muted">🔒 only you</small>':''}</h3>${p.note?`<div class="desc mb" dir="auto" style="white-space:pre-wrap">${esc(p.note)}</div>`:'<div class="muted mb">No notes yet.</div>'}
       <div class="g2"><button class="btn" data-mv="pinedit">✎ Edit</button><button class="btn g" data-mv="sheetclose">Close</button></div>`); d.dataset.pin=p.id };
   const pinForm=(p,isNew)=>{ mv.sel=p.id; renderPins();
     const d=sheetIn(`<h3>${isNew?'New pin':'Edit pin'}</h3><input id="pinname" dir="auto" placeholder="Name (e.g. Seekers Academy)" value="${esc(p.name||'')}"><textarea id="pinnote" dir="auto" rows="3" placeholder="Notes — who's there, what happened, quests…">${esc(p.note||'')}</textarea>
       <div class="ics">${PIN_ICONS.map(i=>`<button class="${(p.icon||'📍')===i?'on':''}" data-mv="pinicon" data-i="${i}">${i}</button>`).join('')}</div>
       <div class="mvrow mb" style="justify-content:flex-start">${MAP_COLORS.map(c=>`<button class="sw ${(p.color||MAP_COLORS[0])===c?'on':''}" style="background:${c}" data-mv="pincolor" data-c="${c}"></button>`).join('')}</div>
+      ${isGrp()?`<div class="g2 mb"><button class="btn ${p.priv?'g':''}" data-mv="pinpriv" data-v="0">👥 Group sees it</button><button class="btn ${p.priv?'':'g'}" data-mv="pinpriv" data-v="1">🔒 Only me</button></div>`:''}
       <div class="g2 mb"><button class="btn" data-mv="pinsave">Save</button><button class="btn g" data-mv="${isNew?'pincancel':'sheetclose'}">Cancel</button></div><button class="btn r w" data-mv="pindel">Delete pin</button>`);
-    d.dataset.pin=p.id; d.dataset.isnew=isNew?'1':''; d._icon=p.icon||'📍'; d._color=p.color||MAP_COLORS[0];
+    d.dataset.pin=p.id; d.dataset.isnew=isNew?'1':''; d._icon=p.icon||'📍'; d._color=p.color||MAP_COLORS[0]; d._priv=!!p.priv;
     if(isNew) setTimeout(()=>{const i=document.getElementById('pinname'); i&&i.focus()},80) };
   const pinList=()=>{ const d=sheetIn(`<h3>Pins (${m.pins.length})</h3>${m.pins.length?m.pins.map(p=>`<button class="btn g w mb" style="text-align:left" data-mv="goto" data-id="${p.id}" dir="auto">${p.icon||'📍'} ${esc(p.name||'Pin')}</button>`).join(''):'<div class="muted mb">No pins yet — choose 📍 Pin and tap the map.</div>'}<button class="btn w" data-mv="sheetclose">Close</button>`) };
   const eraseAt=(cx,cy)=>{ const [ix,iy]=toImg(cx,cy), r=14/mv.s; const before=m.strokes.length;
@@ -728,7 +734,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     const pe=e.target.closest('.pin'); mv.drag=null;
     if(pe&&mv.pts.size===1){ mv.drag={id:pe.dataset.pin}; return }
     if(mv.pts.size>1){ mv.stroke=null; mv.drag=null; draw(); return }
-    if(mv.mode==='draw'){ mv.stroke={id:uid(),color:mv.color,w:mv.width/mv.s,pts:[toImg(e.clientX,e.clientY)]}; draw() }
+    if(mv.mode==='draw'){ mv.stroke={id:uid(),color:mv.color,w:mv.width/mv.s,pts:[toImg(e.clientX,e.clientY)]}; if(mv.privDraw&&isGrp()) mv.stroke.priv=true; draw() }
     else if(mv.mode==='erase') eraseAt(e.clientX,e.clientY);
     else if(mv.mode==='move'){ const now=Date.now(); if(now-mv.tap<300){ mv.s>mv.min*1.05?fit():zoomAt(2.5,e.clientX,e.clientY); mv.tap=0 } else mv.tap=now } });
   box.addEventListener('pointermove',e=>{ if(!mv||!mv.pts.has(e.pointerId)) return; const prev=mv.pts.get(e.pointerId); const cur={...prev,x:e.clientX,y:e.clientY}; mv.pts.set(e.pointerId,cur);
@@ -754,6 +760,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     if(k==='close') closeMap(); else if(k==='fit') fit(); else if(k==='in'||k==='out') zoomAt(k==='in'?1.6:1/1.6,W,H);
     else if(k==='labels'){ mv.labels=!mv.labels; LS.set('dnd24.maplabels',mv.labels); renderPins() }
     else if(k==='mode'){ mv.mode=b.dataset.k; pinsEl.style.opacity=/draw|erase/.test(mv.mode)?'.75':''; pinsEl.querySelectorAll('.pin').forEach(x=>x.style.pointerEvents=/draw|erase/.test(mv.mode)?'none':''); closeSheetIn(); renderTools() }
+    else if(k==='privdraw'){ mv.privDraw=b.dataset.v==='1'; renderTools() }
     else if(k==='color'){ mv.color=b.dataset.c; renderTools() } else if(k==='width'){ mv.width=Number(b.dataset.w); renderTools() }
     else if(k==='undo'){ const u=mv.mode==='erase'&&mv.undo.length?mv.undo.pop():null; if(u) m.strokes.push(...u); else m.strokes.pop(); draw(); saveMapMeta(m); renderTools() }
     else if(k==='clear'){ const d=sheetIn(`<h3>Erase all drawing on this map?</h3><div class="muted mb">Pins stay. You can Undo right after.</div><div class="g2"><button class="btn g" data-mv="sheetclose">Cancel</button><button class="btn r" data-mv="clearyes">Erase all</button></div>`) }
@@ -763,9 +770,10 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     else if(k==='goto'){ const q=m.pins.find(z=>z.id===b.dataset.id); closeSheetIn(); if(q){ mv.s=Math.max(mv.s,Math.min(mv.max,mv.min*3)); mv.x=box.clientWidth/2-q.x*mv.s; mv.y=box.clientHeight*0.45-q.y*mv.s; apply(); pinCard(q) } }
     else if(k==='sheetclose') closeSheetIn();
     else if(k==='pinedit'&&p) pinForm(p,false);
+    else if(k==='pinpriv'){ sh._priv=b.dataset.v==='1'; sh.querySelectorAll('[data-mv=pinpriv]').forEach(x=>x.classList.toggle('g',x!==b)) }
     else if(k==='pinicon'){ sh._icon=b.dataset.i; sh.querySelectorAll('[data-mv=pinicon]').forEach(x=>x.classList.toggle('on',x===b)) }
     else if(k==='pincolor'){ sh._color=b.dataset.c; sh.querySelectorAll('[data-mv=pincolor]').forEach(x=>x.classList.toggle('on',x===b)) }
-    else if(k==='pinsave'&&p){ p.name=document.getElementById('pinname').value.trim(); p.note=document.getElementById('pinnote').value.trim(); p.icon=sh._icon; p.color=sh._color; sh.dataset.isnew=''; saveMapMeta(m); closeSheetIn(); renderPins(); msg('Pin saved ✓') }
+    else if(k==='pinsave'&&p){ p.name=document.getElementById('pinname').value.trim(); p.note=document.getElementById('pinnote').value.trim(); p.icon=sh._icon; p.color=sh._color; if(sh._priv) p.priv=true; else delete p.priv; sh.dataset.isnew=''; saveMapMeta(m); closeSheetIn(); renderPins(); msg('Pin saved ✓') }
     else if(k==='pincancel'&&p){ m.pins=m.pins.filter(q=>q!==p); closeSheetIn(); renderPins() }
     else if(k==='pindel'&&p){ m.pins=m.pins.filter(q=>q!==p); saveMapMeta(m); closeSheetIn(); renderPins(); msg('Pin deleted') } });
   mv.onresize=()=>fit(); window.addEventListener('resize',mv.onresize);
@@ -1428,7 +1436,7 @@ const A={
     sheet(`<h3>Map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}"></div><div class="muted mb">${m.w}×${m.h} px · ${(m.size/1048576).toFixed(1)} MB</div>
      <div class="g2 mb"><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="-1" ${i?'':'disabled'}>◀ Earlier</button><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="1" ${i<MAPS.length-1?'':'disabled'}>Later ▶</button></div>
      <button class="btn w mb" data-a="mapRename" data-id="${m.id}">Save name</button>${room&&FB_CONFIG?(m.shared===room.code?`<button class="btn g w mb" data-a="grpUnshare" data-id="${m.id}">☁ Stop sharing with the group</button>`:`<button class="btn w mb" data-a="grpShare" data-id="${m.id}">☁ Share live with the group</button>`):''}<button class="btn o w mb" data-a="mapShare" data-id="${m.id}">⤴ Send this map as a file</button><button class="btn r w" data-a="mapDel" data-id="${m.id}">Delete map</button><button class="btn g w mt" data-a="close">Close</button>`)},
-  mapRename:async el=>{const m=MAPS.find(x=>x.id===el.dataset.id); m.name=document.getElementById('mapname').value.trim()||m.name; m.nu=Date.now(); if(room&&m.shared===room.code) fbInit().then(()=>FB.api.setDoc(mref(m.sid),{name:m.name,nu:m.nu},{merge:true})).catch(()=>{}); await mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(cleanMap(m))); closeModal(); render()},
+  mapRename:async el=>{const m=MAPS.find(x=>x.id===el.dataset.id); if(el.dataset.share) setTimeout(()=>shareToGroup(m),50); m.name=document.getElementById('mapname').value.trim()||m.name; m.nu=Date.now(); if(room&&m.shared===room.code) fbInit().then(()=>FB.api.setDoc(mref(m.sid),{name:m.name,nu:m.nu},{merge:true})).catch(()=>{}); await mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(cleanMap(m))); closeModal(); render()},
   mapMove:async el=>{const i=MAPS.findIndex(x=>x.id===el.dataset.id), j=i+Number(el.dataset.d); if(j<0||j>=MAPS.length) return; [MAPS[i],MAPS[j]]=[MAPS[j],MAPS[i]]; MAPS.forEach((m,k)=>m.order=k);
     await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(cleanMap(m)))); render(); A.mapMenu(el)},
   mapDel:el=>{const id=el.dataset.id; const mm=MAPS.find(x=>x.id===id); confirmBox(mm&&mm.shared?'Delete this map from this device? (Others in the group keep it.)':'Delete this map from this device?',async()=>{ if(mm&&mm.shared){ LS.set('dnd24.hiddenMaps',[...hiddenMaps(),mm.sid]); if(fbSubs[mm.sid]){fbSubs[mm.sid]();delete fbSubs[mm.sid]} } await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('blob').delete(id)}); MAPS=MAPS.filter(x=>x.id!==id); render() })},
