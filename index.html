@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.36 (send maps)';
+const APP_VERSION='2.37 (map sync fix)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -581,7 +581,7 @@ function rMaps(){
 const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(b)});
 async function shareMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; msg('Packing map…');
   try{ const blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id));
-    const data=JSON.stringify({app:'dnd24',map:2,sid:m.sid||m.id,name:m.name,w:m.w,h:m.h,pins:m.pins||[],strokes:m.strokes||[],mime:blob.type||'image/jpeg',img:await blobToB64(blob),sent:Date.now()});
+    const data=JSON.stringify({app:'dnd24',map:2,sid:m.sid||m.id,name:m.name,w:m.w,h:m.h,pins:m.pins||[],strokes:m.strokes||[],gone:m.gone||{},mime:blob.type||'image/jpeg',img:await blobToB64(blob),sent:Date.now()});
     const fn=(m.name||'map').replace(/[^\w֐-׿ -]/g,'').trim()+' (map).json', f=new File([data],fn,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:m.name+' — map'}); return }catch(e){ if(e&&e.name==='AbortError') return } }
     const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); msg('Map file saved — send it to your friends') }
@@ -591,19 +591,31 @@ async function importMapFile(J){ if(MAPS===null) await loadMaps();
   if(!J||!J.img||!J.map) return msg('This file is not a shared map');
   const bin=atob(J.img), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
   const blob=new Blob([u8],{type:J.mime||'image/jpeg'}); const url=URL.createObjectURL(blob); let img; try{ img=await loadImg(url) }catch(e){ URL.revokeObjectURL(url); return msg('The map image in this file is damaged') }
-  const m={id:uid(),sid:J.sid||uid(),name:J.name||'Shared map',added:Date.now(),order:Date.now(),w:img.naturalWidth,h:img.naturalHeight,size:blob.size,thumb:thumbOf(img),pins:Array.isArray(J.pins)?J.pins:[],strokes:Array.isArray(J.strokes)?J.strokes:[]}; URL.revokeObjectURL(url);
+  const m={id:uid(),sid:J.sid||uid(),name:J.name||'Shared map',added:Date.now(),order:Date.now(),w:img.naturalWidth,h:img.naturalHeight,size:blob.size,thumb:thumbOf(img),pins:Array.isArray(J.pins)?J.pins:[],strokes:Array.isArray(J.strokes)?J.strokes:[],gone:J.gone||{}}; URL.revokeObjectURL(url);
   const ex=MAPS.find(x=>(x.sid||x.id)===m.sid);
   pendingMap={m,blob,ex};
   if(!ex) return A.mapimpnew();
   const np=(m.pins||[]).length, op=(ex.pins||[]).length;
   sheet(`<h3>You already have “${esc(ex.name)}”</h3><p class="muted mb">The shared copy has ${np} pin${np===1?'':'s'} and ${m.strokes.length} drawing line${m.strokes.length===1?'':'s'}; yours has ${op} and ${(ex.strokes||[]).length}.</p>
-   <button class="btn w mb" data-a="mapimpmerge">Merge — add their pins &amp; drawing to mine</button><button class="btn o w mb" data-a="mapimpreplace">Replace mine with theirs</button><button class="btn g w mb" data-a="mapimpnew">Keep both (separate copy)</button><button class="btn g w" data-a="close">Cancel</button>`) }
-async function storeMap(m,blob){ await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(m); if(blob) t.objectStore('blob').put(blob,m.id)}) }
+   <button class="btn w mb" data-a="mapimpmerge">Update (recommended) — take their changes, keep my own extra pins</button><button class="btn o w mb" data-a="mapimpreplace">Replace mine with theirs</button><button class="btn g w mb" data-a="mapimpnew">Keep both (separate copy)</button><button class="btn g w" data-a="close">Cancel</button>`) }
+function mergeMaps(mine,theirs){ const gone=Object.assign({},mine.gone||{}); Object.entries(theirs.gone||{}).forEach(([k,v])=>{ if(!(gone[k]>=v)) gone[k]=v });
+  const st={add:0,upd:0,del:0};
+  const mergeList=(A,B)=>{ const out=new Map(); (A||[]).forEach(o=>out.set(o.id,o));
+    (B||[]).forEach(o=>{ const cur=out.get(o.id); if(!cur){ out.set(o.id,o); st.add++ } else if((o.u||0)>=(cur.u||0)&&mapSig(o)!==mapSig(cur)){ out.set(o.id,o); st.upd++ } });
+    return [...out.values()].filter(o=>{ const g=gone[o.id]; if(g&&g>=(o.u||0)){ if((A||[]).includes(o)) st.del++; else st.add--; return false } return true }) };
+  mine.pins=mergeList(mine.pins,theirs.pins); mine.strokes=mergeList(mine.strokes,theirs.strokes); mine.gone=gone; delete mine._snap; return st }
+async function storeMap(m,blob){ await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(cleanMap(m)); if(blob) t.objectStore('blob').put(blob,m.id)}) }
 let mv=null;
 const PIN_ICONS=['📍','🏰','🏠','⚔️','💀','🐉','⛵','⛰️','🌲','💰','⭐','❓','🚩','🔥'];
 const MAP_COLORS=['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7','#ffffff','#111111'];
-function saveMapMeta(m){ clearTimeout(m._t); m._t=setTimeout(()=>{ const {_t,...x}=m; mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(x)).catch(()=>msg('Could not save map changes')) },250) }
-async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pins=m.pins||[]; m.strokes=m.strokes||[];
+const cleanMap=m=>{ const {_t,_snap,...x}=m; return x };
+const mapSig=o=>JSON.stringify([Math.round(o.x||0),Math.round(o.y||0),o.name,o.note,o.icon,o.color,o.color&&o.pts?o.pts.length:0]);
+const snapMap=m=>{ m._snap={}; [...(m.pins||[]),...(m.strokes||[])].forEach(o=>m._snap[o.id]=mapSig(o)) };
+function stampMap(m){ const now=Date.now(), prev=m._snap; m.gone=m.gone||{}; if(!prev) return snapMap(m); const cur={};
+  [...m.pins,...m.strokes].forEach(o=>{ const h=mapSig(o); cur[o.id]=h; if(prev[o.id]!==h) o.u=now; if(m.gone[o.id]) delete m.gone[o.id] });
+  Object.keys(prev).forEach(id=>{ if(!cur[id]) m.gone[id]=now }); m._snap=cur }
+function saveMapMeta(m){ stampMap(m); clearTimeout(m._t); m._t=setTimeout(()=>{ mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(cleanMap(m))).catch(()=>msg('Could not save map changes')) },250) }
+async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pins=m.pins||[]; m.strokes=m.strokes||[]; m.gone=m.gone||{}; snapMap(m);
   let blob; try{ blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id)) }catch(e){} if(!blob) return msg('Map file missing');
   const url=URL.createObjectURL(blob), box=document.createElement('div'); box.id='mapview';
   box.innerHTML=`<img alt=""><canvas></canvas><div class="pins"></div>
@@ -685,7 +697,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     else if(k==='clear'){ const d=sheetIn(`<h3>Erase all drawing on this map?</h3><div class="muted mb">Pins stay. You can Undo right after.</div><div class="g2"><button class="btn g" data-mv="sheetclose">Cancel</button><button class="btn r" data-mv="clearyes">Erase all</button></div>`) }
     else if(k==='clearyes'){ mv.undo.push(m.strokes); m.strokes=[]; draw(); saveMapMeta(m); closeSheetIn(); renderTools() }
     else if(k==='list') pinList();
-    else if(k==='share'){ clearTimeout(m._t); const {_t,...x}=m; mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(x)).then(()=>shareMap(m.id)) }
+    else if(k==='share'){ stampMap(m); clearTimeout(m._t); mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(cleanMap(m))).then(()=>shareMap(m.id)) }
     else if(k==='goto'){ const q=m.pins.find(z=>z.id===b.dataset.id); closeSheetIn(); if(q){ mv.s=Math.max(mv.s,Math.min(mv.max,mv.min*3)); mv.x=box.clientWidth/2-q.x*mv.s; mv.y=box.clientHeight*0.45-q.y*mv.s; apply(); pinCard(q) } }
     else if(k==='sheetclose') closeSheetIn();
     else if(k==='pinedit'&&p) pinForm(p,false);
@@ -1341,17 +1353,15 @@ const A={
   openMap:el=>openMap(el.dataset.id),
   mapShare:el=>{closeModal();shareMap(el.dataset.id)},
   mapimpnew:async()=>{const {m,blob,ex}=pendingMap; if(ex){ m.sid=uid(); m.name+=' (copy)' } await storeMap(m,blob); MAPS.push(m); closeModal(); tab='maps'; LS.set('dnd24.tab',tab); render(); msg('Map “'+m.name+'” added ✓')},
-  mapimpreplace:async()=>{const {m,ex}=pendingMap; ex.pins=m.pins; ex.strokes=m.strokes; ex.name=m.name; await storeMap(ex); closeModal(); tab='maps'; render(); msg('Map updated ✓')},
-  mapimpmerge:async()=>{const {m,ex}=pendingMap; ex.pins=ex.pins||[]; ex.strokes=ex.strokes||[]; let np=0,ns=0;
-    m.pins.forEach(p=>{const o=ex.pins.find(q=>q.id===p.id); if(o){ if(!o.note&&p.note) o.note=p.note } else if(!ex.pins.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<4&&q.name===p.name)){ ex.pins.push(p); np++ }});
-    m.strokes.forEach(st=>{ if(!ex.strokes.some(q=>q.id===st.id)){ ex.strokes.push(st); ns++ } }); await storeMap(ex); closeModal(); tab='maps'; render(); msg(`Merged: ${np} new pin${np===1?'':'s'}, ${ns} new line${ns===1?'':'s'} ✓`)},
+  mapimpreplace:async()=>{const {m,ex}=pendingMap; ex.pins=m.pins; ex.strokes=m.strokes; ex.gone=m.gone||{}; ex.name=m.name; delete ex._snap; await storeMap(ex); if(mv&&mv.m===ex) closeMap(); closeModal(); tab='maps'; render(); msg('Map updated ✓')},
+  mapimpmerge:async()=>{const {m,ex}=pendingMap; const r=mergeMaps(ex,m); await storeMap(ex); if(mv&&mv.m===ex) closeMap(); closeModal(); tab='maps'; render(); msg(`Updated: ${r.add} new, ${r.upd} changed, ${r.del} removed ✓`)},
   mapMenu:el=>{const m=MAPS.find(x=>x.id===el.dataset.id); if(!m) return; const i=MAPS.indexOf(m);
     sheet(`<h3>Map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}"></div><div class="muted mb">${m.w}×${m.h} px · ${(m.size/1048576).toFixed(1)} MB</div>
      <div class="g2 mb"><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="-1" ${i?'':'disabled'}>◀ Earlier</button><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="1" ${i<MAPS.length-1?'':'disabled'}>Later ▶</button></div>
      <button class="btn w mb" data-a="mapRename" data-id="${m.id}">Save name</button><button class="btn o w mb" data-a="mapShare" data-id="${m.id}">⤴ Send this map (with pins &amp; drawing)</button><button class="btn r w" data-a="mapDel" data-id="${m.id}">Delete map</button><button class="btn g w mt" data-a="close">Close</button>`)},
-  mapRename:async el=>{const m=MAPS.find(x=>x.id===el.dataset.id); m.name=document.getElementById('mapname').value.trim()||m.name; await mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(m)); closeModal(); render()},
+  mapRename:async el=>{const m=MAPS.find(x=>x.id===el.dataset.id); m.name=document.getElementById('mapname').value.trim()||m.name; await mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(cleanMap(m))); closeModal(); render()},
   mapMove:async el=>{const i=MAPS.findIndex(x=>x.id===el.dataset.id), j=i+Number(el.dataset.d); if(j<0||j>=MAPS.length) return; [MAPS[i],MAPS[j]]=[MAPS[j],MAPS[i]]; MAPS.forEach((m,k)=>m.order=k);
-    await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(m))); render(); A.mapMenu(el)},
+    await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(cleanMap(m)))); render(); A.mapMenu(el)},
   mapDel:el=>{const id=el.dataset.id; confirmBox('Delete this map from this device?',async()=>{ await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('blob').delete(id)}); MAPS=MAPS.filter(x=>x.id!==id); render() })},
   toggleComp:()=>{openFeat['_comp']=!openFeat['_comp'];render()},
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
