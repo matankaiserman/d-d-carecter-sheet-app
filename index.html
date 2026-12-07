@@ -297,7 +297,7 @@ chars.forEach(normalize);
 let curId=LS.get('dnd24.cur',chars[0].id); if(!chars.find(c=>c.id===curId)) curId=chars[0].id;
 let tab=LS.get('dnd24.tab','combat');
 let editing=false, rollMode=0; // 0 normal,1 adv,2 dis
-let openSpell={},openAtk={},openFeat={};
+let openSpell={},openAtk={},openFeat={},openItem={};
 const C=()=>chars.find(c=>c.id===curId);
 function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)c[k]=b[k]}for(const k in b.notes)if(c.notes[k]===undefined)c.notes[k]='';return c}
 let saveT=null;
@@ -475,7 +475,7 @@ function rFeatures(c){
 function rGear(c){
   const wt=c.inventory.reduce((s,i)=>s+num(i.wt)*num(i.qty),0); const cap=score(c,'str')*15;
   let h=`<div class="card"><h2>COINS</h2><div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<div><label>${k.toUpperCase()}</label><input type="number" inputmode="numeric" data-bind="coins.${k}" data-num="1" value="${num(c.coins[k])}"></div>`).join('')}</div></div>`;
-  h+=`<div class="card"><h2>INVENTORY <span class="muted" style="letter-spacing:0">${wt} / ${cap} lb</span></h2>`+c.inventory.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0"><div class="nm" dir="auto">${i.eq?'🛡️ ':''}${esc(i.name)}</div><div class="meta" dir="auto">${num(i.wt)} lb each${i.notes?' · '+esc(i.notes):''}</div></div><div class="ctr"><button data-a="qty" data-id="${i.id}" data-d="-1">−</button><span>×${num(i.qty)}</span><button data-a="qty" data-id="${i.id}" data-d="1">+</button></div><button class="pencil" data-a="editItem" data-id="${i.id}">✎</button></div></div>`).join('')+`<button class="add" data-a="addItem">+ Add item</button></div>`;
+  h+=`<div class="card"><h2>INVENTORY <span class="muted" style="letter-spacing:0">${wt} / ${cap} lb</span>${c.inventory.some(i=>i.notes)?`<span class="tools"><button class="chip" data-a="itemAll">${c.inventory.filter(i=>i.notes).every(i=>openItem[i.id])?'Close all':'Open all'}</button></span>`:''}</h2>`+c.inventory.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" ${i.notes?`data-a="toggleItem" data-id="${i.id}"`:''}><div class="nm" dir="auto">${i.notes?(openItem[i.id]?'▾ ':'▸ '):''}${i.eq?'🛡️ ':''}${esc(i.name)}</div><div class="meta" dir="auto">${num(i.wt)} lb each</div></div><div class="ctr"><button data-a="qty" data-id="${i.id}" data-d="-1">−</button><span>×${num(i.qty)}</span><button data-a="qty" data-id="${i.id}" data-d="1">+</button></div><button class="pencil" data-a="editItem" data-id="${i.id}">✎</button></div>${i.notes&&openItem[i.id]?`<div class="desc" dir="auto">${esc(i.notes)}</div>`:''}</div>`).join('')+`<button class="add" data-a="addItem">+ Add item</button></div>`;
   h+=`<div class="card"><h2>MAGIC ITEM ATTUNEMENT</h2>${[0,1,2].map(i=>`<input class="mb" dir="auto" data-bind="attune.${i}" value="${esc(c.attune[i]||'')}" placeholder="Attunement slot ${i+1}">`).join('')}</div>`;
   h+=`<div class="card"><h2>🛍️ GROUP LOOT</h2><div class="muted mb">Kept on this phone. Use “Share loot” to send the list to the party.</div>
    <textarea id="loot-ta" rows="8" dir="auto" placeholder="Party gold, treasure, items, who holds what...">${esc(loot.text)}</textarea><div class="g2 mt"><button class="btn" data-a="saveLoot">Save</button><button class="btn o" data-a="shareLoot">Share loot</button></div></div>`;
@@ -1104,6 +1104,8 @@ const A={
   rageSwapOn:()=>{const c=C();rageSwap(c,true);save();render();msg('Rage now swaps STR ↔ INT ✓')},
   rageSwapOff:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage swap removed')},
   addRage:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage toggle added ✓')},
+  toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
+  itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
   toggleFeat:el=>{openFeat[el.dataset.id]=!openFeat[el.dataset.id];render()},
   featAll:el=>{const list=C().features.filter(f=>(f.cat||'other')===el.dataset.k); const open=!list.every(f=>openFeat[f.id]); list.forEach(f=>openFeat[f.id]=open); render()},
   toggleSpell:el=>{openSpell[el.dataset.id]=!openSpell[el.dataset.id];render()},
