@@ -108,6 +108,16 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
 .nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:60}
 .nav button{flex:1;background:none;border:none;color:var(--muted);font-size:.68rem;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0}
 .nav button span{font-size:1.25rem}
+.mapgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mapcard{background:var(--card2,#0b1222);border:1px solid var(--line,#334);border-radius:12px;overflow:hidden;cursor:pointer}
+.mapcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
+.mapcard .mn{padding:6px 8px;font-weight:700;font-size:.85rem;display:flex;gap:6px;align-items:center}.mapcard .mn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mapview{position:fixed;inset:0;background:#000;z-index:200;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#mapview img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform;-webkit-user-drag:none}
+#mapview .mvbar{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#000c,#0000);z-index:2}
+#mapview .mvbar b{flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mapview .mvbar button,#mapview .mvz button{background:#0b1222cc;color:#fff;border:1px solid #fff4;border-radius:10px;min-width:40px;height:40px;font-size:1.1rem;font-weight:800}
+#mapview .mvz{position:absolute;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:2}
 .nav button.on{color:var(--accent);font-weight:800}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:flex-end;justify-content:center}
@@ -157,7 +167,7 @@ const ABIL=['str','dex','con','int','wis','cha'];
 const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
 const SKILLS=[['acrobatics','Acrobatics','dex'],['animal','Animal Handling','wis'],['arcana','Arcana','int'],['athletics','Athletics','str'],['deception','Deception','cha'],['history','History','int'],['insight','Insight','wis'],['intimidation','Intimidation','cha'],['investigation','Investigation','int'],['medicine','Medicine','wis'],['nature','Nature','int'],['perception','Perception','wis'],['performance','Performance','cha'],['persuasion','Persuasion','cha'],['religion','Religion','int'],['sleight','Sleight of Hand','dex'],['stealth','Stealth','dex'],['survival','Survival','wis']];
 const CONDITIONS=['Blinded','Charmed','Deafened','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating'];
-const TABS=[['combat','⚔️','Combat'],['stats','📊','Stats'],['spells','✨','Spells'],['features','📜','Features'],['gear','🎒','Gear'],['notes','📝','Notes']];
+const TABS=[['combat','⚔️','Combat'],['stats','📊','Stats'],['spells','✨','Spells'],['features','📜','Features'],['gear','🎒','Gear'],['notes','📝','Notes'],['maps','🗺️','Maps']];
 const FEAT_CATS=[['class','Class Features'],['species','Species Traits'],['feat','Feats'],['background','Background'],['action','Actions'],['bonus','Bonus Actions'],['reaction','Reactions'],['other','Other']];
 const RESETS={short:'Short or Long Rest',long:'Long Rest',short1:'1 on Short Rest, all on Long',none:'Manual'};
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -382,7 +392,7 @@ function render(){
   const eb=document.getElementById('editbtn'); eb.className='chip'+(editing?' on':''); eb.textContent=editing?'✓ Done':'✎ Edit';
   document.getElementById('t-modes').innerHTML=activeModes(c).map(m=>`<span class="badge">${esc(m.name).toUpperCase()}</span>`).join('')+(c.conditions||[]).map(x=>`<span class="cond">${esc(x)}</span>`).join('')+(c.exhaustion>0?`<span class="cond">Exhaustion ${c.exhaustion}</span>`:'');
   document.getElementById('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}"><span>${i}</span>${l}</button>`).join('');
-  const f={combat:rCombat,stats:rStats,spells:rSpells,features:rFeatures,gear:rGear,notes:rNotes}[tab]||rCombat;
+  const f={combat:rCombat,stats:rStats,spells:rSpells,features:rFeatures,gear:rGear,notes:rNotes,maps:rMaps}[tab]||rCombat;
   document.getElementById('main').innerHTML=(tab==='combat'?backupBanner():'')+f(c);
 }
 const pencil=(a,extra='')=>editing?`<button class="pencil" data-a="${a}" ${extra}>✎</button>`:'';
@@ -489,6 +499,61 @@ function rNotes(c){
   <div><b>Class:</b> ${esc(c.cls)} ${c.level}${c.subclass?' — '+esc(c.subclass):''}</div><div><b>Species:</b> ${esc(c.species)}</div><div><b>Background:</b> ${esc(c.background)}</div><div><b>Alignment:</b> ${esc(c.alignment)||'—'}</div><div><b>XP:</b> ${esc(c.xp)||'—'}</div></div></div>`
   +ta('appearance','APPEARANCE',3)+ta('personality','PERSONALITY, IDEALS, BONDS, FLAWS',4)+ta('backstory','BACKSTORY',6)+ta('notes','SESSION NOTES',8);
 }
+
+
+/* ================= maps (stored in IndexedDB, shared by all characters on this device) ================= */
+let MAPS=null, mapsErr='';
+const mapDB=()=>new Promise((res,rej)=>{ const r=indexedDB.open('dnd24.maps',1); r.onupgradeneeded=()=>{const d=r.result; d.createObjectStore('meta',{keyPath:'id'}); d.createObjectStore('blob')}; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error) });
+async function mapTx(store,mode,fn){ const d=await mapDB(); return new Promise((res,rej)=>{ const t=d.transaction(store,mode); const out=fn(t); t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error) }) }
+async function loadMaps(){ try{ const all=await mapTx(['meta'],'readonly',t=>t.objectStore('meta').getAll()); MAPS=(all||[]).sort((a,b)=>(a.order??a.added)-(b.order??b.added)) }catch(e){ MAPS=[]; mapsErr='This browser blocks local storage for maps ('+(e&&e.message||e)+').' } if(tab==='maps') render() }
+function thumbOf(img){ const W=480, k=Math.min(1,W/img.naturalWidth), cv=document.createElement('canvas'); cv.width=Math.round(img.naturalWidth*k); cv.height=Math.round(img.naturalHeight*k); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); return cv.toDataURL('image/jpeg',0.72) }
+const loadImg=url=>new Promise((res,rej)=>{const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('not an image')); i.src=url});
+async function addMaps(files){ let ok=0,bad=0; msg('Saving map…');
+  for(const f of files){ try{ const url=URL.createObjectURL(f); const img=await loadImg(url); const m={id:uid(),name:(f.name||'Map').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim()||'Map',added:Date.now(),order:Date.now(),w:img.naturalWidth,h:img.naturalHeight,size:f.size,thumb:thumbOf(img)}; URL.revokeObjectURL(url);
+      await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(m); t.objectStore('blob').put(f,m.id)}); MAPS.push(m); ok++ }catch(e){ bad++ } }
+  render(); msg(ok?`${ok} map${ok>1?'s':''} saved ✓${bad?' · '+bad+' failed':''}`:'Could not read that file as an image');
+  if(ok===1&&files.length===1){ const m=MAPS[MAPS.length-1]; sheet(`<h3>Name this map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}" placeholder="e.g. Aetherion"></div><button class="btn w" data-a="mapRename" data-id="${m.id}">Save</button><button class="btn g w mt" data-a="close">Keep “${esc(m.name)}”</button>`); setTimeout(()=>{const i=document.getElementById('mapname'); if(i){i.focus();i.select()}},50) } }
+function rMaps(){
+  if(MAPS===null){ loadMaps(); return `<div class="card"><div class="muted">Loading maps…</div></div>` }
+  let h=`<div class="card"><h2>🗺️ CAMPAIGN MAPS <span class="tools">${MAPS.length?`<button class="chip ${editing?'on':''}" data-a="edit">${editing?'✓ Done':'✎ Edit'}</button>`:''}</span></h2>
+   <div class="muted mb">Saved on this device and shared by all your characters. Tap a map to open it — pinch, drag or double-tap to zoom.</div>${mapsErr?`<div class="mb" style="color:var(--red)">${esc(mapsErr)}</div>`:''}
+   <label class="btn w mb" style="display:block;text-align:center">＋ Add map image<input type="file" id="mapfile" accept="image/*" multiple style="display:none"></label>`;
+  if(!MAPS.length) h+=`<div class="muted" style="text-align:center;padding:20px 0">No maps yet. Add a picture of your campaign map (JPG / PNG / WEBP).</div>`;
+  else h+=`<div class="mapgrid">${MAPS.map((m,i)=>`<div class="mapcard"><img src="${m.thumb}" alt="" data-a="openMap" data-id="${m.id}"><div class="mn"><span dir="auto" data-a="openMap" data-id="${m.id}">${esc(m.name)}</span>${editing?`<button class="pencil" data-a="mapMenu" data-id="${m.id}">✎</button>`:''}</div></div>`).join('')}</div>`;
+  return h+`</div>`;
+}
+let mv=null;
+async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return;
+  let blob; try{ blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id)) }catch(e){} if(!blob) return msg('Map file missing');
+  const url=URL.createObjectURL(blob), box=document.createElement('div'); box.id='mapview';
+  box.innerHTML=`<img alt=""><div class="mvbar"><b dir="auto">${esc(m.name)}</b><button data-mv="fit" title="Fit">⤢</button><button data-mv="close" title="Close">✕</button></div><div class="mvz"><button data-mv="in">＋</button><button data-mv="out">−</button></div>`;
+  document.body.appendChild(box); const img=box.querySelector('img');
+  mv={box,img,url,s:1,x:0,y:0,min:1,max:8,pts:new Map(),last:null,tap:0};
+  const apply=()=>{ const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth*mv.s,ih=img.naturalHeight*mv.s;
+    mv.x=iw<=W?(W-iw)/2:Math.min(0,Math.max(W-iw,mv.x)); mv.y=ih<=H?(H-ih)/2:Math.min(0,Math.max(H-ih,mv.y));
+    img.style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.s})` };
+  const fit=()=>{ const W=box.clientWidth,H=box.clientHeight; mv.min=Math.min(W/img.naturalWidth,H/img.naturalHeight); mv.max=Math.max(mv.min*10,4); mv.s=mv.min; mv.x=0; mv.y=0; apply() };
+  const zoomAt=(k,cx,cy)=>{ const ns=Math.min(mv.max,Math.max(mv.min,mv.s*k)); const r=ns/mv.s; mv.x=cx-(cx-mv.x)*r; mv.y=cy-(cy-mv.y)*r; mv.s=ns; apply() };
+  mv.apply=apply; mv.fit=fit; mv.zoomAt=zoomAt;
+  img.onload=fit; img.src=url;
+  box.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; if(e.isPrimary) mv.pts.clear(); mv.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mv.pts.size===1){ const now=Date.now(); if(now-mv.tap<300){ mv.s>mv.min*1.05?fit():zoomAt(2.5,e.clientX,e.clientY); mv.tap=0 } else mv.tap=now }
+    mv.last=null });
+  box.addEventListener('pointermove',e=>{ if(!mv.pts.has(e.pointerId)) return; const prev=mv.pts.get(e.pointerId); mv.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mv.pts.size===1){ mv.x+=e.clientX-prev.x; mv.y+=e.clientY-prev.y; if(Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y)>3) mv.tap=0; apply() }
+    else if(mv.pts.size===2){ const [a,b]=[...mv.pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y), cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+      if(mv.last){ mv.x+=cx-mv.last.cx; mv.y+=cy-mv.last.cy; zoomAt(d/mv.last.d,cx,cy) } mv.last={d,cx,cy}; mv.tap=0 } });
+  const up=e=>{ mv&&mv.pts.delete(e.pointerId); if(mv) mv.last=null };
+  box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY) },{passive:false});
+  box.addEventListener('pointerup',e=>{ const b=e.target.closest('[data-mv]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const k=b.dataset.mv, W=box.clientWidth/2, H=box.clientHeight/2;
+    if(k==='close') closeMap(); else if(k==='fit') fit(); else zoomAt(k==='in'?1.6:1/1.6,W,H) });
+  mv.onresize=()=>fit(); window.addEventListener('resize',mv.onresize);
+  history.pushState({map:1},''); }
+function closeMap(fromPop){ if(!mv) return; window.removeEventListener('resize',mv.onresize); const bx=mv.box, u=mv.url; bx.style.opacity='0'; bx.style.background='transparent'; setTimeout(()=>{bx.remove();URL.revokeObjectURL(u)},400); mv=null; /* box stays 0.4s invisibly so the tap's ghost click can't hit the page */ if(!fromPop&&history.state&&history.state.map) history.back() }
+window.addEventListener('popstate',()=>{ if(mv) closeMap(true) });
+document.addEventListener('keydown',e=>{ if(mv&&e.key==='Escape') closeMap() });
+document.addEventListener('change',e=>{ if(e.target.id==='mapfile'&&e.target.files.length){ addMaps([...e.target.files]); e.target.value='' } });
 
 /* ================= forms (bottom sheet) ================= */
 function getP(o,p){return p.split('.').reduce((x,k)=>x==null?x:x[k],o)}
@@ -1126,6 +1191,15 @@ const A={
   addRage:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage toggle added ✓')},
   cform:el=>{const c=C(), S=curSub(c); if(!S||!S.companion) return; const P=(S.picks||[]).find(x=>x.id===S.companion.formPick); if(!P) return;
     setSubPick(c,S,P,[el.dataset.v]); syncSubSpells(c,S,num(c.level)); save(c); if(el.dataset.from==='rest') closeModal(); render(); msg(S.companion.name+': '+el.dataset.v+' ✓')},
+  openMap:el=>openMap(el.dataset.id),
+  mapMenu:el=>{const m=MAPS.find(x=>x.id===el.dataset.id); if(!m) return; const i=MAPS.indexOf(m);
+    sheet(`<h3>Map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}"></div><div class="muted mb">${m.w}×${m.h} px · ${(m.size/1048576).toFixed(1)} MB</div>
+     <div class="g2 mb"><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="-1" ${i?'':'disabled'}>◀ Earlier</button><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="1" ${i<MAPS.length-1?'':'disabled'}>Later ▶</button></div>
+     <button class="btn w mb" data-a="mapRename" data-id="${m.id}">Save name</button><button class="btn r w" data-a="mapDel" data-id="${m.id}">Delete map</button><button class="btn g w mt" data-a="close">Close</button>`)},
+  mapRename:async el=>{const m=MAPS.find(x=>x.id===el.dataset.id); m.name=document.getElementById('mapname').value.trim()||m.name; await mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(m)); closeModal(); render()},
+  mapMove:async el=>{const i=MAPS.findIndex(x=>x.id===el.dataset.id), j=i+Number(el.dataset.d); if(j<0||j>=MAPS.length) return; [MAPS[i],MAPS[j]]=[MAPS[j],MAPS[i]]; MAPS.forEach((m,k)=>m.order=k);
+    await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(m))); render(); A.mapMenu(el)},
+  mapDel:el=>{const id=el.dataset.id; confirmBox('Delete this map from this device?',async()=>{ await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('blob').delete(id)}); MAPS=MAPS.filter(x=>x.id!==id); render() })},
   toggleComp:()=>{openFeat['_comp']=!openFeat['_comp'];render()},
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
   itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
