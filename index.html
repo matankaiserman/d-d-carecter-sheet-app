@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.35 (map pins & drawing)';
+const APP_VERSION='2.36 (send maps)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -571,11 +571,34 @@ function rMaps(){
   if(MAPS===null){ loadMaps(); return `<div class="card"><div class="muted">Loading maps…</div></div>` }
   let h=`<div class="card"><h2>🗺️ CAMPAIGN MAPS <span class="tools">${MAPS.length?`<button class="chip ${editing?'on':''}" data-a="edit">${editing?'✓ Done':'✎ Edit'}</button>`:''}</span></h2>
    <div class="muted mb">Saved on this device and shared by all your characters. Tap a map to open it — pinch, drag or double-tap to zoom.</div>${mapsErr?`<div class="mb" style="color:var(--red)">${esc(mapsErr)}</div>`:''}
-   <label class="btn w mb" style="display:block;text-align:center">＋ Add map image<input type="file" id="mapfile" accept="image/*" multiple style="display:none"></label>`;
+   <div class="g2 mb"><label class="btn" style="display:block;text-align:center">＋ Add map image<input type="file" id="mapfile" accept="image/*" multiple style="display:none"></label><label class="btn o" style="display:block;text-align:center">⇩ Open shared map<input type="file" id="mapimport" accept=".json,application/json,text/plain" style="display:none"></label></div>`;
   if(!MAPS.length) h+=`<div class="muted" style="text-align:center;padding:20px 0">No maps yet. Add a picture of your campaign map (JPG / PNG / WEBP).</div>`;
   else h+=`<div class="mapgrid">${MAPS.map((m,i)=>`<div class="mapcard"><img src="${m.thumb}" alt="" data-a="openMap" data-id="${m.id}"><div class="mn"><span dir="auto" data-a="openMap" data-id="${m.id}">${esc(m.name)}</span>${(m.pins||[]).length?`<small class="muted">📍${m.pins.length}</small>`:''}${editing?`<button class="pencil" data-a="mapMenu" data-id="${m.id}">✎</button>`:''}</div></div>`).join('')}</div>`;
   return h+`</div>`;
 }
+
+/* ---- share / import a map with its pins and drawing ---- */
+const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(b)});
+async function shareMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; msg('Packing map…');
+  try{ const blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id));
+    const data=JSON.stringify({app:'dnd24',map:2,sid:m.sid||m.id,name:m.name,w:m.w,h:m.h,pins:m.pins||[],strokes:m.strokes||[],mime:blob.type||'image/jpeg',img:await blobToB64(blob),sent:Date.now()});
+    const fn=(m.name||'map').replace(/[^\w֐-׿ -]/g,'').trim()+' (map).json', f=new File([data],fn,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:m.name+' — map'}); return }catch(e){ if(e&&e.name==='AbortError') return } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); msg('Map file saved — send it to your friends') }
+  catch(e){ msg('Could not pack the map ('+(e.message||e)+')') } }
+let pendingMap=null;
+async function importMapFile(J){ if(MAPS===null) await loadMaps();
+  if(!J||!J.img||!J.map) return msg('This file is not a shared map');
+  const bin=atob(J.img), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const blob=new Blob([u8],{type:J.mime||'image/jpeg'}); const url=URL.createObjectURL(blob); let img; try{ img=await loadImg(url) }catch(e){ URL.revokeObjectURL(url); return msg('The map image in this file is damaged') }
+  const m={id:uid(),sid:J.sid||uid(),name:J.name||'Shared map',added:Date.now(),order:Date.now(),w:img.naturalWidth,h:img.naturalHeight,size:blob.size,thumb:thumbOf(img),pins:Array.isArray(J.pins)?J.pins:[],strokes:Array.isArray(J.strokes)?J.strokes:[]}; URL.revokeObjectURL(url);
+  const ex=MAPS.find(x=>(x.sid||x.id)===m.sid);
+  pendingMap={m,blob,ex};
+  if(!ex) return A.mapimpnew();
+  const np=(m.pins||[]).length, op=(ex.pins||[]).length;
+  sheet(`<h3>You already have “${esc(ex.name)}”</h3><p class="muted mb">The shared copy has ${np} pin${np===1?'':'s'} and ${m.strokes.length} drawing line${m.strokes.length===1?'':'s'}; yours has ${op} and ${(ex.strokes||[]).length}.</p>
+   <button class="btn w mb" data-a="mapimpmerge">Merge — add their pins &amp; drawing to mine</button><button class="btn o w mb" data-a="mapimpreplace">Replace mine with theirs</button><button class="btn g w mb" data-a="mapimpnew">Keep both (separate copy)</button><button class="btn g w" data-a="close">Cancel</button>`) }
+async function storeMap(m,blob){ await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').put(m); if(blob) t.objectStore('blob').put(blob,m.id)}) }
 let mv=null;
 const PIN_ICONS=['📍','🏰','🏠','⚔️','💀','🐉','⛵','⛰️','🌲','💰','⭐','❓','🚩','🔥'];
 const MAP_COLORS=['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7','#ffffff','#111111'];
@@ -584,7 +607,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   let blob; try{ blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id)) }catch(e){} if(!blob) return msg('Map file missing');
   const url=URL.createObjectURL(blob), box=document.createElement('div'); box.id='mapview';
   box.innerHTML=`<img alt=""><canvas></canvas><div class="pins"></div>
-   <div class="mvbar"><b dir="auto">${esc(m.name)}</b><button class="mb" data-mv="list" title="Pins list">☰</button><button class="mb" data-mv="labels" title="Show/hide names">Aa</button><button class="mb" data-mv="fit" title="Fit">⤢</button><button class="mb" data-mv="close" title="Close">✕</button></div>
+   <div class="mvbar"><b dir="auto">${esc(m.name)}</b><button class="mb" data-mv="share" title="Send to a friend">⤴</button><button class="mb" data-mv="list" title="Pins list">☰</button><button class="mb" data-mv="labels" title="Show/hide names">Aa</button><button class="mb" data-mv="fit" title="Fit">⤢</button><button class="mb" data-mv="close" title="Close">✕</button></div>
    <div class="mvz"><button class="mb" data-mv="in">＋</button><button class="mb" data-mv="out">−</button></div>
    <div class="mvtools"></div>`;
   document.body.appendChild(box);
@@ -662,6 +685,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     else if(k==='clear'){ const d=sheetIn(`<h3>Erase all drawing on this map?</h3><div class="muted mb">Pins stay. You can Undo right after.</div><div class="g2"><button class="btn g" data-mv="sheetclose">Cancel</button><button class="btn r" data-mv="clearyes">Erase all</button></div>`) }
     else if(k==='clearyes'){ mv.undo.push(m.strokes); m.strokes=[]; draw(); saveMapMeta(m); closeSheetIn(); renderTools() }
     else if(k==='list') pinList();
+    else if(k==='share'){ clearTimeout(m._t); const {_t,...x}=m; mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(x)).then(()=>shareMap(m.id)) }
     else if(k==='goto'){ const q=m.pins.find(z=>z.id===b.dataset.id); closeSheetIn(); if(q){ mv.s=Math.max(mv.s,Math.min(mv.max,mv.min*3)); mv.x=box.clientWidth/2-q.x*mv.s; mv.y=box.clientHeight*0.45-q.y*mv.s; apply(); pinCard(q) } }
     else if(k==='sheetclose') closeSheetIn();
     else if(k==='pinedit'&&p) pinForm(p,false);
@@ -675,7 +699,8 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
 function closeMap(fromPop){ if(!mv) return; window.removeEventListener('resize',mv.onresize); const bx=mv.box, u=mv.url; bx.style.opacity='0'; bx.style.background='transparent'; setTimeout(()=>{bx.remove();URL.revokeObjectURL(u)},400); mv=null; if(!fromPop&&history.state&&history.state.map) history.back() }
 window.addEventListener('popstate',()=>{ if(mv) closeMap(true) });
 document.addEventListener('keydown',e=>{ if(mv&&e.key==='Escape') closeMap() });
-document.addEventListener('change',e=>{ if(e.target.id==='mapfile'&&e.target.files.length){ addMaps([...e.target.files]); e.target.value='' } });
+document.addEventListener('change',async e=>{ if(e.target.id==='mapfile'&&e.target.files.length){ addMaps([...e.target.files]); e.target.value='' }
+  if(e.target.id==='mapimport'&&e.target.files.length){ const f=e.target.files[0]; e.target.value=''; try{ importMapFile(JSON.parse(await f.text())) }catch(err){ msg('This file is not a shared map') } } });
 
 /* ================= forms (bottom sheet) ================= */
 function getP(o,p){return p.split('.').reduce((x,k)=>x==null?x:x[k],o)}
@@ -1110,7 +1135,7 @@ function importSheet(){
 let pendingImport=null;
 async function doImport(){
   try{ let t=document.getElementById('impcode').value; const f=document.getElementById('impfile').files[0]; if(f) t=await f.text();
-    try{ const J=JSON.parse(t); if(J&&J.backup&&Array.isArray(J.chars)) return restoreSheet(J) }catch(_){}
+    try{ const J=JSON.parse(t); if(J&&J.backup&&Array.isArray(J.chars)) return restoreSheet(J); if(J&&J.map&&J.img){ closeModal(); return importMapFile(J) } }catch(_){}
     const ch=await decodeText(t);
     if(ch.__items){ const c=C(); pendingImport={items:ch.__items};
       sheet(`<h3>Import ${ch.__items.length} items into “${esc(c.name)}”</h3><p class="muted mb">Replace this character's whole inventory, or add the items to it?</p><button class="btn w mb" data-a="itemsreplace">Replace inventory</button><button class="btn o w mb" data-a="itemsadd">Add to inventory</button><button class="btn g w" data-a="close">Cancel</button>`); return }
@@ -1314,10 +1339,16 @@ const A={
   cform:el=>{const c=C(), S=curSub(c); if(!S||!S.companion) return; const P=(S.picks||[]).find(x=>x.id===S.companion.formPick); if(!P) return;
     setSubPick(c,S,P,[el.dataset.v]); syncSubSpells(c,S,num(c.level)); save(c); if(el.dataset.from==='rest') closeModal(); render(); msg(S.companion.name+': '+el.dataset.v+' ✓')},
   openMap:el=>openMap(el.dataset.id),
+  mapShare:el=>{closeModal();shareMap(el.dataset.id)},
+  mapimpnew:async()=>{const {m,blob,ex}=pendingMap; if(ex){ m.sid=uid(); m.name+=' (copy)' } await storeMap(m,blob); MAPS.push(m); closeModal(); tab='maps'; LS.set('dnd24.tab',tab); render(); msg('Map “'+m.name+'” added ✓')},
+  mapimpreplace:async()=>{const {m,ex}=pendingMap; ex.pins=m.pins; ex.strokes=m.strokes; ex.name=m.name; await storeMap(ex); closeModal(); tab='maps'; render(); msg('Map updated ✓')},
+  mapimpmerge:async()=>{const {m,ex}=pendingMap; ex.pins=ex.pins||[]; ex.strokes=ex.strokes||[]; let np=0,ns=0;
+    m.pins.forEach(p=>{const o=ex.pins.find(q=>q.id===p.id); if(o){ if(!o.note&&p.note) o.note=p.note } else if(!ex.pins.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<4&&q.name===p.name)){ ex.pins.push(p); np++ }});
+    m.strokes.forEach(st=>{ if(!ex.strokes.some(q=>q.id===st.id)){ ex.strokes.push(st); ns++ } }); await storeMap(ex); closeModal(); tab='maps'; render(); msg(`Merged: ${np} new pin${np===1?'':'s'}, ${ns} new line${ns===1?'':'s'} ✓`)},
   mapMenu:el=>{const m=MAPS.find(x=>x.id===el.dataset.id); if(!m) return; const i=MAPS.indexOf(m);
     sheet(`<h3>Map</h3><div class="fld"><label>Name</label><input id="mapname" dir="auto" value="${esc(m.name)}"></div><div class="muted mb">${m.w}×${m.h} px · ${(m.size/1048576).toFixed(1)} MB</div>
      <div class="g2 mb"><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="-1" ${i?'':'disabled'}>◀ Earlier</button><button class="btn g" data-a="mapMove" data-id="${m.id}" data-d="1" ${i<MAPS.length-1?'':'disabled'}>Later ▶</button></div>
-     <button class="btn w mb" data-a="mapRename" data-id="${m.id}">Save name</button><button class="btn r w" data-a="mapDel" data-id="${m.id}">Delete map</button><button class="btn g w mt" data-a="close">Close</button>`)},
+     <button class="btn w mb" data-a="mapRename" data-id="${m.id}">Save name</button><button class="btn o w mb" data-a="mapShare" data-id="${m.id}">⤴ Send this map (with pins &amp; drawing)</button><button class="btn r w" data-a="mapDel" data-id="${m.id}">Delete map</button><button class="btn g w mt" data-a="close">Close</button>`)},
   mapRename:async el=>{const m=MAPS.find(x=>x.id===el.dataset.id); m.name=document.getElementById('mapname').value.trim()||m.name; await mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(m)); closeModal(); render()},
   mapMove:async el=>{const i=MAPS.findIndex(x=>x.id===el.dataset.id), j=i+Number(el.dataset.d); if(j<0||j>=MAPS.length) return; [MAPS[i],MAPS[j]]=[MAPS[j],MAPS[i]]; MAPS.forEach((m,k)=>m.order=k);
     await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(m))); render(); A.mapMenu(el)},
