@@ -264,6 +264,7 @@ function seedGregory(){
     {id:uid(),name:'Adrenaline Rush',cur:2,max:2,reset:'short',note:'Dash as a Bonus Action + Temp HP = Proficiency Bonus.'},
     {id:uid(),name:'Relentless Endurance',cur:1,max:1,reset:'long',note:'Drop to 1 HP instead of 0 (not if killed outright).'}];
   c.modes=[{id:uid(),name:'Rage',active:false,over:{str:'',dex:'',con:'',int:'',wis:'',cha:''},swap:'str-int',dmgBonus:2,resId:rage.id,note:'Resistance to B/P/S damage · Advantage on STR checks & saves · +2 damage on STR attacks · No spells or Concentration · Table rule: STR 19 / INT 10 while raging.'}];
+  c.features.push({id:uid(),cat:'feat',title:SWAP_FEAT,text:'House rule: while raging, STR and INT trade places. Takes effect when you press ENTER RAGE in the Combat tab. Delete this feat to remove the swap.'});
   c.attacks=[
     {id:uid(),name:'Greataxe',kind:'atk',abil:'str',prof:true,bonusAtk:0,dice:'1d12',bonusDmg:0,dmgAbil:true,type:'slashing',range:'5 ft',mastery:'Cleave',saveAbil:'dex',notes:'Heavy, Two-Handed. Cleave: on a hit, make one extra attack against a different creature within 5 ft of the first (no ability mod to damage), once per turn.'},
     {id:uid(),name:'Handaxe',kind:'atk',abil:'str',prof:true,bonusAtk:0,dice:'1d6',bonusDmg:0,dmgAbil:true,type:'slashing',range:'5 ft · thrown 20/60',mastery:'Vex',saveAbil:'dex',notes:'Light, Thrown. Vex: on a hit, you have Advantage on your next attack against that creature before the end of your next turn.'},
@@ -316,8 +317,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 const pb=c=>2+Math.floor((Math.max(1,num(c.level))-1)/4);
 const activeModes=c=>(c.modes||[]).filter(m=>m.active);
 const swapOf=(m,a)=>{const w=(m.swap||'').split('-'); return w.length===2&&w.includes(a)?w[w[0]===a?1:0]:null};
-function score(c,a){ let s=num(c.abilities[a]); activeModes(c).forEach(m=>{const o=swapOf(m,a); if(o) s=num(c.abilities[o])}); activeModes(c).forEach(m=>{const o=m.over&&m.over[a]; if(o!==''&&o!=null&&isFinite(Number(o))) s=Number(o)}); return s }
-const overridden=(c,a)=>activeModes(c).some(m=>swapOf(m,a)||(m.over&&m.over[a]!==''&&m.over[a]!=null));
+function score(c,a){ let s=num(c.abilities[a]); activeModes(c).forEach(m=>{const o=swapLive(c,m)&&swapOf(m,a); if(o) s=num(c.abilities[o])}); activeModes(c).forEach(m=>{const o=m.over&&m.over[a]; if(o!==''&&o!=null&&isFinite(Number(o))) s=Number(o)}); return s }
+const swapLive=(c,m)=>m.swap!=='str-int'||!/rage/i.test(m.name)||(c.features||[]).some(f=>f.title===SWAP_FEAT);
+const overridden=(c,a)=>activeModes(c).some(m=>(swapLive(c,m)&&swapOf(m,a))||(m.over&&m.over[a]!==''&&m.over[a]!=null));
 const rageDmg=c=>{const l=num(c.level)||1; return l<9?2:l<16?3:4};
 const SWAPS=[['','No swap'],['str-int','STR ↔ INT'],['str-dex','STR ↔ DEX'],['str-con','STR ↔ CON'],['str-wis','STR ↔ WIS'],['str-cha','STR ↔ CHA'],['dex-int','DEX ↔ INT'],['dex-wis','DEX ↔ WIS'],['dex-cha','DEX ↔ CHA'],['int-wis','INT ↔ WIS'],['int-cha','INT ↔ CHA'],['wis-cha','WIS ↔ CHA'],['con-int','CON ↔ INT']];
 const SWAP_FEAT='Rage Swap: STR ↔ INT (custom)';
@@ -326,7 +328,7 @@ function rageSwap(c,on){ let m=(c.modes||[]).find(x=>/rage/i.test(x.name));
   if(!m){ const r=(c.resources||[]).find(x=>/^rage/i.test(x.name)); m={id:uid(),name:'Rage',active:false,over:{str:'',dex:'',con:'',int:'',wis:'',cha:''},dmgBonus:rageDmg(c),resId:r?r.id:'',swap:'',note:'Resistance to Bludgeoning, Piercing and Slashing damage · Advantage on STR checks and STR saves · bonus damage on STR attacks · no spells or Concentration'}; (c.modes=c.modes||[]).push(m) }
   m.swap=on?'str-int':''; if(on) ['str','int'].forEach(a=>{if(m.over)m.over[a]=''});
   c.features=c.features.filter(f=>f.title!==SWAP_FEAT);
-  if(on) c.features.push({id:uid(),cat:'feat',title:SWAP_FEAT,text:'House rule: while raging, your STR and INT scores trade places (e.g. STR 10 / INT 19 becomes STR 19 / INT 10). Everything based on them — attacks, damage, saves, skills — uses the swapped values until the Rage ends. Turned on from the Combat tab with the Rage toggle.'});
+  if(on) c.features.push({id:uid(),cat:'feat',title:SWAP_FEAT,text:'House rule: while raging, your STR and INT scores trade places (e.g. STR 10 / INT 19 becomes STR 19 / INT 10). Everything based on them — attacks, damage, saves, skills — uses the swapped values until the Rage ends. Takes effect when you press ENTER RAGE in the Combat tab. Delete this feat to remove the swap.'});
   return m }
 const am=(c,a)=>mod(score(c,a));
 const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0);
@@ -408,10 +410,8 @@ function rCombat(c){
    <button class="btn g sm" data-a="exh">Exh ${c.exhaustion}</button></div></div>`;
   if((c.modes||[]).length||editing||isBarb(c)){
     h+=`<div class="card"><h2>TOGGLES / FORMS <span class="tools"></span></h2>`;
-    c.modes.forEach(m=>{const w=(m.swap||'').split('-');h+=`<div class="row mb"><button class="btn ${m.active?'r':''} w" data-a="mode" data-id="${m.id}">${m.active?'END '+esc(m.name).toUpperCase():'ENTER '+esc(m.name).toUpperCase()}</button>${pencil('editMode','data-id="'+m.id+'"')}</div>${m.swap?`<div class="muted mb">⇄ ${w[0].toUpperCase()} ↔ ${w[1].toUpperCase()} ${m.active?`now: ${w[0].toUpperCase()} ${score(c,w[0])} · ${w[1].toUpperCase()} ${score(c,w[1])}`:'while active'}</div>`:''}${m.active&&m.note?`<div class="muted mb" dir="auto">${esc(m.note)}</div>`:''}`});
-    if(isBarb(c)){ const rm=c.modes.find(x=>/rage/i.test(x.name));
-      if(!rm) h+=`<button class="add" data-a="addRage">+ Add Rage toggle</button>`;
-      h+= rm&&rm.swap==='str-int' ? (editing?`<button class="add" data-a="rageSwapOff">Remove STR ↔ INT swap from Rage</button>`:'') : `<button class="add" data-a="rageSwapOn">⇄ Option: Rage swaps STR ↔ INT</button>`; }
+    c.modes.forEach(m=>{const w=(m.swap||'').split('-');h+=`<div class="row mb"><button class="btn ${m.active?'r':''} w" data-a="mode" data-id="${m.id}">${m.active?'END '+esc(m.name).toUpperCase():'ENTER '+esc(m.name).toUpperCase()}</button>${pencil('editMode','data-id="'+m.id+'"')}</div>${m.swap&&swapLive(c,m)?`<div class="muted mb">⇄ ${w[0].toUpperCase()} ↔ ${w[1].toUpperCase()} ${m.active?`now: ${w[0].toUpperCase()} ${score(c,w[0])} · ${w[1].toUpperCase()} ${score(c,w[1])}`:'while active'}</div>`:''}${m.active&&m.note?`<div class="muted mb" dir="auto">${esc(m.note)}</div>`:''}`});
+    if(isBarb(c)&&!c.modes.some(x=>/rage/i.test(x.name))) h+=`<button class="add" data-a="addRage">+ Add Rage toggle</button>`;
     if(editing) h+=`<button class="add" data-a="addMode">+ Add toggle (e.g. Rage, Wild Shape)</button>`;
     h+=`</div>`;
   }
@@ -467,6 +467,7 @@ function rFeatures(c){
     h+=`<div class="card"><h2>${l.toUpperCase()} <span class="tools"><button class="chip" data-a="featAll" data-k="${k}">${list.every(f=>openFeat[f.id])?'Close all':'Open all'}</button></span></h2>`+list.map(f=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleFeat" data-id="${f.id}"><div class="nm" dir="auto">${f.text?(openFeat[f.id]?'▾ ':'▸ '):''}${esc(f.title)}</div></div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text&&openFeat[f.id]?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
   if(!c.features.length) h+=`<div class="card muted">No features yet. Tap ✎ Edit to add some.</div>`;
   if(editing) h+=`<button class="add" data-a="addFeat">+ Add feature / trait / feat / action</button>`;
+  if(editing&&isBarb(c)) h+= c.features.some(f=>f.title===SWAP_FEAT) ? `<button class="add" data-a="rageSwapOff">− Remove custom feat: Rage swaps STR ↔ INT</button>` : `<button class="add" data-a="rageSwapOn">+ Custom feat: Rage swaps STR ↔ INT</button>`;
   return h;
 }
 function rGear(c){
