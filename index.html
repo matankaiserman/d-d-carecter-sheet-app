@@ -112,12 +112,31 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
 .mapcard{background:var(--card2,#0b1222);border:1px solid var(--line,#334);border-radius:12px;overflow:hidden;cursor:pointer}
 .mapcard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
 .mapcard .mn{padding:6px 8px;font-weight:700;font-size:.85rem;display:flex;gap:6px;align-items:center}.mapcard .mn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mapview{position:fixed;inset:0;background:#000;z-index:200;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
-#mapview img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform;-webkit-user-drag:none}
-#mapview .mvbar{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#000c,#0000);z-index:2}
+#mapview{position:fixed;inset:0;background:#000;z-index:200;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mapview img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+#mapview canvas{position:absolute;left:0;top:0;pointer-events:none}
+#mapview .pins{position:absolute;inset:0;pointer-events:none}
+#mapview .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;touch-action:none}
+#mapview .pin .pi{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px #000a}
+#mapview .pin .pi span{transform:rotate(45deg);font-size:17px;line-height:1}
+#mapview .pin .pl{margin-top:4px;background:#000b;color:#fff;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#mapview .pin.sel .pi{outline:3px solid #ffd54a;outline-offset:2px}
+#mapview .mvbar{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#000c,#0000);z-index:3}
 #mapview .mvbar b{flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mapview .mvbar button,#mapview .mvz button{background:#0b1222cc;color:#fff;border:1px solid #fff4;border-radius:10px;min-width:40px;height:40px;font-size:1.1rem;font-weight:800}
-#mapview .mvz{position:absolute;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:2}
+#mapview button.mb{background:#0b1222d9;color:#fff;border:1px solid #fff4;border-radius:10px;min-width:40px;height:40px;font-size:1.05rem;font-weight:800;padding:0 8px}
+#mapview button.mb.on{background:var(--accent);color:#111;border-color:var(--accent)}
+#mapview .mvz{position:absolute;right:10px;top:calc(50% - 60px);display:flex;flex-direction:column;gap:8px;z-index:3}
+#mapview .mvtools{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000d 30%);display:flex;flex-direction:column;gap:8px;align-items:center}
+#mapview .mvrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+#mapview button.mode{display:flex;flex-direction:column;align-items:center;font-size:.62rem;min-width:60px;height:50px;gap:1px}
+#mapview .mode i{font-style:normal;font-size:1.15rem}
+#mapview .sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff6}
+#mapview .sw.on{border:3px solid #fff;box-shadow:0 0 0 2px #000}
+#mapview .hint{color:#fff;font-size:.8rem;background:#000a;padding:4px 10px;border-radius:8px;text-align:center}
+#mapview .mvsheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--card,#141c2f);border-top:2px solid var(--accent);border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;color:var(--text,#fff)}
+#mapview .mvsheet h3{margin:0 0 8px}
+#mapview .mvsheet input,#mapview .mvsheet textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
+#mapview .ics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#mapview .ics button{width:40px;height:40px;font-size:1.2rem;border-radius:10px;background:#0b1222;border:1px solid #fff3}#mapview .ics button.on{border:2px solid var(--accent);background:#2a2410}
 .nav button.on{color:var(--accent);font-weight:800}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:flex-end;justify-content:center}
@@ -318,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.34 (combat spells)';
+const APP_VERSION='2.35 (map pins & drawing)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -554,38 +573,106 @@ function rMaps(){
    <div class="muted mb">Saved on this device and shared by all your characters. Tap a map to open it — pinch, drag or double-tap to zoom.</div>${mapsErr?`<div class="mb" style="color:var(--red)">${esc(mapsErr)}</div>`:''}
    <label class="btn w mb" style="display:block;text-align:center">＋ Add map image<input type="file" id="mapfile" accept="image/*" multiple style="display:none"></label>`;
   if(!MAPS.length) h+=`<div class="muted" style="text-align:center;padding:20px 0">No maps yet. Add a picture of your campaign map (JPG / PNG / WEBP).</div>`;
-  else h+=`<div class="mapgrid">${MAPS.map((m,i)=>`<div class="mapcard"><img src="${m.thumb}" alt="" data-a="openMap" data-id="${m.id}"><div class="mn"><span dir="auto" data-a="openMap" data-id="${m.id}">${esc(m.name)}</span>${editing?`<button class="pencil" data-a="mapMenu" data-id="${m.id}">✎</button>`:''}</div></div>`).join('')}</div>`;
+  else h+=`<div class="mapgrid">${MAPS.map((m,i)=>`<div class="mapcard"><img src="${m.thumb}" alt="" data-a="openMap" data-id="${m.id}"><div class="mn"><span dir="auto" data-a="openMap" data-id="${m.id}">${esc(m.name)}</span>${(m.pins||[]).length?`<small class="muted">📍${m.pins.length}</small>`:''}${editing?`<button class="pencil" data-a="mapMenu" data-id="${m.id}">✎</button>`:''}</div></div>`).join('')}</div>`;
   return h+`</div>`;
 }
 let mv=null;
-async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return;
+const PIN_ICONS=['📍','🏰','🏠','⚔️','💀','🐉','⛵','⛰️','🌲','💰','⭐','❓','🚩','🔥'];
+const MAP_COLORS=['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7','#ffffff','#111111'];
+function saveMapMeta(m){ clearTimeout(m._t); m._t=setTimeout(()=>{ const {_t,...x}=m; mapTx(['meta'],'readwrite',t=>t.objectStore('meta').put(x)).catch(()=>msg('Could not save map changes')) },250) }
+async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pins=m.pins||[]; m.strokes=m.strokes||[];
   let blob; try{ blob=await mapTx(['blob'],'readonly',t=>t.objectStore('blob').get(id)) }catch(e){} if(!blob) return msg('Map file missing');
   const url=URL.createObjectURL(blob), box=document.createElement('div'); box.id='mapview';
-  box.innerHTML=`<img alt=""><div class="mvbar"><b dir="auto">${esc(m.name)}</b><button data-mv="fit" title="Fit">⤢</button><button data-mv="close" title="Close">✕</button></div><div class="mvz"><button data-mv="in">＋</button><button data-mv="out">−</button></div>`;
-  document.body.appendChild(box); const img=box.querySelector('img');
-  mv={box,img,url,s:1,x:0,y:0,min:1,max:8,pts:new Map(),last:null,tap:0};
+  box.innerHTML=`<img alt=""><canvas></canvas><div class="pins"></div>
+   <div class="mvbar"><b dir="auto">${esc(m.name)}</b><button class="mb" data-mv="list" title="Pins list">☰</button><button class="mb" data-mv="labels" title="Show/hide names">Aa</button><button class="mb" data-mv="fit" title="Fit">⤢</button><button class="mb" data-mv="close" title="Close">✕</button></div>
+   <div class="mvz"><button class="mb" data-mv="in">＋</button><button class="mb" data-mv="out">−</button></div>
+   <div class="mvtools"></div>`;
+  document.body.appendChild(box);
+  const img=box.querySelector('img'), cv=box.querySelector('canvas'), ctx=cv.getContext('2d'), pinsEl=box.querySelector('.pins'), tools=box.querySelector('.mvtools');
+  mv={m,box,img,url,s:1,x:0,y:0,min:1,max:8,pts:new Map(),last:null,tap:0,mode:'move',color:MAP_COLORS[0],width:4,labels:LS.get('dnd24.maplabels',true),stroke:null,drag:null,sel:null,undo:[]};
+  const toImg=(cx,cy)=>[(cx-mv.x)/mv.s,(cy-mv.y)/mv.s];
+  const draw=()=>{ const dpr=window.devicePixelRatio||1, W=box.clientWidth, H=box.clientHeight;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px' }
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.setTransform(dpr*mv.s,0,0,dpr*mv.s,dpr*mv.x,dpr*mv.y); ctx.lineCap='round'; ctx.lineJoin='round';
+    [...m.strokes,...(mv.stroke?[mv.stroke]:[])].forEach(st=>{ ctx.strokeStyle=st.color; ctx.lineWidth=st.w; ctx.beginPath(); st.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(st.pts.length===1) ctx.lineTo(st.pts[0][0]+0.01,st.pts[0][1]); ctx.stroke() }) };
+  const placePins=()=>{ pinsEl.querySelectorAll('.pin').forEach(el=>{ const p=m.pins.find(q=>q.id===el.dataset.pin); if(!p) return; el.style.left=(mv.x+p.x*mv.s)+'px'; el.style.top=(mv.y+p.y*mv.s)+'px' }) };
+  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}"><div class="pi" style="background:${p.color||MAP_COLORS[0]}"><span>${p.icon||'📍'}</span></div>${mv.labels&&p.name?`<div class="pl" dir="auto">${esc(p.name)}</div>`:''}</div>`).join(''); placePins() };
   const apply=()=>{ const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth*mv.s,ih=img.naturalHeight*mv.s;
-    mv.x=iw<=W?(W-iw)/2:Math.min(0,Math.max(W-iw,mv.x)); mv.y=ih<=H?(H-ih)/2:Math.min(0,Math.max(H-ih,mv.y));
-    img.style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.s})` };
+    mv.x=iw<=W?(W-iw)/2:Math.min(W*0.4,Math.max(W*0.6-iw,mv.x)); mv.y=ih<=H?(H-ih)/2:Math.min(H*0.4,Math.max(H*0.6-ih,mv.y));
+    img.style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.s})`; draw(); placePins() };
   const fit=()=>{ const W=box.clientWidth,H=box.clientHeight; mv.min=Math.min(W/img.naturalWidth,H/img.naturalHeight); mv.max=Math.max(mv.min*10,4); mv.s=mv.min; mv.x=0; mv.y=0; apply() };
   const zoomAt=(k,cx,cy)=>{ const ns=Math.min(mv.max,Math.max(mv.min,mv.s*k)); const r=ns/mv.s; mv.x=cx-(cx-mv.x)*r; mv.y=cy-(cy-mv.y)*r; mv.s=ns; apply() };
-  mv.apply=apply; mv.fit=fit; mv.zoomAt=zoomAt;
-  img.onload=fit; img.src=url;
-  box.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; if(e.isPrimary) mv.pts.clear(); mv.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(mv.pts.size===1){ const now=Date.now(); if(now-mv.tap<300){ mv.s>mv.min*1.05?fit():zoomAt(2.5,e.clientX,e.clientY); mv.tap=0 } else mv.tap=now }
-    mv.last=null });
-  box.addEventListener('pointermove',e=>{ if(!mv.pts.has(e.pointerId)) return; const prev=mv.pts.get(e.pointerId); mv.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(mv.pts.size===1){ mv.x+=e.clientX-prev.x; mv.y+=e.clientY-prev.y; if(Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y)>3) mv.tap=0; apply() }
-    else if(mv.pts.size===2){ const [a,b]=[...mv.pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y), cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
-      if(mv.last){ mv.x+=cx-mv.last.cx; mv.y+=cy-mv.last.cy; zoomAt(d/mv.last.d,cx,cy) } mv.last={d,cx,cy}; mv.tap=0 } });
-  const up=e=>{ mv&&mv.pts.delete(e.pointerId); if(mv) mv.last=null };
+  const sheetIn=html=>{ closeSheetIn(); const d=document.createElement('div'); d.className='mvsheet'; d.innerHTML=html; box.appendChild(d); return d };
+  const closeSheetIn=()=>{ box.querySelectorAll('.mvsheet').forEach(x=>{ if(x.dataset.isnew==='1') m.pins=m.pins.filter(q=>q.id!==x.dataset.pin); x.remove() }); if(mv.sel){ mv.sel=null; renderPins() } };
+  const HINT={move:'Drag to move · pinch or double-tap to zoom · tap a pin to read it',pin:'Tap the map to drop a pin · drag a pin to move it',draw:'Draw with one finger · two fingers move/zoom',erase:'Swipe over a line to erase it'};
+  const renderTools=()=>{ let h=`<div class="hint">${HINT[mv.mode]}</div>`;
+    if(mv.mode==='draw') h+=`<div class="mvrow">${MAP_COLORS.map(c=>`<button class="sw ${mv.color===c?'on':''}" style="background:${c}" data-mv="color" data-c="${c}"></button>`).join('')}</div><div class="mvrow">${[[2,'Thin'],[4,'Medium'],[9,'Thick']].map(([w,l])=>`<button class="mb ${mv.width===w?'on':''}" data-mv="width" data-w="${w}">${l}</button>`).join('')}<button class="mb" data-mv="undo" ${m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button></div>`;
+    if(mv.mode==='erase') h+=`<div class="mvrow"><button class="mb" data-mv="undo" ${mv.undo.length||m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button><button class="mb" data-mv="clear" ${m.strokes.length?'':'disabled style="opacity:.4"'}>🗑 Clear all drawing</button></div>`;
+    h+=`<div class="mvrow">${[['move','✋','Move'],['pin','📍','Pin'],['draw','✏️','Draw'],['erase','🧽','Erase']].map(([k,i,l])=>`<button class="mb mode ${mv.mode===k?'on':''}" data-mv="mode" data-k="${k}"><i>${i}</i>${l}</button>`).join('')}</div>`;
+    tools.innerHTML=h };
+  const pinCard=p=>{ mv.sel=p.id; renderPins();
+    const d=sheetIn(`<h3 dir="auto">${p.icon||'📍'} ${esc(p.name||'Pin')}</h3>${p.note?`<div class="desc mb" dir="auto" style="white-space:pre-wrap">${esc(p.note)}</div>`:'<div class="muted mb">No notes yet.</div>'}
+      <div class="g2"><button class="btn" data-mv="pinedit">✎ Edit</button><button class="btn g" data-mv="sheetclose">Close</button></div>`); d.dataset.pin=p.id };
+  const pinForm=(p,isNew)=>{ mv.sel=p.id; renderPins();
+    const d=sheetIn(`<h3>${isNew?'New pin':'Edit pin'}</h3><input id="pinname" dir="auto" placeholder="Name (e.g. Seekers Academy)" value="${esc(p.name||'')}"><textarea id="pinnote" dir="auto" rows="3" placeholder="Notes — who's there, what happened, quests…">${esc(p.note||'')}</textarea>
+      <div class="ics">${PIN_ICONS.map(i=>`<button class="${(p.icon||'📍')===i?'on':''}" data-mv="pinicon" data-i="${i}">${i}</button>`).join('')}</div>
+      <div class="mvrow mb" style="justify-content:flex-start">${MAP_COLORS.map(c=>`<button class="sw ${(p.color||MAP_COLORS[0])===c?'on':''}" style="background:${c}" data-mv="pincolor" data-c="${c}"></button>`).join('')}</div>
+      <div class="g2 mb"><button class="btn" data-mv="pinsave">Save</button><button class="btn g" data-mv="${isNew?'pincancel':'sheetclose'}">Cancel</button></div><button class="btn r w" data-mv="pindel">Delete pin</button>`);
+    d.dataset.pin=p.id; d.dataset.isnew=isNew?'1':''; d._icon=p.icon||'📍'; d._color=p.color||MAP_COLORS[0];
+    if(isNew) setTimeout(()=>{const i=document.getElementById('pinname'); i&&i.focus()},80) };
+  const pinList=()=>{ const d=sheetIn(`<h3>Pins (${m.pins.length})</h3>${m.pins.length?m.pins.map(p=>`<button class="btn g w mb" style="text-align:left" data-mv="goto" data-id="${p.id}" dir="auto">${p.icon||'📍'} ${esc(p.name||'Pin')}</button>`).join(''):'<div class="muted mb">No pins yet — choose 📍 Pin and tap the map.</div>'}<button class="btn w" data-mv="sheetclose">Close</button>`) };
+  const eraseAt=(cx,cy)=>{ const [ix,iy]=toImg(cx,cy), r=14/mv.s; const before=m.strokes.length;
+    const keep=m.strokes.filter(st=>!st.pts.some(([x,y],i)=>{ if(Math.hypot(x-ix,y-iy)<r+st.w/2) return true; const q=st.pts[i+1]; if(!q) return false; const dx=q[0]-x,dy=q[1]-y,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((ix-x)*dx+(iy-y)*dy)/L2)); return Math.hypot(x+t*dx-ix,y+t*dy-iy)<r+st.w/2 }));
+    if(keep.length!==before){ mv.undo.push(m.strokes.filter(st=>!keep.includes(st))); m.strokes=keep; draw(); saveMapMeta(m); renderTools() } };
+  mv.apply=apply; mv.fit=fit;
+  img.onload=()=>{ fit(); renderPins(); renderTools() }; img.src=url;
+  box.addEventListener('pointerdown',e=>{ if(e.target.closest('button,input,textarea,.mvsheet,.mvbar,.mvtools,.mvz')) return;
+    if(e.isPrimary) mv.pts.clear(); mv.pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:Date.now()}); mv.last=null; mv.moved=false;
+    const pe=e.target.closest('.pin'); mv.drag=null;
+    if(pe&&mv.pts.size===1){ mv.drag={id:pe.dataset.pin}; return }
+    if(mv.pts.size>1){ mv.stroke=null; mv.drag=null; draw(); return }
+    if(mv.mode==='draw'){ mv.stroke={id:uid(),color:mv.color,w:mv.width/mv.s,pts:[toImg(e.clientX,e.clientY)]}; draw() }
+    else if(mv.mode==='erase') eraseAt(e.clientX,e.clientY);
+    else if(mv.mode==='move'){ const now=Date.now(); if(now-mv.tap<300){ mv.s>mv.min*1.05?fit():zoomAt(2.5,e.clientX,e.clientY); mv.tap=0 } else mv.tap=now } });
+  box.addEventListener('pointermove',e=>{ if(!mv||!mv.pts.has(e.pointerId)) return; const prev=mv.pts.get(e.pointerId); const cur={...prev,x:e.clientX,y:e.clientY}; mv.pts.set(e.pointerId,cur);
+    if(Math.hypot(e.clientX-prev.x0,e.clientY-prev.y0)>6){ mv.moved=true; mv.tap=0 }
+    if(mv.pts.size===1){
+      if(mv.drag){ if(mv.mode==='pin'&&mv.moved){ const p=m.pins.find(q=>q.id===mv.drag.id); if(p){ [p.x,p.y]=toImg(e.clientX,e.clientY); mv.drag.moved=true; placePins() } } else if(mv.moved&&mv.mode!=='pin'){ mv.x+=e.clientX-prev.x; mv.y+=e.clientY-prev.y; apply() } return }
+      if(mv.mode==='draw'&&mv.stroke){ mv.stroke.pts.push(toImg(e.clientX,e.clientY)); draw() }
+      else if(mv.mode==='erase') eraseAt(e.clientX,e.clientY);
+      else { mv.x+=e.clientX-prev.x; mv.y+=e.clientY-prev.y; apply() } }
+    else if(mv.pts.size===2){ mv.stroke=null; const [a,b]=[...mv.pts.values()]; const dd=Math.hypot(a.x-b.x,a.y-b.y), cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+      if(mv.last){ mv.x+=cx-mv.last.cx; mv.y+=cy-mv.last.cy; zoomAt(dd/mv.last.d,cx,cy) } mv.last={d:dd,cx,cy} } });
+  const up=e=>{ if(!mv||!mv.pts.has(e.pointerId)) return; const single=mv.pts.size===1; mv.pts.delete(e.pointerId); mv.last=null; if(!single) return;
+    if(mv.drag){ const p=m.pins.find(q=>q.id===mv.drag.id); if(mv.drag.moved){ saveMapMeta(m); msg('Pin moved ✓') } else if(!mv.moved&&p) pinCard(p); mv.drag=null; return }
+    if(mv.mode==='draw'&&mv.stroke){ if(mv.stroke.pts.length>0){ m.strokes.push(mv.stroke); saveMapMeta(m) } mv.stroke=null; draw(); renderTools(); return }
+    if(mv.mode==='pin'&&!mv.moved&&box.querySelector('.mvsheet')){ closeSheetIn(); renderPins(); return }
+    if(mv.mode==='pin'&&!mv.moved&&e.type==='pointerup'){ const [x,y]=toImg(e.clientX,e.clientY); if(x<0||y<0||x>img.naturalWidth||y>img.naturalHeight) return;
+      const p={id:uid(),x,y,name:'',note:'',icon:'📍',color:MAP_COLORS[0]}; m.pins.push(p); renderPins(); pinForm(p,true); return }
+    if(!mv.moved&&box.querySelector('.mvsheet')) closeSheetIn() };
   box.addEventListener('pointerup',up); box.addEventListener('pointercancel',up);
   box.addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY) },{passive:false});
-  box.addEventListener('pointerup',e=>{ const b=e.target.closest('[data-mv]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const k=b.dataset.mv, W=box.clientWidth/2, H=box.clientHeight/2;
-    if(k==='close') closeMap(); else if(k==='fit') fit(); else zoomAt(k==='in'?1.6:1/1.6,W,H) });
+  box.addEventListener('contextmenu',e=>e.preventDefault());
+  box.addEventListener('pointerup',e=>{ const b=e.target.closest('[data-mv]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); const k=b.dataset.mv, W=box.clientWidth/2, H=box.clientHeight/2, sh=b.closest('.mvsheet'), p=sh&&m.pins.find(q=>q.id===sh.dataset.pin);
+    if(k==='close') closeMap(); else if(k==='fit') fit(); else if(k==='in'||k==='out') zoomAt(k==='in'?1.6:1/1.6,W,H);
+    else if(k==='labels'){ mv.labels=!mv.labels; LS.set('dnd24.maplabels',mv.labels); renderPins() }
+    else if(k==='mode'){ mv.mode=b.dataset.k; closeSheetIn(); renderTools() }
+    else if(k==='color'){ mv.color=b.dataset.c; renderTools() } else if(k==='width'){ mv.width=Number(b.dataset.w); renderTools() }
+    else if(k==='undo'){ const u=mv.mode==='erase'&&mv.undo.length?mv.undo.pop():null; if(u) m.strokes.push(...u); else m.strokes.pop(); draw(); saveMapMeta(m); renderTools() }
+    else if(k==='clear'){ const d=sheetIn(`<h3>Erase all drawing on this map?</h3><div class="muted mb">Pins stay. You can Undo right after.</div><div class="g2"><button class="btn g" data-mv="sheetclose">Cancel</button><button class="btn r" data-mv="clearyes">Erase all</button></div>`) }
+    else if(k==='clearyes'){ mv.undo.push(m.strokes); m.strokes=[]; draw(); saveMapMeta(m); closeSheetIn(); renderTools() }
+    else if(k==='list') pinList();
+    else if(k==='goto'){ const q=m.pins.find(z=>z.id===b.dataset.id); closeSheetIn(); if(q){ mv.s=Math.max(mv.s,Math.min(mv.max,mv.min*3)); mv.x=box.clientWidth/2-q.x*mv.s; mv.y=box.clientHeight*0.45-q.y*mv.s; apply(); pinCard(q) } }
+    else if(k==='sheetclose') closeSheetIn();
+    else if(k==='pinedit'&&p) pinForm(p,false);
+    else if(k==='pinicon'){ sh._icon=b.dataset.i; sh.querySelectorAll('[data-mv=pinicon]').forEach(x=>x.classList.toggle('on',x===b)) }
+    else if(k==='pincolor'){ sh._color=b.dataset.c; sh.querySelectorAll('[data-mv=pincolor]').forEach(x=>x.classList.toggle('on',x===b)) }
+    else if(k==='pinsave'&&p){ p.name=document.getElementById('pinname').value.trim(); p.note=document.getElementById('pinnote').value.trim(); p.icon=sh._icon; p.color=sh._color; sh.dataset.isnew=''; saveMapMeta(m); closeSheetIn(); renderPins(); msg('Pin saved ✓') }
+    else if(k==='pincancel'&&p){ m.pins=m.pins.filter(q=>q!==p); closeSheetIn(); renderPins() }
+    else if(k==='pindel'&&p){ m.pins=m.pins.filter(q=>q!==p); saveMapMeta(m); closeSheetIn(); renderPins(); msg('Pin deleted') } });
   mv.onresize=()=>fit(); window.addEventListener('resize',mv.onresize);
   history.pushState({map:1},''); }
-function closeMap(fromPop){ if(!mv) return; window.removeEventListener('resize',mv.onresize); const bx=mv.box, u=mv.url; bx.style.opacity='0'; bx.style.background='transparent'; setTimeout(()=>{bx.remove();URL.revokeObjectURL(u)},400); mv=null; /* box stays 0.4s invisibly so the tap's ghost click can't hit the page */ if(!fromPop&&history.state&&history.state.map) history.back() }
+function closeMap(fromPop){ if(!mv) return; window.removeEventListener('resize',mv.onresize); const bx=mv.box, u=mv.url; bx.style.opacity='0'; bx.style.background='transparent'; setTimeout(()=>{bx.remove();URL.revokeObjectURL(u)},400); mv=null; if(!fromPop&&history.state&&history.state.map) history.back() }
 window.addEventListener('popstate',()=>{ if(mv) closeMap(true) });
 document.addEventListener('keydown',e=>{ if(mv&&e.key==='Escape') closeMap() });
 document.addEventListener('change',e=>{ if(e.target.id==='mapfile'&&e.target.files.length){ addMaps([...e.target.files]); e.target.value='' } });
