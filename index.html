@@ -581,7 +581,10 @@ function companionHTML(c,S){ const K=S.companion; if(!K) return ''; const form=(
   const AB=['str','dex','con','int','wis','cha'], abl=(F.ab||[]).map((s,i)=>`<div class="box"><div class="l">${AB[i].toUpperCase()}</div><div class="v">${s}</div><div class="s">${fmt(mod(s))} · save ${fmt(mod(s)+pb(c))}</div></div>`).join('');
   const atk=(F.attacks||[]).map(a=>`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(spellAtk(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}${a.note?'\n'+esc(a.note):''}</div></div>`).join('');
   const lv=Object.entries(K.levels||{}).map(([l,x])=>`<div class="desc" style="${+l>L?'opacity:.45':''}">Lvl ${l}${+l>L?' (later)':''}: ${esc(x)}</div>`).join('');
-  return `<div class="card"><h2>${esc(K.name.toUpperCase())}${form?' — '+esc(form):''}</h2>${form||!K.formPick?'':'<div class="muted mb">Choose its form in the subclass choices (⚙) above.</div>'}
+  const op=openFeat['_comp'];
+  const head=`<div class="card"><h2 data-a="toggleComp" style="cursor:pointer">${op?'▾':'▸'} ${esc(K.name.toUpperCase())}${form?' — '+esc(form):''}</h2>${form||!K.formPick?'':'<div class="muted mb">Choose its form in the subclass choices (⚙) above.</div>'}`;
+  if(!op) return head+`<div class="muted" data-a="toggleComp" style="cursor:pointer">AC ${cEval(F.ac,c)} · HP ${r?r.cur+'/':''}${hpMax||'—'}${F.resist?' · Resist '+esc(F.resist):''} — tap for the full stat block</div></div>`;
+  return head+`
    <div class="g3"><div class="box"><div class="l">AC</div><div class="v">${cEval(F.ac,c)}</div><div class="s">&nbsp;</div></div><div class="box"><div class="l">HP max</div><div class="v">${hpMax||'—'}</div><div class="s">${r?'now '+r.cur:''}</div></div><div class="box"><div class="l">Hit Dice</div><div class="v">${L}${esc(F.hd||'')}</div><div class="s">&nbsp;</div></div></div>
    <div class="desc mt">${esc([F.size,'Speed '+(F.speed||'—'),F.senses,F.resist?'Resistance: '+F.resist:'',F.immune?'Immune: '+F.immune:'',F.lang?'Languages: '+F.lang:''].filter(Boolean).join(' · '))}</div>
    ${abl?`<div class="g3 mt">${abl}</div><div class="muted">Checks also add your PB (${fmt(pb(c))}).</div>`:''}
@@ -1123,6 +1126,7 @@ const A={
   addRage:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage toggle added ✓')},
   cform:el=>{const c=C(), S=curSub(c); if(!S||!S.companion) return; const P=(S.picks||[]).find(x=>x.id===S.companion.formPick); if(!P) return;
     setSubPick(c,S,P,[el.dataset.v]); syncSubSpells(c,S,num(c.level)); save(c); if(el.dataset.from==='rest') closeModal(); render(); msg(S.companion.name+': '+el.dataset.v+' ✓')},
+  toggleComp:()=>{openFeat['_comp']=!openFeat['_comp'];render()},
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
   itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
   toggleFeat:el=>{openFeat[el.dataset.id]=!openFeat[el.dataset.id];render()},
