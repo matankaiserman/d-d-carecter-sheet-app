@@ -417,9 +417,10 @@ function rCombat(c){
     if(editing) h+=`<button class="add" data-a="addMode">+ Add toggle (e.g. Rage, Wild Shape)</button>`;
     h+=`</div>`;
   }
+  const Sc=curSub(c); if(Sc&&Sc.companion) h+=companionCombat(c,Sc);
   h+=`<div class="card"><h2>RESOURCES</h2>`;
   if(c.pact.t>0) h+=`<div class="res"><div class="t">Pact Slots (lvl ${c.pact.lvl})<span>Short or Long Rest</span></div>${pips(c.pact.t,c.pact.u,'pactpip')}</div>`;
-  c.resources.forEach(r=>{h+=`<div class="res"><div class="t" dir="auto">${esc(r.name)}<span>${esc(RESETS[r.reset]||'')}${r.note?' · '+esc(r.note):''}</span></div><div class="row">${r.max<=8?pips(r.max,r.max-r.cur,'respip','data-id="'+r.id+'"'):`<div class="ctr"><button data-a="resadj" data-id="${r.id}" data-d="-1">−</button><span>${r.cur}/${r.max}</span><button data-a="resadj" data-id="${r.id}" data-d="1">+</button></div>`}${pencil('editRes','data-id="'+r.id+'"')}</div></div>`});
+  c.resources.forEach(r=>{const pw=/^Divine Power/i.test(r.name)&&Sc&&Sc.companion?powerName((((Sc.companion.forms||{})[compForm(c,Sc)]||{}).bonus||[]).join(' ')):''; h+=`<div class="res"><div class="t" dir="auto">${esc(r.name)}${pw?' — '+esc(pw):''}<span>${esc(RESETS[r.reset]||'')}${r.note?' · '+esc(r.note):''}</span></div><div class="row">${r.max<=8?pips(r.max,r.max-r.cur,'respip','data-id="'+r.id+'"'):`<div class="ctr"><button data-a="resadj" data-id="${r.id}" data-d="-1">−</button><span>${r.cur}/${r.max}</span><button data-a="resadj" data-id="${r.id}" data-d="1">+</button></div>`}${pencil('editRes','data-id="'+r.id+'"')}</div></div>`});
   if(editing) h+=`<button class="add" data-a="addRes">+ Add resource</button>`;
   h+=`<div class="g2 mt"><button class="btn o" data-a="short">☕ Short Rest</button><button class="btn o" data-a="long">🌙 Long Rest</button></div><button class="btn g w mt" data-a="levelup">⬆ Level Up</button></div>`;
   h+=`<div class="card"><h2>ATTACKS & DAMAGE</h2>`+c.attacks.map(a=>atkRow(c,a)).join('')+(editing?`<button class="add" data-a="addAtk">+ Add attack</button>`:'')+`</div>`;
@@ -586,6 +587,22 @@ function companionHTML(c,S){ const K=S.companion; if(!K) return ''; const form=(
    ${abl?`<div class="g3 mt">${abl}</div><div class="muted">Checks also add your PB (${fmt(pb(c))}).</div>`:''}
    ${atk}${(F.bonus||[]).map(b=>`<div class="desc">${esc(b.replace(/\{cha\}/g,am(c,'cha')))}</div>`).join('')}
    ${F.traits.map(x=>`<div class="desc">${esc(x)}</div>`).join('')}<div class="desc muted">${esc(K.cmd||'')}</div>${lv}</div>` }
+const curSub=c=>{const R=RULES&&RULES.classes&&RULES.classes[clsKey(c)]; const S=R&&findSub(R,(c.subclass||'').trim()); return S&&!S.stub?S:null};
+const compForm=(c,S)=>{const K=S&&S.companion; return K&&K.formPick?((c.subPicks||{})[K.formPick]||[])[0]||'':''};
+const powerName=t=>{const m=(t||'').match(/Divine Power\s*[–-]\s*([^(:]+)/); return m?m[1].trim():''};
+function formChips(c,S,from){ const K=S.companion, P=(S.picks||[]).find(x=>x.id===K.formPick); if(!P) return ''; const cur=compForm(c,S);
+  return `<div class="pips mb" style="gap:6px">${P.opts.map(o=>`<button class="chip ${cur===o.name?'on':''}" data-a="cform" data-v="${esc(o.name)}" data-from="${from||''}">${esc(o.name)}</button>`).join('')}</div>` }
+function companionCombat(c,S){ const K=S&&S.companion; if(!K||num(c.level)<3) return ''; const form=compForm(c,S); const P=(S.picks||[]).find(x=>x.id===K.formPick);
+  const F=Object.assign({},K.base,(K.forms||{})[form]||{}); const r=c.resources.find(x=>x.name===K.res);
+  let h=`<div class="card"><h2>${esc(K.name.toUpperCase())}${form?' — '+esc(form.toUpperCase()):''}</h2>`;
+  if(P) h+=`<div class="muted mb">${form?'Form':'Choose its form'}${P.change==='long'?' (you can switch after each Long Rest)':''}:</div>`+formChips(c,S,'combat');
+  if(form){
+    h+=`<div class="small mb">AC <b>${cEval(F.ac,c)}</b>${r?` · HP <b>${r.cur}/${r.max}</b>`:''}${F.resist?` · Resistance <b>${esc(F.resist)}</b>${num(c.level)>=6?' (you share it within 30 ft)':''}`:''}</div>`;
+    (F.attacks||[]).forEach(a=>{h+=`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(spellAtk(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}</div></div>`});
+    (F.bonus||[]).forEach(b=>{h+=`<div class="item"><div class="desc" style="margin-top:0">⚡ ${esc(b.replace(/\{cha\}/g,am(c,'cha')))}</div></div>`});
+    h+=`<div class="muted">Full stat block in the Features tab.</div>`;
+  }
+  return h+`</div>` }
 const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
@@ -1104,6 +1121,8 @@ const A={
   rageSwapOn:()=>{const c=C();rageSwap(c,true);save();render();msg('Rage now swaps STR ↔ INT ✓')},
   rageSwapOff:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage swap removed')},
   addRage:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage toggle added ✓')},
+  cform:el=>{const c=C(), S=curSub(c); if(!S||!S.companion) return; const P=(S.picks||[]).find(x=>x.id===S.companion.formPick); if(!P) return;
+    setSubPick(c,S,P,[el.dataset.v]); syncSubSpells(c,S,num(c.level)); save(c); if(el.dataset.from==='rest') closeModal(); render(); msg(S.companion.name+': '+el.dataset.v+' ✓')},
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
   itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
   toggleFeat:el=>{openFeat[el.dataset.id]=!openFeat[el.dataset.id];render()},
@@ -1134,7 +1153,9 @@ const A={
   spendhd:()=>{const c=C();if(c.hd.used>=c.hd.total)return;const s=Number(c.hd.die.slice(1))||8;const r=d(s);const gain=Math.max(1,r+am(c,'con'));c.hd.used++;c.hp.cur=Math.min(c.hp.max,c.hp.cur+gain);save();A.short();render();showToast('Hit Die',gain,`${c.hd.die} [${r}] ${fmt(am(c,'con'))}`,'')},
   doshort:()=>{const c=C();c.pact.u=0;c.resources.forEach(r=>{if(r.reset==='short')r.cur=r.max;if(r.reset==='short1')r.cur=Math.min(r.max,r.cur+1)});closeModal();save();render();msg('Short Rest done ✓')},
   long:()=>confirmBox('Take a Long Rest? Restores HP, Hit Dice, slots and resources.',()=>{const c=C();c.hp.cur=c.hp.max;c.hp.temp=0;c.hd.used=0;c.death={s:0,f:0};c.pact.u=0;for(let l=1;l<=9;l++)c.slots[l].u=0;
-    c.resources.forEach(r=>{if(r.reset!=='none')r.cur=r.max});c.modes.forEach(m=>m.active=false);if(c.exhaustion>0)c.exhaustion--;if(c.restInsp)c.inspiration=true;setTimeout(()=>msg('Long Rest done ✓'),50)},'Long Rest'),
+    c.resources.forEach(r=>{if(r.reset!=='none')r.cur=r.max});c.modes.forEach(m=>m.active=false);if(c.exhaustion>0)c.exhaustion--;if(c.restInsp)c.inspiration=true; const S=curSub(c), K=S&&S.companion, P=K&&(S.picks||[]).find(x=>x.id===K.formPick);
+    if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
+    else setTimeout(()=>msg('Long Rest done ✓'),50)},'Long Rest'),
   rollInit:()=>{const c=C();rollD20('Initiative',initB(c))},
   rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a))},
   save:el=>{const c=C();const a=el.dataset.k;if(editing){c.saveProf[a]=!c.saveProf[a];save();render()}else rollD20(ABN[a]+' save',saveB(c,a))},
