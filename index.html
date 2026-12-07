@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.38 (map import check)';
+const APP_VERSION='2.39 (map import check)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -632,7 +632,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.setTransform(dpr*mv.s,0,0,dpr*mv.s,dpr*mv.x,dpr*mv.y); ctx.lineCap='round'; ctx.lineJoin='round';
     [...m.strokes,...(mv.stroke?[mv.stroke]:[])].forEach(st=>{ ctx.strokeStyle=st.color; ctx.lineWidth=st.w; ctx.beginPath(); st.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(st.pts.length===1) ctx.lineTo(st.pts[0][0]+0.01,st.pts[0][1]); ctx.stroke() }) };
   const placePins=()=>{ pinsEl.querySelectorAll('.pin').forEach(el=>{ const p=m.pins.find(q=>q.id===el.dataset.pin); if(!p) return; el.style.left=(mv.x+p.x*mv.s)+'px'; el.style.top=(mv.y+p.y*mv.s)+'px' }) };
-  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}"><div class="pi" style="background:${p.color||MAP_COLORS[0]}"><span>${p.icon||'📍'}</span></div>${mv.labels&&p.name?`<div class="pl" dir="auto">${esc(p.name)}</div>`:''}</div>`).join(''); placePins() };
+  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}" ${/draw|erase/.test(mv.mode)?'style="pointer-events:none"':''}><div class="pi" style="background:${p.color||MAP_COLORS[0]}"><span>${p.icon||'📍'}</span></div>${mv.labels&&p.name?`<div class="pl" dir="auto">${esc(p.name)}</div>`:''}</div>`).join(''); placePins() };
   const apply=()=>{ const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth*mv.s,ih=img.naturalHeight*mv.s;
     mv.x=iw<=W?(W-iw)/2:Math.min(W*0.4,Math.max(W*0.6-iw,mv.x)); mv.y=ih<=H?(H-ih)/2:Math.min(H*0.4,Math.max(H*0.6-ih,mv.y));
     img.style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.s})`; draw(); placePins() };
@@ -692,7 +692,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   box.addEventListener('pointerup',e=>{ const b=e.target.closest('[data-mv]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); const k=b.dataset.mv, W=box.clientWidth/2, H=box.clientHeight/2, sh=b.closest('.mvsheet'), p=sh&&m.pins.find(q=>q.id===sh.dataset.pin);
     if(k==='close') closeMap(); else if(k==='fit') fit(); else if(k==='in'||k==='out') zoomAt(k==='in'?1.6:1/1.6,W,H);
     else if(k==='labels'){ mv.labels=!mv.labels; LS.set('dnd24.maplabels',mv.labels); renderPins() }
-    else if(k==='mode'){ mv.mode=b.dataset.k; closeSheetIn(); renderTools() }
+    else if(k==='mode'){ mv.mode=b.dataset.k; pinsEl.style.opacity=/draw|erase/.test(mv.mode)?'.75':''; pinsEl.querySelectorAll('.pin').forEach(x=>x.style.pointerEvents=/draw|erase/.test(mv.mode)?'none':''); closeSheetIn(); renderTools() }
     else if(k==='color'){ mv.color=b.dataset.c; renderTools() } else if(k==='width'){ mv.width=Number(b.dataset.w); renderTools() }
     else if(k==='undo'){ const u=mv.mode==='erase'&&mv.undo.length?mv.undo.pop():null; if(u) m.strokes.push(...u); else m.strokes.pop(); draw(); saveMapMeta(m); renderTools() }
     else if(k==='clear'){ const d=sheetIn(`<h3>Erase all drawing on this map?</h3><div class="muted mb">Pins stay. You can Undo right after.</div><div class="g2"><button class="btn g" data-mv="sheetclose">Cancel</button><button class="btn r" data-mv="clearyes">Erase all</button></div>`) }
