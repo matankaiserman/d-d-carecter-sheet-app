@@ -9,8 +9,9 @@ const SKILLMAP={'Acrobatics':'acrobatics','Animal Handling':'animal','Arcana':'a
 const HEB=/[֐-׿]/, LAT=/[A-Za-z]/;
 const mod=s=>Math.floor((Number(s)||0)/2)-5;
 const ARMOR=/\b(Padded|Leather|Studded|Hide|Chain|Scale|Breastplate|Half Plate|Ring Mail|Splint|Plate)\b.*Armor|^Shield$|Breastplate|Plate Armor/i;
-const CLASS_ARMOR={barbarian:'Light, Medium, Shields',bard:'Light',cleric:'Light, Medium, Shields',druid:'Light, Medium, Shields',fighter:'Light, Medium, Heavy, Shields',monk:'None',paladin:'Light, Medium, Heavy, Shields',ranger:'Light, Medium, Shields',rogue:'Light',sorcerer:'None',warlock:'Light',wizard:'None'};
-const CLASS_CAST={bard:'cha',cleric:'wis',druid:'wis',paladin:'cha',ranger:'wis',sorcerer:'cha',warlock:'cha',wizard:'int'};
+const CLASS_ARMOR={artificer:'Light, Medium, Shields',barbarian:'Light, Medium, Shields',bard:'Light',cleric:'Light, Medium, Shields',druid:'Light, Medium, Shields',fighter:'Light, Medium, Heavy, Shields',monk:'None',paladin:'Light, Medium, Heavy, Shields',ranger:'Light, Medium, Shields',rogue:'Light',sorcerer:'None',warlock:'Light',wizard:'None'};
+const CLASS_WEAPONS={artificer:'Simple',barbarian:'Simple, Martial',bard:'Simple',cleric:'Simple',druid:'Simple',fighter:'Simple, Martial',monk:'Simple, Martial (Light)',paladin:'Simple, Martial',ranger:'Simple, Martial',rogue:'Simple, Martial (Finesse or Light)',sorcerer:'Simple',warlock:'Simple',wizard:'Simple'};
+const CLASS_CAST={artificer:'int',bard:'cha',cleric:'wis',druid:'wis',paladin:'cha',ranger:'wis',sorcerer:'cha',warlock:'cha',wizard:'int'};
 
 function joinItems(its){
   // join items left-to-right; right-to-left for pure Hebrew runs
@@ -122,12 +123,28 @@ function parseRoll20(items,opt){
     const v=items.find(i=>i.p===cpL.p&&i.y>L.y+6&&i.y<L.y+30&&Math.abs(i.x-L.x)<14&&/^\d+$/.test(i.s.trim())); if(v) c.coins[k.toLowerCase()]=Number(v.s)}) }
   // ---- proficiencies & senses (combat reference page)
   const profPage=(items.find(i=>i.s.trim()==='PROFICIENCIES'&&i.p!==core)||{}).p;
-  const profVal=(t)=>{const L=items.find(i=>i.p===profPage&&i.s.trim()===t&&i.x>300); if(!L) return ''; return text(items.filter(i=>i.p===L.p&&Math.abs(i.y-L.y)<=2&&i.x>L.x+5&&i.x<600))};
-  c.prof={armor:profVal('ARMOR')||CLASS_ARMOR[ck]||'',weapons:profVal('WEAPONS'),tools:profVal('TOOLS'),languages:c.languages};
+  // value of a "LABEL  value…" row that may wrap onto following lines, until the next label of the same block
+  const blockVal=(L,labels,x0,x1)=>{ if(!L) return '';
+    const nexts=items.filter(i=>i.p===L.p&&i!==L&&labels.some(t=>i.s.trim()===t||i.s.trim().startsWith(t+' '))&&Math.abs(i.x-L.x)<40&&i.y>L.y+2).sort((a,b)=>a.y-b.y);
+    const stopY=nexts.length?nexts[0].y-2:L.y+16;
+    const own=items.filter(i=>i.p===L.p&&Math.abs(i.y-L.y)<=2&&i.x>L.x+(L.w||0)-1&&i.x<x1);
+    const vx=own.length?Math.min(...own.map(i=>i.x))-3:L.x+(L.w||20)+2;
+    const pool=items.filter(i=>i.p===L.p&&i.x>=Math.max(vx,x0)&&i.x<x1&&!labels.includes(i.s.trim()));
+    let rs=rows(pool.filter(i=>i.y>=L.y-2&&i.y<stopY));
+    if(!own.length){ const up=rows(pool.filter(i=>i.y>=L.y-12&&i.y<L.y-2)); if(up.length&&rs.length<=1) rs=up.concat(rs) } // value centred on the label
+    let out=[],prevY=null; for(const r of rs){ if(prevY!=null&&r.y-prevY>14) break; out.push(text(r.items)); prevY=r.y }
+    return out.join(' ').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').replace(/,\s*$/,'').trim() };
+  const PROFL=['ARMOR','WEAPONS','TOOLS','LANGUAGES','PROFICIENCIES','SENSES'];
+  const profVal=(t)=>blockVal(items.find(i=>i.p===profPage&&i.s.trim()===t&&i.x>300),PROFL,300,620);
+  const armorTxt=profVal('ARMOR'), weapTxt=profVal('WEAPONS');
+  c.prof={armor:armorTxt||CLASS_ARMOR[ck]||'',weapons:weapTxt||CLASS_WEAPONS[ck]||'',tools:profVal('TOOLS'),languages:c.languages};
+  if(!armorTxt&&CLASS_ARMOR[ck]) W.push('Armor training not found in the PDF — filled in from the class ('+CLASS_ARMOR[ck]+'). Check it.');
+  if(!weapTxt&&CLASS_WEAPONS[ck]) W.push('Weapon proficiencies not found in the PDF — filled in from the class ('+CLASS_WEAPONS[ck]+'). Check it.');
   const dv=items.find(i=>/^DARKVISION/.test(i.s.trim()));
   let dark=0; if(dv){const t=dv.s.trim().match(/\d+/)?dv.s.trim():text(items.filter(i=>i.p===dv.p&&Math.abs(i.y-dv.y)<=2&&i.x>dv.x&&i.x<dv.x+80)); dark=Number((t.match(/\d+/)||[0])[0])}
   c.senses=dark?`Darkvision ${dark} ft`:'Darkvision: none';
-  const defVal=t=>{const L=items.find(i=>i.s.trim().startsWith(t)&&i.x<60); if(!L) return ''; const r=text(items.filter(i=>i.p===L.p&&Math.abs(i.y-L.y)<=2&&i.x>L.x+20&&i.x<220)); return r||L.s.trim().slice(t.length).trim()};
+  const DEFL=['RESISTANCES','VULNERABILITIES','IMMUNITIES','CONDITION IMMUNITIES'];
+  const defVal=t=>{const L=items.find(i=>i.s.trim().startsWith(t)&&i.x<60); if(!L) return ''; const inl=L.s.trim().slice(t.length).trim(); const r=blockVal(L,DEFL,L.x+20,220); return [inl,r].filter(Boolean).join(' ')};
   const res=defVal('RESISTANCES'),vul=defVal('VULNERABILITIES'),imm=defVal('IMMUNITIES');
   c.defenses=[res&&res!=='None'?'Resistances: '+res:'',vul&&vul!=='None'?'Vulnerabilities: '+vul:'',imm&&imm!=='None'?'Immunities: '+imm:''].filter(Boolean).join(' · ')||'None';
 
@@ -140,9 +157,10 @@ function parseRoll20(items,opt){
     const p=tbl.p, timeH=items.find(i=>i.p===p&&/^CASTING/.test(i.s.trim())), rangeH=items.find(i=>i.p===p&&/RANGE/.test(i.s.trim())&&i.y>tbl.y);
     const tX=timeH?timeH.x-3:100, rX=rangeH?(rangeH.s.trim()==='RANGE'?rangeH.x-3:rangeH.x+ (rangeH.s.indexOf('RANGE')*3.2)-3):158;
     rows(items.filter(i=>i.p===p&&i.y>tbl.y+25&&i.x<420)).forEach(r=>{
-      const nameIts=r.items.filter(i=>i.x<tX), t=text(nameIts), mm=t.match(/^(\d)\s+(.+)$/); if(!mm) return;
+      const nameIts=r.items.filter(i=>i.x<tX), t=text(nameIts), mm=t.match(/^(\d)\s+(.+)$/);
+      if(!mm){ const prev=spellRows[spellRows.length-1]; if(prev&&t&&r.y-prev.y<13&&!/^[A-Z &]+$/.test(t)){ prev.name=(prev.name+' '+t).replace(/\s+/g,' '); prev.y=r.y } return; }
       const timeIts=r.items.filter(i=>i.x>=tX&&i.x<rX), rangeIts=r.items.filter(i=>i.x>=rX&&i.x<195);
-      spellRows.push({lvl:Number(mm[1]),name:mm[2].trim(),time:text(timeIts),range:text(rangeIts).replace(/\s+C$/,'')});
+      spellRows.push({y:r.y,lvl:Number(mm[1]),name:mm[2].trim(),time:text(timeIts),range:text(rangeIts).replace(/\s+C$/,'')});
     });
   }
   // descriptions for spells not in the SRD: from the "CANTRIPS & SPELLS" detail pages
@@ -170,7 +188,9 @@ function parseRoll20(items,opt){
     const aX=colX('ATK')||130,dX=colX('DAMAGE')||170,rX=colX('RANGE')||260,nX=colX('NOTES')||310;
     const end=items.filter(i=>i.p===p&&i.y>atkH.y&&/^(ACTIONS|BONUS ACTIONS|REACTIONS)$/.test(i.s.trim())).sort((a,b)=>a.y-b.y)[0];
     const body=items.filter(i=>i.p===p&&hy&&i.y>hy.y+6&&(!end||i.y<end.y-4));
-    const rowStarts=rows(body.filter(i=>i.x<aX-3)).map(r=>({y:r.y,name:text(r.items)}));
+    const rowStarts=[]; rows(body.filter(i=>i.x<aX-3)).forEach(r=>{ const prev=rowStarts[rowStarts.length-1];
+      const hasVals=body.some(i=>Math.abs(i.y-r.y)<=2&&i.x>=aX-2&&i.x<nX-2);
+      if(prev&&!hasVals&&r.y-prev.y<13) prev.name+=' '+text(r.items); else rowStarts.push({y:r.y,name:text(r.items)}) });
     rowStarts.forEach((r,k)=>{ const next=rowStarts[k+1]?rowStarts[k+1].y:1e9;
       const same=body.filter(i=>Math.abs(i.y-r.y)<=2);
       const atk=text(same.filter(i=>i.x>=aX-2&&i.x<dX-2)), dmg=text(same.filter(i=>i.x>=dX-2&&i.x<rX-2)), range=text(same.filter(i=>i.x>=rX-2&&i.x<nX-2));
