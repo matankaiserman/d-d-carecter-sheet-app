@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.44 (group resync)';
+const APP_VERSION='2.45 (group copy wins)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -638,6 +638,7 @@ function applyRemote(m,changes){ m.pins=m.pins||[]; m.strokes=m.strokes||[]; m.g
     if(!cur){ list.push(o); n++ } else if((d.u||0)>=(cur.u||0)&&mapSig(cur)!==mapSig(o)){ Object.assign(cur,o); n++ } });
   if(!n) return; snapMap(m); storeMap(m).catch(()=>{});
   if(mv&&mv.m===m&&mv.refresh) mv.refresh(); else if(tab==='maps'&&!mv&&!document.querySelector('#modal .sheet')) render() }
+function adoptGroup(m,d){ m.pins=(m.pins||[]).filter(x=>x.priv); m.strokes=(m.strokes||[]).filter(x=>x.priv); m.gone={}; delete m._snap; if(d&&d.name){ m.name=d.name; m.nu=d.nu||0 } if(fbSubs[m.sid]){ fbSubs[m.sid](); delete fbSubs[m.sid] } }
 function subItems(m){ if(fbSubs[m.sid]) return; fbSubs[m.sid]=FB.api.onSnapshot(FB.api.collection(FB.db,'rooms',room.code,'maps',m.sid,'items'),snap=>applyRemote(m,snap.docChanges()),e=>setSync('error',e.message)) }
 async function downloadMap(sid,d){ const parts=[]; for(let i=0;i<d.n;i++){ const x=await FB.api.getDoc(mref(sid,'img',String(i))); if(!x.exists()) throw new Error('map image incomplete'); parts.push(x.data().d) }
   const bin=atob(parts.join('')), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
@@ -652,7 +653,7 @@ async function startSync(){ if(!room) return; try{ setSync('connecting'); await 
         if(d.del){ if(m&&m.shared){ delete m.shared; storeMap(m); if(fbSubs[sid]){fbSubs[sid]();delete fbSubs[sid]} } continue }
         if(!m){ if(hiddenMaps().includes(sid)||downloading[sid]) continue; downloading[sid]=1; render();
           try{ m=await downloadMap(sid,d); delete grpInfo.failed[sid]; msg('New group map: '+m.name) }catch(e){ grpInfo.failed[sid]={name:d.name||'map',err:e.message||String(e),d}; delete downloading[sid]; msg('Could not download “'+(d.name||'map')+'”: '+(e.message||e)); render(); continue } delete downloading[sid] }
-        else { let ch=false; if(m.shared!==code){ m.shared=code; ch=true } if(d.name&&d.name!==m.name&&(d.nu||0)>=(m.nu||0)){ m.name=d.name; m.nu=d.nu; ch=true } if(ch) storeMap(m) }
+        else { let ch=false; if(m.shared!==code){ adoptGroup(m,d); m.shared=code; ch=true } if(d.name&&d.name!==m.name&&(d.nu||0)>=(m.nu||0)){ m.name=d.name; m.nu=d.nu||0; ch=true } if(ch) storeMap(m) }
         subItems(m) }
       if(tab==='maps'&&!mv&&!document.querySelector('#modal .sheet')) render() },e=>setSync('error',e.message)) }
   catch(e){ setSync('error',e.message||String(e)) } }
@@ -1428,7 +1429,9 @@ const A={
   grpInvite:()=>{ const link=location.origin+location.pathname+'?group='+room.code; sheet(`<h3>Invite your party</h3><p class="muted mb">They open this link (or type the code in Maps → Join with code). Everyone sees the same maps, pins and drawings.</p><div class="small mb">Code: <b style="font-size:1.2rem;letter-spacing:1px">${esc(room.code)}</b></div><textarea id="sharecode" rows="3" readonly>${esc('Join our D&D map group 🗺️\nIn the app: Maps → Join with code → '+room.code+'\nOr open: '+link)}</textarea><div class="g2 mt"><button class="btn" data-a="sharenative">Share…</button><button class="btn o" data-a="copycode">Copy</button></div><div class="muted mt">iPhone: if you use the app from the home screen, type the code inside that app — a link opens Safari, which keeps separate data. Anyone with this code can see and edit the group maps.</div><button class="btn g w mt" data-a="close">Close</button>`) },
   grpLeave:()=>confirmBox('Leave the map group? Your maps stay on this phone but stop updating.',()=>{ stopSync(); room=null; LS.set('dnd24.room',null); (MAPS||[]).forEach(m=>{ if(m.shared){ delete m.shared; storeMap(m) } }); setSync('off'); },'Leave'),
   grpRetry:async el=>{ const sid=el.dataset.id, f=grpInfo.failed[sid]; if(!f) return; downloading[sid]=1; render(); try{ const m=await downloadMap(sid,f.d); delete grpInfo.failed[sid]; subItems(m); msg('Downloaded “'+m.name+'” ✓') }catch(e){ f.err=e.message||String(e); msg('Still failing: '+f.err) } delete downloading[sid]; render() },
-  grpResync:()=>{ LS.set('dnd24.hiddenMaps',[]); grpInfo.failed={}; stopSync(); startSync(); msg('Syncing again…') },
+  grpResync:async()=>{ LS.set('dnd24.hiddenMaps',[]); grpInfo.failed={}; stopSync();
+    for(const m of (MAPS||[]).filter(x=>room&&x.shared===room.code)){ adoptGroup(m,null); delete m.shared; await storeMap(m) }
+    startSync(); msg('Re-downloading group maps…') },
   grpShare:el=>{ const m=MAPS.find(x=>x.id===el.dataset.id); closeModal(); if(m) shareToGroup(m) },
   grpUnshare:el=>{ const m=MAPS.find(x=>x.id===el.dataset.id); closeModal(); if(!m) return; confirmBox('Stop sharing this map? Everyone keeps their copy, but changes stop syncing.',async()=>{ try{ await fbInit(); await FB.api.setDoc(mref(m.sid),{del:true},{merge:true}); delete m.shared; await storeMap(m); if(fbSubs[m.sid]){fbSubs[m.sid]();delete fbSubs[m.sid]} render(); msg('Stopped sharing') }catch(e){ msg('Could not reach the group: '+(e.message||e)) } },'Stop sharing') },
   mapShare:el=>{closeModal();shareMap(el.dataset.id)},
