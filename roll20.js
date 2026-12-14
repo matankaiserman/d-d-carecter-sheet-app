@@ -212,6 +212,7 @@ function parseRoll20(items,opt){
       const abMod=a.abil==='fin'?Math.max(mod(c.abilities.str),mod(c.abilities.dex)):(a.abil&&a.abil!=='none'?mod(c.abilities[a.abil]):0);
       if(isSpell||(!a.dice&&!/unarmed/i.test(a.name))){ a.dmgAbil=false; a.bonusDmg=flat; }
       else { a.dmgAbil=true; a.bonusDmg=flat-abMod; }
+      if(isSpell) a.spell=true;
       c.attacks.push(a);
     });
   }
@@ -317,7 +318,9 @@ function parseRoll20(items,opt){
   c.ac=c.ac||10;
   const acNote=c.inventory.find(i=>i.eq&&/armor/i.test(i.name)); c.acNote=acNote?acNote.name:'';
   // ---- sanity warnings
-  if(c.features.some(f=>/Agonizing Blast/.test(f.title))) c.attacks.forEach(a=>{ if(/^Eldritch Blast$/i.test(a.name)) a.dmgAbil=true });
+  // Agonizing Blast: the app adds CHA itself, so take it out of the imported flat bonus (Roll20 usually already put it there)
+  if(c.features.some(f=>/Agonizing Blast/.test(f.title))) c.attacks.forEach(a=>{ if(/^Eldritch Blast$/i.test(a.name)&&!a.dmgAbil){ const m=mod(c.abilities[a.abil]||10); a.dmgAbil=true; if(m>0&&(Number(a.bonusDmg)||0)>=m) a.bonusDmg=(Number(a.bonusDmg)||0)-m } });
+  c.ebMig=1;
   if(!c.spells.length&&c.spellAbility!=='none') W.push('No spells found in the spell table.');
   if(!c.inventory.length) W.push('No inventory items found.');
   if(!c.features.length) W.push('No features found.');

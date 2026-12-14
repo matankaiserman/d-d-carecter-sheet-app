@@ -334,6 +334,9 @@ function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)
     (c.attacks||[]).forEach(a=>{ const it=(c.inventory||[]).find(i=>/(^|\s)\+[1-3](\s|$)/.test(i.name||'')&&plain(i.name)===plain(a.name)); if(!it||a.itemId) return; const n=+(it.name.match(/\+([1-3])/)[1]);
       if(num(a.bonusAtk)>=n&&it.eq){ a.bonusAtk=num(a.bonusAtk)-n; if(num(a.bonusDmg)>=n) a.bonusDmg=num(a.bonusDmg)-n; a.itemId=it.id } });
     c.magicMig=1 }
+  if(!c.ebMig){ // older Roll20 imports with Agonizing Blast counted CHA twice on Eldritch Blast (once in the flat bonus, once from "add ability mod")
+    (c.attacks||[]).forEach(a=>{ if(!/^Eldritch Blast$/i.test(a.name||'')||!a.dmgAbil||!a.abil||a.abil==='none'||a.abil==='fin') return; const m=mod(num((c.abilities||{})[a.abil])||10); if(m>0&&num(a.bonusDmg)===m) a.bonusDmg=0 });
+    c.ebMig=1 }
   return c}
 let saveT=null;
 function save(c=C()){ if(c&&c._ph&&c!==chars.find(x=>x._ph)) delete c._ph; if(chars.some(x=>!x._ph)&&chars.some(x=>x._ph)){ chars=chars.filter(x=>!x._ph); if(!chars.find(x=>x.id===curId)) curId=chars[0].id } if(c) c.updatedAt=Date.now(); LS.set('dnd24.chars',chars); LS.set('dnd24.cur',curId); }
@@ -343,7 +346,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.62 (labels move only on purpose)';
+const APP_VERSION='2.63 (Eldritch Blast damage fix)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -442,14 +445,18 @@ const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility)+itemBo
 function atkAbil(c,a){ if(a.abil==='none') return null; if(a.abil==='fin') return am(c,'str')>=am(c,'dex')?'str':'dex'; return a.abil }
 function atkCalc(c,a){
   const ab=atkAbil(c,a); const m=ab?am(c,ab):0;
-  const it=a.kind==='save'?null:itemForAttack(c,a), mg=it&&itemOn(it)?itemMagic(it):0, wb=a.kind==='save'||a.spell?0:1;
-  const hit=m+(a.prof?pb(c):0)+num(a.bonusAtk)+mg+(wb?itemBon(c,'atk'):0);
+  const sp=isSpellAtk(c,a);
+  const it=a.kind==='save'||sp?null:itemForAttack(c,a), mg=it&&itemOn(it)?itemMagic(it):0, wb=a.kind==='save'||sp?0:1;
+  const sb=sp?itemBon(c,'spell'):0; // a spell attack gets the spell items (Rod of the Pact Keeper, Wand of the War Mage…), not weapon bonuses
+  const hit=m+(a.prof?pb(c):0)+num(a.bonusAtk)+mg+(wb?itemBon(c,'atk'):0)+(sp?sb+itemBon(c,'spellatk'):0);
   let dm=(a.dmgAbil&&ab?m:0)+num(a.bonusDmg)+mg+(wb?itemBon(c,'dmg'):0);
   if(ab==='str') activeModes(c).forEach(x=>dm+=num(x.dmgBonus));
   const dice=(a.dice||'').trim();
   const dmgStr=dice?(dice+(dm?(dm>0?' + '+dm:' − '+(-dm)):'')):(dm>0?String(dm):'—');
-  return {hit,dc:8+m+pb(c)*(a.prof?1:0)+num(a.bonusAtk),dmgStr,dice,dm,ab};
+  return {hit,dc:8+m+pb(c)*(a.prof?1:0)+num(a.bonusAtk)+(sp?sb+itemBon(c,'spelldc'):0),dmgStr,dice,dm,ab};
 }
+function isSpellAtk(c,a){ if(a.spell) return true; const n=(a.name||'').trim().toLowerCase(); return !!n&&(c.spells||[]).some(s=>(s.name||'').trim().toLowerCase()===n) }
+const hasAgonizing=c=>(c.features||[]).some(f=>/Agonizing Blast/i.test((f.title||'')+' '+(f.name||'')));
 const exhPen=c=>2*num(c.exhaustion);
 /* damage / healing spells read from their text, for the Combat tab */
 const DTYPES='Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder';
@@ -474,8 +481,10 @@ function spellCombat(c,sp){ const t=(sp.desc||'').replace(/\s+/g,' '); if(!t) re
   if(lv>0&&isW&&c.pact.lvl>lv&&(up||/(darts|rays)/i.test(t))){ cast=c.pact.lvl; if(up&&+up[2]===die) n+=+up[1]*(cast-+up[3]) }
   else if(up&&!isW) note=`+${up[1]}d${up[2]} per slot level above ${up[3]}`;
   if(/three glowing darts/i.test(t)) note=(3+Math.max(0,cast-lv))+' darts, each';
-  if(lv===0&&/Eldritch Blast/i.test(sp.name)){ const b=1+(L>=5)+(L>=11)+(L>=17); n=1; if(b>1) note=b+' beams, each 1d10'; }
-  const fx=m[2]||''; const flat=/spell(casting)? (ability )?mod/i.test(fx)?am(c,c.spellAbility):(Number((fx.match(/\d+/)||[0])[0])||0);
+  const eb=lv===0&&/Eldritch Blast/i.test(sp.name);
+  if(eb){ const b=1+(L>=5)+(L>=11)+(L>=17); n=1; if(b>1) note=b+' beams, each 1d10'; }
+  const fx=m[2]||''; let flat=/spell(casting)? (ability )?mod/i.test(fx)?am(c,c.spellAbility):(Number((fx.match(/\d+/)||[0])[0])||0);
+  if(eb&&!flat&&hasAgonizing(c)&&c.spellAbility&&c.spellAbility!=='none') flat=am(c,c.spellAbility);
   const atkFirst=atk&&(!sv||t.search(/spell attack/i)<t.search(/saving throw/i));
   if(/three (?:\w+ )?rays/i.test(t)) note=(3+Math.max(0,cast-lv))+' rays, each';
   return {kind:heal?'heal':atkFirst?'atk':sv?'save':atk?'atk':'auto',save:sv?sv[1].slice(0,3).toUpperCase():'',dice:n+'d'+die,flat,type:heal?'Healing':(m[3]||'')+(m[4]?' or '+m[4]:''),cast,note,half:/half as much damage/i.test(t)} }
