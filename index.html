@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.58 (tap text in any mode)';
+const APP_VERSION='2.59 (no accidental text edits)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -888,12 +888,12 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
       if(tr){ if(tr.moved){ saveMapMeta(m); renderTools() } return }
       if(td&&td.moved){ saveMapMeta(m); return }
       if(box.querySelector('.mvsheet')&&!td){ closeSheetIn(); return }
-      if(td&&!mv.moved){ const t=m.texts.find(q=>q.id===td.id); if(!t) return; const dbl=mv.lastTxtTap&&mv.lastTxtTap.id===t.id&&Date.now()-mv.lastTxtTap.t<400; mv.lastTxtTap={id:t.id,t:Date.now()}; if(mv.selText===t.id||dbl) textForm(t,false); else { mv.selText=t.id; draw(); tools.querySelector('.hint').textContent='Selected — ✎ edit · ⟳ rotate · ⤡ resize · drag to move' } return }
+      if(td&&!mv.moved){ const t=m.texts.find(q=>q.id===td.id); if(!t) return; if(mv.selText===t.id){ tools.querySelector('.hint').textContent='To change the words, tap ✎ next to the label'; } else { mv.selText=t.id; draw(); tools.querySelector('.hint').textContent='Selected — ✎ edit · ⟳ rotate · ⤡ resize · drag to move' } return }
       if(mv.selText&&!mv.moved){ mv.selText=null; draw(); renderTools(); return }
       if(!mv.moved&&e.type==='pointerup'){ const [x,y]=toImg(e.clientX,e.clientY); if(x<0||y<0||x>img.naturalWidth||y>img.naturalHeight) return;
         const t={id:uid(),x,y,t:'',sz:Math.round(img.naturalWidth*0.022),color:'#ffffff'}; m.texts.push(t); textForm(t,true) } return }
     if((mv.mode==='move'||mv.mode==='pin')&&!mv.moved&&e.type==='pointerup'&&!box.querySelector('.mvsheet')){ const t=textAt(e.clientX,e.clientY);
-      if(t){ mv.mode='text'; mv.selText=t.id; pinsEl.style.opacity=''; renderTools(); draw(); tools.querySelector('.hint').textContent='Selected — ✎ edit · ⟳ rotate · ⤡ resize · drag to move'; return } }
+      if(t&&!mv.txtHinted){ mv.txtHinted=true; msg('To change labels, switch to 🔤 Text below') } }
     if(mv.mode==='pin'&&!mv.moved&&box.querySelector('.mvsheet')){ closeSheetIn(); renderPins(); return }
     if(mv.mode==='pin'&&!mv.moved&&e.type==='pointerup'){ const [x,y]=toImg(e.clientX,e.clientY); if(x<0||y<0||x>img.naturalWidth||y>img.naturalHeight) return;
       const p={id:uid(),x,y,name:'',note:'',icon:'📍',color:MAP_COLORS[0]}; m.pins.push(p); renderPins(); pinForm(p,true); return }
