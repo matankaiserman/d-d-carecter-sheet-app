@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.51 (items in features)';
+const APP_VERSION='2.52 (custom items)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -403,17 +403,18 @@ function itemMatches(e,q){ if(q&&!e.n.toLowerCase().includes(q.toLowerCase())) r
   if(itemFilter==='magic') return !!e.r; if(itemFilter==='weapon') return e.k==='weapon'&&!e.r; if(itemFilter==='armor') return (e.k==='armor'||e.k==='shield')&&!e.r; if(itemFilter==='gear') return !e.r&&e.k!=='weapon'&&e.k!=='armor'&&e.k!=='shield'; return true }
 function itemPicker(q){ const all=(ITEMDB||[]).filter(e=>itemMatches(e,q)), L=all.slice(0,80);
   return `<div class="pips mb" style="gap:6px;flex-wrap:wrap">${IFILT.map(([k,l])=>`<button class="chip ${itemFilter===k?'on':''}" data-a="itemFilt" data-k="${k}">${l}</button>`).join('')}</div>
-   <div class="item mb" data-a="itemBlank" style="cursor:pointer"><div class="nm">＋ Something not in the list (type it yourself)</div></div>`+
+   <button class="btn w mb" data-a="itemBlank">✏️ Create my own item</button>`+
    L.map(e=>`<div class="item" data-a="itemPick" data-n="${esc(e.n)}" style="cursor:pointer"><div class="nm" dir="auto">${e.r?'✨ ':''}${esc(e.n)}${e.at?' <span class="tag">attune</span>':''}</div><div class="meta">${esc([e.ty,e.r,e.w?e.w+' lb':'',e.v?e.v+' gp':'',itemSummary({kind:e.k,magic:e.mg||0,bon:e.bon,setAb:e.setAb,setVal:e.setVal}).join(', ')].filter(Boolean).join(' · '))}</div></div>`).join('')+
    (all.length>L.length?`<div class="muted mt">${all.length-L.length} more — type to narrow down.</div>`:'')+(all.length?'':'<div class="muted">Nothing found.</div>') }
 function itemText(i){ const e=dbOf(i), b=baseOf(i); const parts=[]; if(e) parts.push((e.tx||e.su||'')+(e.at&&typeof e.at==='string'?` (Attunement ${e.at}.)`:'')); if(b&&b!==e&&(b.tx||b.su)&&b.wpn) parts.push(b.n+': '+[b.wpn.d+' '+b.wpn.t,(b.wpn.pr||[]).join(', '),b.wpn.m?'Mastery '+b.wpn.m:''].filter(Boolean).join(' · ')); return parts.filter(Boolean).join('\n\n') }
-function attackFromItem(c,i){ const e=dbOf(i), b=baseOf(i)||e, w=(b&&b.wpn)||(e&&e.wpn); if(!w) return null; const pr=w.pr||[];
+function attackFromItem(c,i){ if(i.wDice) return {id:uid(),name:i.name,kind:'atk',abil:i.wAbil||'str',prof:true,bonusAtk:0,dice:i.wDice,bonusDmg:0,dmgAbil:true,type:i.wType||'',range:i.wRange||'5 ft',mastery:'',saveAbil:'dex',notes:'From your item “'+i.name+'”.',itemId:i.id};
+  const e=dbOf(i), b=baseOf(i)||e, w=(b&&b.wpn)||(e&&e.wpn); if(!w) return null; const pr=w.pr||[];
   const abil=w.ranged?'dex':pr.includes('Finesse')?'fin':'str'; const mast=(c.features||[]).some(f=>(f.title||'').toLowerCase()==='weapon mastery: '+(b.n||'').toLowerCase())?w.m||'':'';
   return {id:uid(),name:i.name,kind:'atk',abil,prof:true,bonusAtk:0,dice:w.d,bonusDmg:0,dmgAbil:true,type:w.t,range:w.rg?w.rg+' ft':pr.includes('Reach')?'10 ft':'5 ft',mastery:mast,saveAbil:'dex',
     notes:[pr.join(', '),w.d2?'Versatile: '+w.d2:'',w.m?'Mastery: '+w.m:''].filter(Boolean).join(' · '),itemId:i.id} }
 const isShield=i=>/\bshield\b/i.test(i.name||'')&&!/spell|guardian|ward/i.test(i.name||'');
 const isWeaponName=n=>!!((RULES&&RULES.weapons)||[]).find(w=>new RegExp('\\b'+w.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(n||''));
-function itemKind(i){ if(i.kind) return i.kind; if(isShield(i)) return 'shield'; if(armorOf(i)) return 'armor'; if(isWeaponName(i.name)) return 'weapon'; return 'other' }
+function itemKind(i){ if(i.kind) return i.kind; if(i.wDice) return 'weapon'; if(isShield(i)) return 'shield'; if(armorOf(i)) return 'armor'; if(isWeaponName(i.name)) return 'weapon'; return 'other' }
 const itemMagic=i=>{ if(i.magic!==undefined&&i.magic!==''&&i.magic!==null) return num(i.magic); if(!['weapon','armor','shield'].includes(itemKind(i))) return 0; const m=(i.name||'').match(/(?:^|\s)\+([1-3])(?:\s|$)/); return m?+m[1]:0 };
 const itemOn=i=>!!i.eq&&(!i.attune||!!i.attuned);
 const activeItems=c=>(c.inventory||[]).filter(itemOn);
@@ -756,16 +757,19 @@ function rGroup(){ if(!FB_CONFIG) return '';
    <div class="muted mb">Group maps sync live with everyone. Your other maps stay private until you share them (✎ → ☁ Share). On a group map you can still add 🔒 private pins and lines.</div><div class="g2"><button class="btn" data-a="grpInvite">Invite friends</button><button class="btn g" data-a="grpLeave">Leave group</button></div><button class="btn g w mt" data-a="grpResync">⟳ Sync again (re-download missing group maps)</button></div>` }
 
 /* ---- item powers: charges, spells, resistances of items you have on (Combat + Features) ---- */
-const itemMaxCh=i=>{ const e=dbOf(i); return e&&typeof e.ch==='number'?e.ch:0 };
-function rechargeItems(c,when){ const log=[]; (c.inventory||[]).forEach(i=>{ const e=dbOf(i), mx=itemMaxCh(i); if(!e||!mx||!e.rc||!when.includes(e.rc)) return; const before=num(i.chg===undefined?mx:i.chg);
+const itemMaxCh=i=>{ if(num(i.chMax)>0) return num(i.chMax); const e=dbOf(i); return e&&typeof e.ch==='number'?e.ch:0 };
+const splitList=t=>String(t||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+function rechargeItems(c,when){ const log=[]; (c.inventory||[]).forEach(i=>{ const mx=itemMaxCh(i); if(!mx) return;
+    if(num(i.chMax)>0){ const r=i.chReset||'long'; if(r==='none'||(r==='long'&&!when.includes('dawn'))) return; const b=num(i.chg===undefined?mx:i.chg); i.chg=mx; if(b!==mx) log.push(`${i.name}: ${b}→${mx}`); return }
+    const e=dbOf(i); if(!e||!e.rc||!when.includes(e.rc)) return; const before=num(i.chg===undefined?mx:i.chg);
     let add=mx; const ra=String(e.ra||''); if(/\d*d\d+/.test(ra)){ add=0; ra.replace(/(\d*)d(\d+)/g,(m,n,f)=>{ for(let k=0;k<(+n||1);k++) add+=1+Math.floor(Math.random()*+f) }); const fl=ra.replace(/\d*d\d+/g,'').match(/[+-]\s*\d+/); if(fl) add+=Number(fl[0].replace(/\s/g,'')) } else if(/^\d+$/.test(ra)) add=+ra;
     i.chg=Math.min(mx,before+add); if(i.chg!==before) log.push(`${i.name}: ${before}→${i.chg}`) }); return log }
-function itemPowerCards(c){ const act=activeItems(c).map(i=>({i,e:dbOf(i)})).filter(({i,e})=>e&&(itemMaxCh(i)||(e.sp||[]).length||(e.res||[]).length||(e.imm||[]).length||(e.cim||[]).length));
+function itemPowerCards(c){ const act=activeItems(c).map(i=>{ const d=dbOf(i)||{}; return {i,e:{...d,sp:[...(d.sp||[]),...splitList(i.spells)],res:[...(d.res||[]),...splitList(i.res)],rc:num(i.chMax)>0?(i.chReset==='none'?'':i.chReset==='short'?'Short or Long Rest':'Long Rest'):d.rc,ra:num(i.chMax)>0?'all':d.ra}} }).filter(({i,e})=>itemMaxCh(i)||(e.sp||[]).length||(e.res||[]).length||(e.imm||[]).length||(e.cim||[]).length||(i.custom&&i.notes));
   if(!act.length) return '';
   return `<div class="card"><h2>ITEM POWERS</h2>`+act.map(({i,e})=>{ const mx=itemMaxCh(i), cur=i.chg===undefined?mx:num(i.chg);
-    return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">✨ ${esc(i.name)}</div><div class="meta">${esc([(e.sp||[]).length?'Spells: '+e.sp.join(', '):'',(e.res||[]).length?'Resistance: '+e.res.join(', '):'',(e.imm||[]).length?'Immune: '+e.imm.join(', '):'',(e.cim||[]).length?"Can't be "+e.cim.join(', '):'',mx&&e.rc?'regains '+(e.ra||'all')+' charges at '+e.rc:''].filter(Boolean).join(' · '))}</div></div>
-      ${mx?`<div class="ctr"><button data-a="chg" data-id="${i.id}" data-d="-1">−</button><span>${cur}/${mx}</span><button data-a="chg" data-id="${i.id}" data-d="1">+</button></div>`:''}</div>${openItem[i.id]?`<div class="desc" dir="auto">${esc(itemText(i))}</div>`:''}</div>` }).join('')+`<div class="muted">From equipped (and attuned) items. Tap a name for what it does.</div></div>` }
-function itemFeatureCard(c){ const list=(c.inventory||[]).filter(i=>(dbOf(i)||{}).r||i.attune||itemSummary(i).length);
+    return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">✨ ${esc(i.name)}</div><div class="meta">${esc([(e.sp||[]).length?'Spells: '+e.sp.join(', '):'',(e.res||[]).length?'Resistance: '+e.res.join(', '):'',(e.imm||[]).length?'Immune: '+e.imm.join(', '):'',(e.cim||[]).length?"Can't be "+e.cim.join(', '):'',mx&&e.rc?'regains '+(e.ra||'all')+' charges '+(/Rest/.test(e.rc)?'after a ':'at ')+e.rc:''].filter(Boolean).join(' · '))}</div></div>
+      ${mx?`<div class="ctr"><button data-a="chg" data-id="${i.id}" data-d="-1">−</button><span>${cur}/${mx}</span><button data-a="chg" data-id="${i.id}" data-d="1">+</button></div>`:''}</div>${openItem[i.id]?`<div class="desc" dir="auto">${esc([i.notes,itemText(i)].filter(Boolean).join('\n\n'))}</div>`:''}</div>` }).join('')+`<div class="muted">From equipped (and attuned) items. Tap a name for what it does.</div></div>` }
+function itemFeatureCard(c){ const list=(c.inventory||[]).filter(i=>(dbOf(i)||{}).r||i.attune||itemSummary(i).length||(i.custom&&i.notes)||num(i.chMax)>0||i.spells||i.res);
   if(!list.length) return `<div class="card"><h2>MAGIC ITEMS</h2><div class="muted">No magic items yet. Add one in the Gear tab (✎ → ＋ Add item → ✨ Magic); while it is equipped (and attuned, if needed) its powers show here and in Combat.</div></div>`;
   return `<div class="card"><h2>MAGIC ITEMS <span class="tools"><button class="chip" data-a="itemAll">Open all</button></span></h2>`+list.map(i=>{ const on=itemOn(i);
     return `<div class="item" style="${on?'':'opacity:.55'}"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">${openItem[i.id]?'▾':'▸'} ✨ ${esc(i.name)}</div><div class="meta">${esc([itemSummary(i).join(', '),on?'active':i.attune&&!i.attuned?'needs attunement':'not equipped'].filter(Boolean).join(' · '))}</div></div></div>${openItem[i.id]?`<div class="desc" dir="auto">${esc([i.notes,itemText(i)].filter(Boolean).join('\n\n'))}</div>`:''}</div>` }).join('')+`</div>` }
@@ -903,7 +907,8 @@ function formSave(){
   fields.forEach((x,i)=>{const el=document.getElementById('f'+i); let v;
     if(x.t==='check') v=el.checked; else if(x.t==='num'){v=el.value.trim(); v=v===''?(x.blank?'':0):Number(v)} else v=el.value;
     setP(obj,x.k,v)});
-  if(fields===F.item&&!obj.dbChecked){ obj.dbChecked=1; if(applyItemDB(obj)) msg('Recognised “'+obj.name+'” — bonuses filled in ✓') }
+  if(fields===F.item&&!obj.dbChecked){ obj.dbChecked=2; if(ITEMIX&&applyItemDB(obj)) msg('Recognised “'+obj.name+'” — bonuses filled in ✓'); else obj.custom=true }
+  if(fields===F.item&&obj.wDice){ const c=C(); const a=c.attacks.find(x=>x.itemId===obj.id); if(a){ Object.assign(a,{name:obj.name,dice:obj.wDice,type:obj.wType||'',range:obj.wRange||a.range,abil:obj.wAbil||'str'}) } else setTimeout(()=>{ const cc=C(); if(!cc.attacks.some(x=>x.itemId===obj.id)){ const at=attackFromItem(cc,obj); if(at){ cc.attacks.push(at); save(); render(); msg('Attack added: '+obj.name+' ✓') } } },0) }
   onSave&&onSave(obj); closeModal(); save(); render();
 }
 function confirmBox(text,yes,label='Delete'){ sheet(`<h3>${esc(text)}</h3><div class="g2"><button class="btn g" data-a="close">Cancel</button><button class="btn r" data-a="confirmyes">${esc(label)}</button></div>`); formCb={yes}; }
@@ -929,7 +934,12 @@ const F={
     {k:'bon.spell',l:'+ spell attack & save DC',t:'num',blank:1,ph:'0'},{k:'bon.spellatk',l:'+ spell attack only',t:'num',blank:1,ph:'0'},{k:'bon.spelldc',l:'+ spell save DC only',t:'num',blank:1,ph:'0'},{k:'bon.check',l:'+ ability checks',t:'num',blank:1,ph:'0'},{k:'bon.atk',l:'+ all weapon attack rolls',t:'num',blank:1,ph:'0'},
     {k:'bon.dmg',l:'+ all weapon damage',t:'num',blank:1,ph:'0'},{k:'bon.init',l:'+ initiative',t:'num',blank:1,ph:'0'},
     {k:'bon.speed',l:'+ speed (ft)',t:'num',blank:1,ph:'0'},{k:'setAb',l:'Sets an ability to…',t:'sel',o:[['','—'],['str','STR'],['dex','DEX'],['con','CON'],['int','INT'],['wis','WIS'],['cha','CHA']]},
-    {k:'setVal',l:'…this score (if higher)',t:'num',blank:1,ph:'e.g. 19'},{k:'notes',l:'Notes / other effects',t:'area',r:2}]
+    {k:'setVal',l:'…this score (if higher)',t:'num',blank:1,ph:'e.g. 19'},
+    {k:'wDice',l:'Attack: damage dice (makes an attack)',ph:'e.g. 1d8 or 2d6'},{k:'wType',l:'Damage type',ph:'e.g. slashing, fire'},
+    {k:'wAbil',l:'Attack uses',t:'sel',o:[['','STR (melee)'],['dex','DEX (ranged)'],['fin','Finesse (best of STR/DEX)'],['int','INT'],['wis','WIS'],['cha','CHA']]},{k:'wRange',l:'Range / reach',ph:'5 ft · 80/320 ft'},
+    {k:'chMax',l:'Charges / uses (max)',t:'num',blank:1,ph:'0'},{k:'chReset',l:'They come back after…',t:'sel',o:[['long','Long Rest'],['short','Short or Long Rest'],['none','Never (used up)']]},
+    {k:'res',l:'Resistances it gives',ph:'e.g. Fire, Cold',full:1},{k:'spells',l:'Spells you can cast from it',ph:'e.g. Fireball (3 charges)',full:1},
+    {k:'notes',l:'What it does / notes (shown in Features and Combat)',t:'area',r:3}]
 };
 function modeFields(c){return [{k:'name',l:'Name',full:1},...ABIL.map(a=>({k:'over.'+a,l:a.toUpperCase()+' becomes',t:'num',blank:1,ph:'—'})),{k:'swap',l:hasSwapFeat(c)?'Extra swap (STR ↔ INT on Rage comes from the Rage Swap feat)':'Swap two scores while on',t:'sel',o:SWAPS,full:1},{k:'dmgBonus',l:'+ damage on STR attacks',t:'num'},{k:'resId',l:'Uses resource',t:'sel',o:[['','None'],...c.resources.map(r=>[r.id,r.name])]},{k:'note',l:'Effect text',t:'area',r:3}]}
 function editList(listName,schema,id,title){ const c=C(); const it=c[listName].find(x=>x.id===id); if(!it) return;
@@ -1552,7 +1562,7 @@ const A={
   editItem:el=>editList('inventory',F.item,el.dataset.id,'Edit item'),
   addItem:async()=>{ await loadItems(); sheet(`<h3>Add item</h3><input id="itemq" placeholder="Search ${ITEMDB.length} items (rope, longsword, ring, +1…)" class="mb" autocomplete="off"><div id="itemlist">${itemPicker('')}</div><button class="btn g w mt" data-a="close">Cancel</button>`); const q=document.getElementById('itemq'); q.oninput=()=>{ document.getElementById('itemlist').innerHTML=itemPicker(q.value) } },
   itemFilt:el=>{ itemFilter=el.dataset.k; const q=document.getElementById('itemq'); document.getElementById('itemlist').innerHTML=itemPicker(q?q.value:'') },
-  itemBlank:()=>{ closeModal(); addList('inventory',F.item,{name:'',qty:1,wt:0,eq:false,notes:''},'New item') },
+  itemBlank:()=>{ closeModal(); addList('inventory',F.item,{name:'',qty:1,wt:0,eq:true,notes:'',custom:true},'My own item — set what it gives') },
   itemPick:el=>{ const e=ITEMIX[el.dataset.n.toLowerCase()]; if(!e) return;
     if(e.var){ const v=e.var; let opts=ITEMDB.filter(x=>!x.r&&!x.var&&(v.req==='weapon'?x.k==='weapon':v.req==='armor'?x.k==='armor':v.req==='shield'?x.k==='shield':x.k==='ammo'));
       if(v.hint==='sword') opts=opts.filter(x=>/sword|rapier|scimitar/i.test(x.n)); if(v.hint==='axe') opts=opts.filter(x=>/axe/i.test(x.n));
@@ -1634,7 +1644,7 @@ const A={
   short:()=>{const c=C();const left=c.hd.total-c.hd.used;
     sheet(`<h3>☕ Short Rest</h3><p class="muted mb">Recovers Pact slots and short-rest resources. Spend Hit Dice to heal (${esc(c.hd.die)} + CON ${fmt(am(c,'con'))} each).</p><div class="res"><div class="t">Hit Dice left<span>HP ${c.hp.cur}/${c.hp.max}</span></div><b>${left}/${c.hd.total}</b></div><button class="btn o w" data-a="spendhd" ${left<=0?'disabled':''}>Roll a Hit Die</button><div class="g2 mt"><button class="btn g" data-a="close">Cancel</button><button class="btn" data-a="doshort">Finish Short Rest</button></div>`)},
   spendhd:()=>{const c=C();if(c.hd.used>=c.hd.total)return;const s=Number(c.hd.die.slice(1))||8;const r=d(s);const gain=Math.max(1,r+am(c,'con'));c.hd.used++;c.hp.cur=Math.min(c.hp.max,c.hp.cur+gain);save();A.short();render();showToast('Hit Die',gain,`${c.hd.die} [${r}] ${fmt(am(c,'con'))}`,'')},
-  doshort:()=>{const c=C();c.pact.u=0;c.resources.forEach(r=>{if(r.reset==='short')r.cur=r.max;if(r.reset==='short1')r.cur=Math.min(r.max,r.cur+1)});closeModal();save();render(); { const fp=fxPicks(c).filter(x=>x.P.change==='short'); if(fp.length){ setTimeout(()=>sheet(`<h3>Short Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`),60); return } }msg('Short Rest done ✓')},
+  doshort:()=>{const c=C();c.pact.u=0;(c.inventory||[]).forEach(i=>{ if(num(i.chMax)>0&&i.chReset==='short') i.chg=num(i.chMax) });c.resources.forEach(r=>{if(r.reset==='short')r.cur=r.max;if(r.reset==='short1')r.cur=Math.min(r.max,r.cur+1)});closeModal();save();render(); { const fp=fxPicks(c).filter(x=>x.P.change==='short'); if(fp.length){ setTimeout(()=>sheet(`<h3>Short Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`),60); return } }msg('Short Rest done ✓')},
   long:()=>confirmBox('Take a Long Rest? Restores HP, Hit Dice, slots and resources.',()=>{const c=C();c.hp.cur=c.hp.max;c.hp.temp=0;c.hd.used=0;c.death={s:0,f:0};c.pact.u=0;for(let l=1;l<=9;l++)c.slots[l].u=0;
     c.resources.forEach(r=>{if(r.reset!=='none')r.cur=r.max});c.modes.forEach(m=>m.active=false); { const lg=rechargeItems(c,['dawn','dusk','midnight']); if(lg.length) setTimeout(()=>msg('Item charges: '+lg.join(' · ')),900) }if(c.exhaustion>0)c.exhaustion--;if(c.restInsp)c.inspiration=true; const S=curSub(c), K=S&&S.companion, P=K&&(S.picks||[]).find(x=>x.id===K.formPick);
     if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
