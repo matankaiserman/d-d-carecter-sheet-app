@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.59 (no accidental text edits)';
+const APP_VERSION='2.60 (multi-line map text)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -799,14 +799,14 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   const draw=()=>{ const dpr=window.devicePixelRatio||1, W=box.clientWidth, H=box.clientHeight;
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px' }
     ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.setTransform(dpr*mv.s,0,0,dpr*mv.s,dpr*mv.x,dpr*mv.y); ctx.lineCap='round'; ctx.lineJoin='round';
-    const drawTexts=()=>{ ctx.textAlign='center'; ctx.textBaseline='middle'; (m.texts||[]).forEach(t=>{ const sz=+t.sz||20, ang=(+(mv.rotPrev&&mv.rotPrev.id===t.id?mv.rotPrev.v:t.rot)||0)*Math.PI/180; ctx.font=`${t.sm==='i'?'italic ':''}700 ${sz}px Georgia, 'Times New Roman', serif`; t._w=ctx.measureText(t.t||'').width; t._h=sz;
+    const drawTexts=()=>{ ctx.textAlign='center'; ctx.textBaseline='middle'; (m.texts||[]).forEach(t=>{ const sz=+t.sz||20, ang=(+(mv.rotPrev&&mv.rotPrev.id===t.id?mv.rotPrev.v:t.rot)||0)*Math.PI/180; ctx.font=`${t.sm==='i'?'italic ':''}700 ${sz}px Georgia, 'Times New Roman', serif`; const lines=String(t.t||'').split('\n'), lh=sz*1.15; t._w=Math.max(...lines.map(l=>ctx.measureText(l).width),1); t._h=lh*lines.length;
       ctx.save(); ctx.translate(t.x,t.y); ctx.rotate(ang);
-      ctx.lineJoin='round'; ctx.lineWidth=Math.max(2,sz/6); ctx.strokeStyle=(t.color==='#111111'||t.color==='#6b7280')?'rgba(255,255,255,.85)':'rgba(0,0,0,.75)'; ctx.strokeText(t.t||'',0,0); ctx.fillStyle=t.color||'#fff'; ctx.fillText(t.t||'',0,0);
-      if(mv.selText===t.id){ ctx.strokeStyle='#ffd54a'; ctx.lineWidth=2/mv.s; ctx.setLineDash([6/mv.s,4/mv.s]); ctx.strokeRect(-t._w/2-6/mv.s,-sz/2-4/mv.s,t._w+12/mv.s,sz+8/mv.s); ctx.setLineDash([]);
+      ctx.lineJoin='round'; ctx.lineWidth=Math.max(2,sz/6); ctx.strokeStyle=(t.color==='#111111'||t.color==='#6b7280')?'rgba(255,255,255,.85)':'rgba(0,0,0,.75)'; lines.forEach((l,k)=>{ const yy=(k-(lines.length-1)/2)*lh; ctx.strokeText(l,0,yy) }); ctx.fillStyle=t.color||'#fff'; lines.forEach((l,k)=>{ const yy=(k-(lines.length-1)/2)*lh; ctx.fillText(l,0,yy) });
+      if(mv.selText===t.id){ ctx.strokeStyle='#ffd54a'; ctx.lineWidth=2/mv.s; ctx.setLineDash([6/mv.s,4/mv.s]); ctx.strokeRect(-t._w/2-6/mv.s,-t._h/2-4/mv.s,t._w+12/mv.s,t._h+8/mv.s); ctx.setLineDash([]);
         const hx=t._w/2+30/mv.s; ctx.beginPath(); ctx.moveTo(t._w/2+6/mv.s,0); ctx.lineTo(hx-14/mv.s,0); ctx.stroke();
         ctx.beginPath(); ctx.arc(hx,0,14/mv.s,0,Math.PI*2); ctx.fillStyle='#ffd54a'; ctx.fill(); ctx.fillStyle='#111'; ctx.font=`700 ${18/mv.s}px sans-serif`; ctx.fillText('⟳',hx,1/mv.s);
         const ex=-t._w/2-30/mv.s; ctx.strokeStyle='#ffd54a'; ctx.lineWidth=2/mv.s; ctx.beginPath(); ctx.moveTo(-t._w/2-6/mv.s,0); ctx.lineTo(ex+14/mv.s,0); ctx.stroke(); ctx.beginPath(); ctx.arc(ex,0,14/mv.s,0,Math.PI*2); ctx.fillStyle='#ffd54a'; ctx.fill(); ctx.fillStyle='#111'; ctx.font=`700 ${15/mv.s}px sans-serif`; ctx.fillText('✎',ex,1/mv.s);
-        const rx=t._w/2+6/mv.s, ry=sz/2+4/mv.s; ctx.beginPath(); ctx.arc(rx,ry,13/mv.s,0,Math.PI*2); ctx.fillStyle='#ffd54a'; ctx.fill(); ctx.fillStyle='#111'; ctx.font=`700 ${15/mv.s}px sans-serif`; ctx.fillText('⤡',rx,ry+1/mv.s) } ctx.restore() }) };
+        const rx=t._w/2+6/mv.s, ry=t._h/2+4/mv.s; ctx.beginPath(); ctx.arc(rx,ry,13/mv.s,0,Math.PI*2); ctx.fillStyle='#ffd54a'; ctx.fill(); ctx.fillStyle='#111'; ctx.font=`700 ${15/mv.s}px sans-serif`; ctx.fillText('⤡',rx,ry+1/mv.s) } ctx.restore() }) };
     [...m.strokes,...(mv.stroke?[mv.stroke]:[])].forEach(st=>{ ctx.strokeStyle=st.color; ctx.lineWidth=st.w; ctx.beginPath(); st.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(st.pts.length===1) ctx.lineTo(st.pts[0][0]+0.01,st.pts[0][1]); ctx.stroke() }); drawTexts() };
   const placePins=()=>{ pinsEl.querySelectorAll('.pin').forEach(el=>{ const p=m.pins.find(q=>q.id===el.dataset.pin); if(!p) return; el.style.left=(mv.x+p.x*mv.s)+'px'; el.style.top=(mv.y+p.y*mv.s)+'px' }) };
   const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}" ${/draw|erase/.test(mv.mode)?'style="pointer-events:none"':''}><div class="pi" style="background:${p.color||MAP_COLORS[0]}${p.priv?';border-style:dashed':''}"><span>${p.icon||'📍'}</span></div>${mv.labels&&(p.name||p.priv)?`<div class="pl" dir="auto">${p.priv&&isGrp()?'🔒 ':''}${esc(p.name||'')}</div>`:''}</div>`).join(''); placePins() };
@@ -843,7 +843,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   const textAt=(cx,cy)=>{ const [ix,iy]=toImg(cx,cy), pad=10/mv.s; return [...(m.texts||[])].reverse().find(t=>{ const a=-(+t.rot||0)*Math.PI/180, dx=ix-t.x, dy=iy-t.y, rx=dx*Math.cos(a)-dy*Math.sin(a), ry=dx*Math.sin(a)+dy*Math.cos(a); return Math.abs(rx)<=(t._w||40)/2+pad&&Math.abs(ry)<=(t._h||20)/2+pad }) };
   const TSIZES=[['S',0.014],['M',0.022],['L',0.034],['XL',0.05]];
   const textForm=(t,isNew)=>{ mv.selText=t.id; draw(); const W=img.naturalWidth;
-    const d=sheetIn(`<h3>${isNew?'New text':'Edit text'}</h3><input id="mtext" dir="auto" placeholder="e.g. The Sunken Road · Kingdom of Inia" value="${esc(t.t||'')}">
+    const d=sheetIn(`<h3>${isNew?'New text':'Edit text'}</h3><textarea id="mtext" dir="auto" rows="2" placeholder="e.g. The Sunken Road — press Enter for a new line">${esc(t.t||'')}</textarea>
       <div class="mvrow mb" style="justify-content:flex-start">${TSIZES.map(([l,f])=>`<button class="mb ${Math.abs((+t.sz||0)-W*f)<1?'on':''}" data-mv="tsize" data-f="${f}">${l}</button>`).join('')}<button class="mb ${t.sm==='i'?'on':''}" data-mv="titalic"><i>Italic</i></button></div>
       <div class="mvrow mb" style="justify-content:flex-start">${MAP_COLORS.map(c=>`<button class="sw ${(t.color||'#ffffff')===c?'on':''}" style="background:${c}" data-mv="tcolor" data-c="${c}"></button>`).join('')}</div>
       <div class="mvrow mb" style="justify-content:flex-start"><span class="small">Rotation ${+t.rot||0}° — rotate it on the map with ⟳</span>${+t.rot?'<button class="mb" data-mv="trotq" data-v="0">Straighten</button>':''}</div>
@@ -919,7 +919,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     else if(k==='titalic'){ const sh2=b.closest('.mvsheet'); sh2._sm=sh2._sm==='i'?'':'i'; b.classList.toggle('on',sh2._sm==='i') }
     else if(k==='tcolor'){ const sh2=b.closest('.mvsheet'); sh2._color=b.dataset.c; sh2.querySelectorAll('[data-mv=tcolor]').forEach(x=>x.classList.toggle('on',x===b)) }
     else if(k==='tpriv'){ const sh2=b.closest('.mvsheet'); sh2._priv=b.dataset.v==='1'; sh2.querySelectorAll('[data-mv=tpriv]').forEach(x=>x.classList.toggle('g',x!==b)) }
-    else if(k==='tsave'){ const sh2=b.closest('.mvsheet'), t=m.texts.find(q=>q.id===sh2.dataset.text); const v=document.getElementById('mtext').value.trim(); if(!t) return; if(!v){ msg('Type the text first'); return }
+    else if(k==='tsave'){ const sh2=b.closest('.mvsheet'), t=m.texts.find(q=>q.id===sh2.dataset.text); const v=document.getElementById('mtext').value.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter((x,k,a)=>x||k<a.length-1).join('\n').trim(); if(!t) return; if(!v){ msg('Type the text first'); return }
       t.t=v; t.sz=sh2._sz; t.color=sh2._color; t.sm=sh2._sm; t.rot=sh2._rot||0; if(sh2._priv&&isGrp()) t.priv=true; else delete t.priv; sh2.dataset.isnewt=''; saveMapMeta(m); closeSheetIn(); mv.selText=t.id; draw(); tools.querySelector('.hint').textContent='✎ edit · ⟳ rotate · ⤡ resize · drag to move' }
     else if(k==='trotq'){ const sh2=b.closest('.mvsheet'); sh2._rot=0; mv.rotPrev={id:sh2.dataset.text,v:0}; b.remove(); draw() }
     else if(k==='tcancel'){ closeSheetIn(); draw() }
