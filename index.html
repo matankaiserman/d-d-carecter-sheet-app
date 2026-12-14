@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.50 (5etools items)';
+const APP_VERSION='2.51 (items in features)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -395,7 +395,8 @@ function applyItemDB(i,e){ e=e||itemDBFor(i.name); if(!e) return false; let ch=f
 async function migrateItems(){ await loadItems(); let any=false;
   chars.forEach(c=>{ (c.inventory||[]).forEach(i=>{ if(i.dbChecked>=2) return; const first=!i.dbChecked; i.dbChecked=2; any=true; const wasU=i.attuned===undefined;
     if(applyItemDB(i)&&i.attune&&wasU){ const k=dbKey(i.name); i.attuned=(c.attune||[]).some(t=>t&&dbKey(t)===k) } }) });
-  if(any){ LS.set('dnd24.chars',chars); if(['gear','combat','stats','features'].includes(tab)) render() } }
+  if(any) LS.set('dnd24.chars',chars);
+  if(['gear','combat','stats','features'].includes(tab)&&!document.querySelector('#modal .sheet')&&!mv) render() } // the item list arrives after the first draw
 let itemFilter='all';
 const IFILT=[['all','All'],['magic','✨ Magic'],['weapon','Weapons'],['armor','Armor & shields'],['gear','Gear & tools']];
 function itemMatches(e,q){ if(q&&!e.n.toLowerCase().includes(q.toLowerCase())) return false;
@@ -764,8 +765,8 @@ function itemPowerCards(c){ const act=activeItems(c).map(i=>({i,e:dbOf(i)})).fil
   return `<div class="card"><h2>ITEM POWERS</h2>`+act.map(({i,e})=>{ const mx=itemMaxCh(i), cur=i.chg===undefined?mx:num(i.chg);
     return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">✨ ${esc(i.name)}</div><div class="meta">${esc([(e.sp||[]).length?'Spells: '+e.sp.join(', '):'',(e.res||[]).length?'Resistance: '+e.res.join(', '):'',(e.imm||[]).length?'Immune: '+e.imm.join(', '):'',(e.cim||[]).length?"Can't be "+e.cim.join(', '):'',mx&&e.rc?'regains '+(e.ra||'all')+' charges at '+e.rc:''].filter(Boolean).join(' · '))}</div></div>
       ${mx?`<div class="ctr"><button data-a="chg" data-id="${i.id}" data-d="-1">−</button><span>${cur}/${mx}</span><button data-a="chg" data-id="${i.id}" data-d="1">+</button></div>`:''}</div>${openItem[i.id]?`<div class="desc" dir="auto">${esc(itemText(i))}</div>`:''}</div>` }).join('')+`<div class="muted">From equipped (and attuned) items. Tap a name for what it does.</div></div>` }
-function itemFeatureCard(c){ const list=(c.inventory||[]).filter(i=>(i.attune||itemOn(i))&&(itemText(i)||i.notes)&&(dbOf(i)||{}).r);
-  if(!list.length) return '';
+function itemFeatureCard(c){ const list=(c.inventory||[]).filter(i=>(dbOf(i)||{}).r||i.attune||itemSummary(i).length);
+  if(!list.length) return `<div class="card"><h2>MAGIC ITEMS</h2><div class="muted">No magic items yet. Add one in the Gear tab (✎ → ＋ Add item → ✨ Magic); while it is equipped (and attuned, if needed) its powers show here and in Combat.</div></div>`;
   return `<div class="card"><h2>MAGIC ITEMS <span class="tools"><button class="chip" data-a="itemAll">Open all</button></span></h2>`+list.map(i=>{ const on=itemOn(i);
     return `<div class="item" style="${on?'':'opacity:.55'}"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">${openItem[i.id]?'▾':'▸'} ✨ ${esc(i.name)}</div><div class="meta">${esc([itemSummary(i).join(', '),on?'active':i.attune&&!i.attuned?'needs attunement':'not equipped'].filter(Boolean).join(' · '))}</div></div></div>${openItem[i.id]?`<div class="desc" dir="auto">${esc([i.notes,itemText(i)].filter(Boolean).join('\n\n'))}</div>`:''}</div>` }).join('')+`</div>` }
 let mv=null;
