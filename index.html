@@ -328,7 +328,13 @@ let tab=LS.get('dnd24.tab','combat');
 let editing=false, rollMode=0; // 0 normal,1 adv,2 dis
 let openSpell={},openAtk={},openFeat={},openItem={};
 const C=()=>chars.find(c=>c.id===curId);
-function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)c[k]=b[k]}for(const k in b.notes)if(c.notes[k]===undefined)c.notes[k]='';return c}
+function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)c[k]=b[k]}for(const k in b.notes)if(c.notes[k]===undefined)c.notes[k]='';
+  if(!c.magicMig){ // older sheets: a "+1 Longsword" attack had the +1 typed into its own bonus; the item now adds it, so remove it once
+    const plain=n=>(n||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').replace(/^\+[1-3]\s*/,'').trim();
+    (c.attacks||[]).forEach(a=>{ const it=(c.inventory||[]).find(i=>/(^|\s)\+[1-3](\s|$)/.test(i.name||'')&&plain(i.name)===plain(a.name)); if(!it||a.itemId) return; const n=+(it.name.match(/\+([1-3])/)[1]);
+      if(num(a.bonusAtk)>=n&&it.eq){ a.bonusAtk=num(a.bonusAtk)-n; if(num(a.bonusDmg)>=n) a.bonusDmg=num(a.bonusDmg)-n; a.itemId=it.id } });
+    c.magicMig=1 }
+  return c}
 let saveT=null;
 function save(c=C()){ if(c&&c._ph&&c!==chars.find(x=>x._ph)) delete c._ph; if(chars.some(x=>!x._ph)&&chars.some(x=>x._ph)){ chars=chars.filter(x=>!x._ph); if(!chars.find(x=>x.id===curId)) curId=chars[0].id } if(c) c.updatedAt=Date.now(); LS.set('dnd24.chars',chars); LS.set('dnd24.cur',curId); }
 
@@ -337,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.47 (armor models)';
+const APP_VERSION='2.48 (magic items)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -349,7 +355,7 @@ const activeModes=c=>(c.modes||[]).filter(m=>m.active);
 const hasSwapFeat=c=>(c.features||[]).some(f=>/rage\s*swap/i.test(f.title||''));
 const effSwap=(c,m)=>/rage/i.test(m.name||'')?(hasSwapFeat(c)?'str-int':(m.swap==='str-int'?'':m.swap||'')):(m.swap||'');
 const swapOf=(c,m,a)=>{const w=effSwap(c,m).split('-'); return w.length===2&&w.includes(a)?w[w[0]===a?1:0]:null};
-function score(c,a){ let s=num(c.abilities[a]); activeModes(c).forEach(m=>{const o=swapOf(c,m,a); if(o) s=num(c.abilities[o])}); activeModes(c).forEach(m=>{const o=m.over&&m.over[a]; if(o!==''&&o!=null&&isFinite(Number(o))) s=Number(o)}); return s }
+function score(c,a){ let s=num(c.abilities[a]); (c.inventory||[]).forEach(i=>{ if(itemOn(i)&&i.setAb===a&&num(i.setVal)>s) s=num(i.setVal) }); activeModes(c).forEach(m=>{const o=swapOf(c,m,a); if(o) s=num(c.abilities[o])}); activeModes(c).forEach(m=>{const o=m.over&&m.over[a]; if(o!==''&&o!=null&&isFinite(Number(o))) s=Number(o)}); return s }
 const overridden=(c,a)=>activeModes(c).some(m=>swapOf(c,m,a)||(m.over&&m.over[a]!==''&&m.over[a]!=null));
 const rageDmg=c=>{const l=num(c.level)||1; return l<9?2:l<16?3:4};
 const SWAPS=[['','No swap'],['str-int','STR ↔ INT'],['str-dex','STR ↔ DEX'],['str-con','STR ↔ CON'],['str-wis','STR ↔ WIS'],['str-cha','STR ↔ CHA'],['dex-int','DEX ↔ INT'],['dex-wis','DEX ↔ WIS'],['dex-cha','DEX ↔ CHA'],['int-wis','INT ↔ WIS'],['int-cha','INT ↔ CHA'],['wis-cha','WIS ↔ CHA'],['con-int','CON ↔ INT']];
@@ -361,18 +367,50 @@ function rageSwap(c,on){ let m=(c.modes||[]).find(x=>/rage/i.test(x.name));
   c.features=c.features.filter(f=>f.title!==SWAP_FEAT);
   if(on) c.features.push({id:uid(),cat:'feat',title:'Rage Swap: STR ↔ INT (custom)',text:'House rule: while raging, your STR and INT scores trade places (e.g. STR 10 / INT 19 becomes STR 19 / INT 10). Everything based on them — attacks, damage, saves, skills — uses the swapped values until the Rage ends. Takes effect when you press ENTER RAGE in the Combat tab. Delete this feat to remove the swap.'});
   return m }
+
+/* ---- magic items: equipped (and attuned when required) items add their bonuses automatically ---- */
+const ARMOR_T=[['Padded Armor',11,99,1],['Leather Armor',11,99,0],['Studded Leather',12,99,0],['Hide Armor',12,2,0],['Chain Shirt',13,2,0],['Scale Mail',14,2,1],['Breastplate',14,2,0],['Half Plate',15,2,1],['Ring Mail',14,0,1],['Chain Mail',16,0,1],['Splint',17,0,1],['Plate Armor',18,0,1],['Plate',18,0,1]];
+const armorOf=i=>{ const n=(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b|^\+[1-3]\s*/g,'').trim(); return ARMOR_T.find(a=>a[0]==='Plate'?/^plate( armor)?$/.test(n)||/\bplate armor\b/.test(n):new RegExp('\\b'+a[0].toLowerCase()+'\\b').test(n)) };
+function itemSummary(i){ const k=itemKind(i), mg=itemMagic(i), b=i.bon||{}, out=[];
+  if(mg) out.push((k==='weapon'?'+'+mg+' hit & dmg':k==='armor'||k==='shield'?'+'+mg+' AC':'+'+mg));
+  [['ac','AC'],['save','saves'],['spell','spell atk/DC'],['atk','weapon hit'],['dmg','weapon dmg'],['init','init'],['speed','ft speed']].forEach(([x,l])=>{ if(num(b[x])) out.push((num(b[x])>0?'+':'')+num(b[x])+' '+l) });
+  if(i.setAb&&num(i.setVal)) out.push(i.setAb.toUpperCase()+' '+num(i.setVal)); return out }
+function itemTags(c,i){ const sm=itemSummary(i); if(!sm.length&&!i.attune) return ''; const on=itemOn(i);
+  const st=i.attune?(i.attuned?(i.eq?' · 🔗 attuned':' · 🔗 attuned (not equipped)'):' · ⚠️ needs attunement'):(i.eq?'':' · not equipped');
+  return ` · <b style="color:${on?'var(--accent)':'var(--muted,#999)'}">✨ ${esc(sm.join(', ')||'magic')}</b>${st}` }
+const isShield=i=>/\bshield\b/i.test(i.name||'')&&!/spell|guardian|ward/i.test(i.name||'');
+const isWeaponName=n=>!!((RULES&&RULES.weapons)||[]).find(w=>new RegExp('\\b'+w.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(n||''));
+function itemKind(i){ if(i.kind) return i.kind; if(isShield(i)) return 'shield'; if(armorOf(i)) return 'armor'; if(isWeaponName(i.name)) return 'weapon'; return 'other' }
+const itemMagic=i=>{ if(i.magic!==undefined&&i.magic!==''&&i.magic!==null) return num(i.magic); const m=(i.name||'').match(/(?:^|\s)\+([1-3])(?:\s|$)/); return m?+m[1]:0 };
+const itemOn=i=>!!i.eq&&(!i.attune||!!i.attuned);
+const activeItems=c=>(c.inventory||[]).filter(itemOn);
+const itemBon=(c,k)=>activeItems(c).reduce((s,i)=>s+num((i.bon||{})[k]),0);
+const attunedCount=c=>(c.inventory||[]).filter(i=>i.attune&&i.attuned).length;
+function acOf(c){ let base=num(c.ac), note=c.acNote||'', mag=0;
+  const items=activeItems(c), arm=items.find(i=>itemKind(i)==='armor'), sh=items.find(i=>itemKind(i)==='shield');
+  if(c.acAuto){ const dm=am(c,'dex'); const t=arm&&(armorOf(arm)||null);
+    if(arm&&t){ base=t[1]+Math.min(dm,t[2]); note=arm.name } else if(arm){ base=num(c.ac); note=arm.name }
+    else if(clsKey(c)==='barbarian'){ base=10+dm+am(c,'con'); note='Unarmored Defense' } else if(clsKey(c)==='monk'&&!sh){ base=10+dm+am(c,'wis'); note='Unarmored Defense' } else { base=10+dm; note='No armor' }
+    if(sh){ base+=2; note+=' + Shield' } }
+  if(arm) mag+=itemMagic(arm); if(sh) mag+=itemMagic(sh);
+  const other=itemBon(c,'ac'); const tot=base+mag+other;
+  return {ac:tot, note:note+(mag||other?` · magic +${mag+other}`:'')} }
+function itemForAttack(c,a){ if(a.itemId){ const i=(c.inventory||[]).find(x=>x.id===a.itemId); if(i) return i }
+  const n=(a.name||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').trim(); if(!n) return null;
+  return (c.inventory||[]).find(i=>itemKind(i)==='weapon'&&(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').replace(/^\+[1-3]\s*/,'').trim()===n)||null }
 const am=(c,a)=>mod(score(c,a));
-const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0);
+const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0)+itemBon(c,'save');
 const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])));
-const initB=c=>am(c,'dex')+num(c.initBonus);
+const initB=c=>am(c,'dex')+num(c.initBonus)+itemBon(c,'init');
 const passive=c=>10+skillB(c,'perception','wis');
-const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility);
-const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility);
+const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility)+itemBon(c,'spell');
+const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility)+itemBon(c,'spell');
 function atkAbil(c,a){ if(a.abil==='none') return null; if(a.abil==='fin') return am(c,'str')>=am(c,'dex')?'str':'dex'; return a.abil }
 function atkCalc(c,a){
   const ab=atkAbil(c,a); const m=ab?am(c,ab):0;
-  const hit=m+(a.prof?pb(c):0)+num(a.bonusAtk);
-  let dm=(a.dmgAbil&&ab?m:0)+num(a.bonusDmg);
+  const it=a.kind==='save'?null:itemForAttack(c,a), mg=it&&itemOn(it)?itemMagic(it):0, wb=a.kind==='save'||a.spell?0:1;
+  const hit=m+(a.prof?pb(c):0)+num(a.bonusAtk)+mg+(wb?itemBon(c,'atk'):0);
+  let dm=(a.dmgAbil&&ab?m:0)+num(a.bonusDmg)+mg+(wb?itemBon(c,'dmg'):0);
   if(ab==='str') activeModes(c).forEach(x=>dm+=num(x.dmgBonus));
   const dice=(a.dice||'').trim();
   const dmgStr=dice?(dice+(dm?(dm>0?' + '+dm:' − '+(-dm)):'')):(dm>0?String(dm):'—');
@@ -459,7 +497,7 @@ function rCombat(c){
   if(c.hp.cur<=0){h+=`<div class="ds"><div class="grp"><div class="muted">Successes</div><div>${[0,1,2].map(i=>`<button class="c ${i<c.death.s?'s':''}" data-a="ds" data-k="s" data-i="${i}"></button>`).join('')}</div></div><div class="grp"><div class="muted">Failures</div><div>${[0,1,2].map(i=>`<button class="c ${i<c.death.f?'f':''}" data-a="ds" data-k="f" data-i="${i}"></button>`).join('')}</div></div></div><button class="btn o w mt" data-a="deathroll">Roll Death Save</button>`}
   h+=`</div>`;
   h+=`<div class="card"><h2>DEFENSE & SPEED</h2><div class="g3">
-   <div class="box"><div class="l">Armor Class</div><div class="v">${c.ac}</div><div class="s" dir="auto">${esc(c.acNote||'')}</div></div>
+   <div class="box"><div class="l">Armor Class</div><div class="v">${acOf(c).ac}</div><div class="s" dir="auto">${esc(acOf(c).note)}</div></div>
    <div class="box tap" data-a="rollInit"><div class="l">Initiative 🎲</div><div class="v">${fmt(initB(c))}</div><div class="s">DEX ${score(c,'dex')}</div></div>
    <div class="box"><div class="l">Speed</div><div class="v">${spd}ft</div><div class="s">${c.size||''}</div></div>
    <div class="box"><div class="l">Proficiency</div><div class="v">${fmt(pb(c))}</div><div class="s">Level ${c.level}</div></div>
@@ -541,8 +579,12 @@ function rFeatures(c){
 function rGear(c){
   const wt=c.inventory.reduce((s,i)=>s+num(i.wt)*num(i.qty),0); const cap=score(c,'str')*15;
   let h=`<div class="card"><h2>COINS</h2><div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<div><label>${k.toUpperCase()}</label><input type="number" inputmode="numeric" data-bind="coins.${k}" data-num="1" value="${num(c.coins[k])}"></div>`).join('')}</div></div>`;
-  h+=`<div class="card"><h2>INVENTORY <span class="muted" style="letter-spacing:0">${wt} / ${cap} lb</span>${c.inventory.some(i=>i.notes)?`<span class="tools"><button class="chip" data-a="itemAll">${c.inventory.filter(i=>i.notes).every(i=>openItem[i.id])?'Close all':'Open all'}</button></span>`:''}</h2>`+c.inventory.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" ${i.notes?`data-a="toggleItem" data-id="${i.id}"`:''}><div class="nm" dir="auto">${i.notes?(openItem[i.id]?'▾ ':'▸ '):''}${i.eq?'🛡️ ':''}${esc(i.name)}</div><div class="meta" dir="auto">${num(i.wt)} lb each</div></div><div class="ctr"><button data-a="qty" data-id="${i.id}" data-d="-1">−</button><span>×${num(i.qty)}</span><button data-a="qty" data-id="${i.id}" data-d="1">+</button></div><button class="pencil" data-a="editItem" data-id="${i.id}">✎</button></div>${i.notes&&openItem[i.id]?`<div class="desc" dir="auto">${esc(i.notes)}</div>`:''}</div>`).join('')+`<button class="add" data-a="addItem">+ Add item</button></div>`;
-  h+=`<div class="card"><h2>MAGIC ITEM ATTUNEMENT</h2>${[0,1,2].map(i=>`<input class="mb" dir="auto" data-bind="attune.${i}" value="${esc(c.attune[i]||'')}" placeholder="Attunement slot ${i+1}">`).join('')}</div>`;
+  h+=`<div class="card"><h2>INVENTORY <span class="muted" style="letter-spacing:0">${wt} / ${cap} lb</span>${c.inventory.some(i=>i.notes)?`<span class="tools"><button class="chip" data-a="itemAll">${c.inventory.filter(i=>i.notes).every(i=>openItem[i.id])?'Close all':'Open all'}</button></span>`:''}</h2>`+c.inventory.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" ${i.notes?`data-a="toggleItem" data-id="${i.id}"`:''}><div class="nm" dir="auto">${i.notes?(openItem[i.id]?'▾ ':'▸ '):''}${i.eq?'🛡️ ':''}${esc(i.name)}</div><div class="meta" dir="auto">${num(i.wt)} lb each${itemTags(c,i)}</div></div><div class="ctr"><button data-a="qty" data-id="${i.id}" data-d="-1">−</button><span>×${num(i.qty)}</span><button data-a="qty" data-id="${i.id}" data-d="1">+</button></div><button class="pencil" data-a="editItem" data-id="${i.id}">✎</button></div>${i.notes&&openItem[i.id]?`<div class="desc" dir="auto">${esc(i.notes)}</div>`:''}</div>`).join('')+`<button class="add" data-a="addItem">+ Add item</button></div>`;
+  { const need=c.inventory.filter(i=>i.attune), n=attunedCount(c);
+    h+=`<div class="card"><h2>MAGIC ITEM ATTUNEMENT <span class="muted" style="letter-spacing:0;${n>3?'color:var(--red)':''}">${n} / 3</span></h2>`+
+     (need.length?need.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0"><div class="nm" dir="auto">${esc(i.name)}</div><div class="meta">${esc(itemSummary(i).join(', ')||'see notes')}${i.eq?'':' · not equipped'}</div></div><button class="btn sm ${i.attuned?'':'g'}" data-a="attuneTog" data-id="${i.id}">${i.attuned?'🔗 Attuned':'Attune'}</button></div></div>`).join(''):'<div class="muted mb">Mark an item “Requires attunement” (✎ on the item) and attune it here. Bonuses of attunement items only count while attuned and equipped.</div>')+
+     (n>3?'<div class="small" style="color:var(--red)">More than 3 attuned items — the rules allow 3.</div>':'')+
+     `<details class="mt"><summary class="muted">Free-text slots (old)</summary>${[0,1,2].map(i=>`<input class="mb" dir="auto" data-bind="attune.${i}" value="${esc(c.attune[i]||'')}" placeholder="Attunement slot ${i+1}">`).join('')}</details></div>`; }
   h+=`<div class="card"><h2>🛍️ GROUP LOOT</h2><div class="muted mb">Kept on this phone. Use “Share loot” to send the list to the party.</div>
    <textarea id="loot-ta" rows="8" dir="auto" placeholder="Party gold, treasure, items, who holds what...">${esc(loot.text)}</textarea><div class="g2 mt"><button class="btn" data-a="saveLoot">Save</button><button class="btn o" data-a="shareLoot">Share loot</button></div></div>`;
   return h;
@@ -819,7 +861,7 @@ function confirmBox(text,yes,label='Delete'){ sheet(`<h3>${esc(text)}</h3><div c
 const ABSEL=[['str','STR'],['dex','DEX'],['con','CON'],['int','INT'],['wis','WIS'],['cha','CHA']];
 const F={
   basics:[{k:'name',l:'Character name',full:1},{k:'cls',l:'Class'},{k:'level',l:'Level',t:'num'},{k:'subclass',l:'Subclass'},{k:'species',l:'Species'},{k:'background',l:'Background'},{k:'alignment',l:'Alignment'},{k:'xp',l:'XP'},{k:'size',l:'Size'},
-    {k:'speed',l:'Speed (ft)',t:'num'},{k:'ac',l:'Armor Class',t:'num'},{k:'acNote',l:'AC note'},{k:'initBonus',l:'Extra initiative bonus',t:'num'},{k:'hp.max',l:'Max HP',t:'num'},{k:'hp.cur',l:'Current HP',t:'num'},
+    {k:'speed',l:'Speed (ft)',t:'num'},{k:'ac',l:'Base AC (without magic bonuses)',t:'num'},{k:'acAuto',l:'Calculate AC from equipped armor & shield',t:'check',full:1},{k:'acNote',l:'AC note'},{k:'initBonus',l:'Extra initiative bonus',t:'num'},{k:'hp.max',l:'Max HP',t:'num'},{k:'hp.cur',l:'Current HP',t:'num'},
     {k:'hd.die',l:'Hit die',t:'sel',o:[['d6','d6'],['d8','d8'],['d10','d10'],['d12','d12']]},{k:'hd.total',l:'Hit dice total',t:'num'},
     {k:'spellAbility',l:'Spellcasting ability',t:'sel',o:[['none','None'],...ABSEL]},{k:'restInsp',l:'Gain Heroic Inspiration on Long Rest (Human)',t:'check',full:1}],
   abil:ABIL.map(a=>({k:'abilities.'+a,l:ABN[a],t:'num'})),
@@ -830,7 +872,14 @@ const F={
   res:[{k:'name',l:'Name',full:1},{k:'cur',l:'Current',t:'num'},{k:'max',l:'Max',t:'num'},{k:'reset',l:'Recovers on',t:'sel',o:Object.entries(RESETS),full:1},{k:'note',l:'Note',t:'area',r:2}],
   spell:[{k:'name',l:'Name',full:1},{k:'lvl',l:'Level (0 = cantrip)',t:'num'},{k:'time',l:'Casting time'},{k:'range',l:'Range'},{k:'comp',l:'Components'},{k:'dur',l:'Duration',full:1},{k:'conc',l:'Concentration',t:'check'},{k:'ritual',l:'Ritual',t:'check'},{k:'prep',l:'Prepared',t:'check'},{k:'desc',l:'Description',t:'area',r:6}],
   feat:[{k:'title',l:'Title',full:1},{k:'cat',l:'Section',t:'sel',o:FEAT_CATS,full:1},{k:'text',l:'Text',t:'area',r:6}],
-  item:[{k:'name',l:'Name',full:1},{k:'qty',l:'Quantity',t:'num'},{k:'wt',l:'Weight (lb each)',t:'num'},{k:'eq',l:'Equipped / worn',t:'check',full:1},{k:'notes',l:'Notes',t:'area',r:2}]
+  item:[{k:'name',l:'Name',full:1},{k:'qty',l:'Quantity',t:'num'},{k:'wt',l:'Weight (lb each)',t:'num'},{k:'eq',l:'Equipped / worn / held',t:'check',full:1},
+    {k:'kind',l:'Type',t:'sel',o:[['','Auto (from the name)'],['weapon','Weapon'],['armor','Armor'],['shield','Shield'],['other','Other item']]},{k:'magic',l:'Magic +N (weapon: hit & damage · armor/shield: AC)',t:'num',blank:1,ph:'from name'},
+    {k:'attune',l:'Requires attunement',t:'check'},{k:'attuned',l:'I am attuned to it',t:'check'},
+    {k:'bon.ac',l:'+ AC (rings, cloaks…)',t:'num',blank:1,ph:'0'},{k:'bon.save',l:'+ all saving throws',t:'num',blank:1,ph:'0'},
+    {k:'bon.spell',l:'+ spell attack & save DC',t:'num',blank:1,ph:'0'},{k:'bon.atk',l:'+ all weapon attack rolls',t:'num',blank:1,ph:'0'},
+    {k:'bon.dmg',l:'+ all weapon damage',t:'num',blank:1,ph:'0'},{k:'bon.init',l:'+ initiative',t:'num',blank:1,ph:'0'},
+    {k:'bon.speed',l:'+ speed (ft)',t:'num',blank:1,ph:'0'},{k:'setAb',l:'Sets an ability to…',t:'sel',o:[['','—'],['str','STR'],['dex','DEX'],['con','CON'],['int','INT'],['wis','WIS'],['cha','CHA']]},
+    {k:'setVal',l:'…this score (if higher)',t:'num',blank:1,ph:'e.g. 19'},{k:'notes',l:'Notes / other effects',t:'area',r:2}]
 };
 function modeFields(c){return [{k:'name',l:'Name',full:1},...ABIL.map(a=>({k:'over.'+a,l:a.toUpperCase()+' becomes',t:'num',blank:1,ph:'—'})),{k:'swap',l:hasSwapFeat(c)?'Extra swap (STR ↔ INT on Rage comes from the Rage Swap feat)':'Swap two scores while on',t:'sel',o:SWAPS,full:1},{k:'dmgBonus',l:'+ damage on STR attacks',t:'num'},{k:'resId',l:'Uses resource',t:'sel',o:[['','None'],...c.resources.map(r=>[r.id,r.name])]},{k:'note',l:'Effect text',t:'area',r:3}]}
 function editList(listName,schema,id,title){ const c=C(); const it=c[listName].find(x=>x.id===id); if(!it) return;
@@ -930,7 +979,7 @@ function syncPickFx(c){ let changed=false; const S=curSub(c); if(!S) return fals
       else { c.attacks.unshift({id:uid(),...want}); changed=true } }
     const sp=on?num(o.fx.speed):0; if(num(c.speedFx)!==sp){ c.speedFx=sp; changed=true } });
   return changed }
-const speedOf=c=>num(c.speed)+num(c.speedFx);
+const speedOf=c=>num(c.speed)+num(c.speedFx)+itemBon(c,'speed');
 function pickChips(c,P,from){ const cur=((c.subPicks||{})[P.id]||[])[0]; return `<div class="pips mb" style="gap:6px">${P.opts.map(o=>`<button class="chip ${cur===o.name?'on':''}" data-a="fxpick" data-id="${P.id}" data-v="${esc(o.name)}" data-from="${from||''}">${esc(o.name)}</button>`).join('')}</div>` }
 function pickCombatCards(c){ return fxPicks(c).map(({S,P,o})=>{ const L=num(c.level);
   let h=`<div class="card"><h2>${esc(P.label.toUpperCase())}${o?' — '+esc(o.name.toUpperCase()):''}</h2><div class="muted mb">${o?'Model':'Choose a model'} (you can switch after a ${P.change==='short'?'Short or Long':'Long'} Rest):</div>${pickChips(c,P,'combat')}`;
@@ -1190,7 +1239,7 @@ function pdfReview(){
    <div class="fld"><label>Subclass</label><input data-pdf="subclass" value="${esc(c.subclass)}"></div><div class="fld"><label>Species</label><input data-pdf="species" value="${esc(c.species)}"></div></div>
    ${['armor','weapons','tools'].map(k=>`<div class="fld"><label>${k==='armor'?'Armor training':k==='weapons'?'Weapon proficiencies':'Tool proficiencies'}</label><input data-pdf="prof.${k}" value="${esc((c.prof||{})[k]||'')}"></div>`).join('')}
    <div class="card"><h2>WHAT WAS FOUND</h2><div class="g3 mb">${ABIL.map(a=>`<div class="box"><div class="l">${a.toUpperCase()}</div><div class="v">${c.abilities[a]}</div></div>`).join('')}</div>
-    <div class="small" style="line-height:1.8">AC <b>${c.ac}</b> · HP <b>${c.hp.cur}/${c.hp.max}</b> · Hit Dice <b>${c.hd.total}${esc(c.hd.die)}</b> · Speed <b>${speedOf(c)} ft</b><br>
+    <div class="small" style="line-height:1.8">AC <b>${acOf(c).ac}</b> · HP <b>${c.hp.cur}/${c.hp.max}</b> · Hit Dice <b>${c.hd.total}${esc(c.hd.die)}</b> · Speed <b>${speedOf(c)} ft</b><br>
     Background <b>${esc(c.background||'—')}</b> · Saves: <b>${Object.keys(c.saveProf).map(a=>a.toUpperCase()).join(', ')||'—'}</b><br>
     Skills: <b>${Object.entries(c.skills).map(([k,v])=>(SKILLS.find(x=>x[0]===k)||[,k])[1]+(v==2?' (expertise)':'')).join(', ')||'—'}</b><br>
     ✨ ${c.spells.length} spells · ⚔️ ${c.attacks.length} attacks · 📜 ${c.features.length} features · 🎒 ${c.inventory.length} items · ${c.resources.length} resources<br>
@@ -1488,6 +1537,7 @@ const A={
   mapMove:async el=>{const i=MAPS.findIndex(x=>x.id===el.dataset.id), j=i+Number(el.dataset.d); if(j<0||j>=MAPS.length) return; [MAPS[i],MAPS[j]]=[MAPS[j],MAPS[i]]; MAPS.forEach((m,k)=>m.order=k);
     await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(cleanMap(m)))); render(); A.mapMenu(el)},
   mapDel:el=>{const id=el.dataset.id; const mm=MAPS.find(x=>x.id===id); confirmBox(mm&&mm.shared?'Delete this map from this device? (Others in the group keep it.)':'Delete this map from this device?',async()=>{ if(mm&&mm.shared){ LS.set('dnd24.hiddenMaps',[...hiddenMaps(),mm.sid]); if(fbSubs[mm.sid]){fbSubs[mm.sid]();delete fbSubs[mm.sid]} } await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('blob').delete(id)}); MAPS=MAPS.filter(x=>x.id!==id); render() })},
+  attuneTog:el=>{ const c=C(), i=c.inventory.find(x=>x.id===el.dataset.id); if(!i) return; if(!i.attuned&&attunedCount(c)>=3) msg('Already 3 attuned items — un-attune one first (allowed anyway)'); i.attuned=!i.attuned; save(); render() },
   toggleComp:()=>{openFeat['_comp']=!openFeat['_comp'];render()},
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
   itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},

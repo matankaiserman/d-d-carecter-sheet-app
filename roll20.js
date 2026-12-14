@@ -321,6 +321,11 @@ function parseRoll20(items,opt){
   if(!c.spells.length&&c.spellAbility!=='none') W.push('No spells found in the spell table.');
   if(!c.inventory.length) W.push('No inventory items found.');
   if(!c.features.length) W.push('No features found.');
+  // a "+1 Longsword" in the inventory: the app adds the +1 from the item itself, so take it out of the attack's leftover bonus
+  const plain=n=>(n||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').replace(/^\+[1-3]\s*/,'').trim();
+  (c.attacks||[]).forEach(a=>{ const it=(c.inventory||[]).find(i=>/(^|\s)\+[1-3](\s|$)/.test(i.name||'')&&plain(i.name)===plain(a.name)); if(!it) return; const n=+(it.name.match(/\+([1-3])/)[1]);
+    a.itemId=it.id; it.eq=true; if(a.bonusAtk>=n) a.bonusAtk-=n; if(a.bonusDmg>=n) a.bonusDmg-=n; });
+  c.magicMig=1;
   return {char:c,warnings:W};
 }
 root.parseRoll20=parseRoll20;
