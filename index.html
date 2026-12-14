@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.49 (magic item list)';
+const APP_VERSION='2.50 (5etools items)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -370,35 +370,50 @@ function rageSwap(c,on){ let m=(c.modes||[]).find(x=>/rage/i.test(x.name));
 
 /* ---- magic items: equipped (and attuned when required) items add their bonuses automatically ---- */
 const ARMOR_T=[['Padded Armor',11,99,1],['Leather Armor',11,99,0],['Studded Leather',12,99,0],['Hide Armor',12,2,0],['Chain Shirt',13,2,0],['Scale Mail',14,2,1],['Breastplate',14,2,0],['Half Plate',15,2,1],['Ring Mail',14,0,1],['Chain Mail',16,0,1],['Splint',17,0,1],['Plate Armor',18,0,1],['Plate',18,0,1]];
-const armorOf=i=>{ const n=(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b|^\+[1-3]\s*/g,'').trim(); return ARMOR_T.find(a=>a[0]==='Plate'?/^plate( armor)?$/.test(n)||/\bplate armor\b/.test(n):new RegExp('\\b'+a[0].toLowerCase()+'\\b').test(n)) };
+const armorOf=i=>{ { const e=typeof dbOf==='function'?(baseOf(i)||dbOf(i)):null; if(e&&e.ac&&e.k==='armor') return [e.n,e.ac,e.dex===undefined?99:e.dex,e.stl||0] } const n=(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b|^\+[1-3]\s*/g,'').trim(); return ARMOR_T.find(a=>a[0]==='Plate'?/^plate( armor)?$/.test(n)||/\bplate armor\b/.test(n):new RegExp('\\b'+a[0].toLowerCase()+'\\b').test(n)) };
 function itemSummary(i){ const k=itemKind(i), mg=itemMagic(i), b=i.bon||{}, out=[];
   if(mg) out.push((k==='weapon'?'+'+mg+' hit & dmg':k==='armor'||k==='shield'?'+'+mg+' AC':'+'+mg));
-  [['ac','AC'],['save','saves'],['check','checks'],['spell','spell atk/DC'],['spellatk','spell attacks'],['atk','weapon hit'],['dmg','weapon dmg'],['init','init'],['speed','ft speed']].forEach(([x,l])=>{ if(num(b[x])) out.push((num(b[x])>0?'+':'')+num(b[x])+' '+l) });
+  [['ac','AC'],['save','saves'],['check','checks'],['spell','spell atk/DC'],['spellatk','spell attacks'],['spelldc','spell DC'],['atk','weapon hit'],['dmg','weapon dmg'],['init','init'],['speed','ft speed']].forEach(([x,l])=>{ if(num(b[x])) out.push((num(b[x])>0?'+':'')+num(b[x])+' '+l) });
   if(i.setAb&&num(i.setVal)) out.push(i.setAb.toUpperCase()+' '+num(i.setVal)); return out }
 function itemTags(c,i){ const sm=itemSummary(i); if(!sm.length&&!i.attune) return ''; const on=itemOn(i);
   const st=i.attune?(i.attuned?(i.eq?' · 🔗 attuned':' · 🔗 attuned (not equipped)'):' · ⚠️ needs attunement'):(i.eq?'':' · not equipped');
   return ` · <b style="color:${on?'var(--accent)':'var(--muted,#999)'}">✨ ${esc(sm.join(', ')||'magic')}</b>${st}` }
 
-/* ---- magic item list (items.json): pick an item and its bonuses are filled in ---- */
-let ITEMDB=null; async function loadItems(){ if(ITEMDB) return ITEMDB; try{ ITEMDB=await (await fetch('items.json')).json() }catch(e){ ITEMDB=[] } return ITEMDB }
+/* ---- item list (items.json, built from 5etools: 2024 PHB + DMG + Forge of the Artificer) ---- */
+let ITEMDB=null, ITEMIX=null; async function loadItems(){ if(ITEMDB) return ITEMDB; try{ ITEMDB=await (await fetch('items.json')).json() }catch(e){ ITEMDB=[] } ITEMIX={}; ITEMDB.forEach(e=>ITEMIX[e.n.toLowerCase()]=e); return ITEMDB }
 const dbKey=n=>(n||'').toLowerCase().replace(/\s*\(.*\)\s*$/,'').trim();
-function itemDBFor(name){ if(!ITEMDB) return null; const k=dbKey(name); return ITEMDB.find(e=>e.name.toLowerCase()===k)||null }
+function itemDBFor(name){ if(!ITEMIX||!name) return null; const k=(name||'').toLowerCase().trim(); if(ITEMIX[k]) return ITEMIX[k]; if(ITEMIX[dbKey(name)]) return ITEMIX[dbKey(name)];
+  return ITEMDB.find(e=>e.var&&e.var.pre&&!/^\+\d $/.test(e.var.pre)&&k.startsWith(e.var.pre.toLowerCase())&&k.endsWith((e.var.suf||'').toLowerCase()))||null }
+const dbOf=i=>i&&ITEMIX?((i.db&&ITEMIX[i.db.toLowerCase()])||itemDBFor(i.name)):null;
+const baseOf=i=>i&&ITEMIX&&i.base?ITEMIX[i.base.toLowerCase()]:null;
 function applyItemDB(i,e){ e=e||itemDBFor(i.name); if(!e) return false; let ch=false; const set=(k,v)=>{ if(v!==undefined&&(i[k]===undefined||i[k]===''||i[k]===null)){ i[k]=v; ch=true } };
-  if(e.kind&&e.kind!=='other') set('kind',e.kind); if(e.magic) set('magic',e.magic); if(e.attune&&!i.attune){ i.attune=true; if(i.attuned===undefined) i.attuned=false; ch=true }
+  i.db=e.n; if(e.k&&e.k!=='other'&&e.k!=='ammo') set('kind',e.k); if(e.mg) set('magic',e.mg); if(e.at&&!i.attune){ i.attune=true; if(i.attuned===undefined) i.attuned=false; ch=true }
   if(e.bon&&Object.keys(e.bon).length&&!(i.bon&&Object.values(i.bon).some(v=>v!==''&&v!=null&&v!==0))){ i.bon={...e.bon}; ch=true }
   if(e.setAb&&!i.setAb){ i.setAb=e.setAb; i.setVal=e.setVal; ch=true }
-  if(e.note&&!i.notes){ i.notes=e.note+(e.who?' (attune: '+e.who+')':''); ch=true }
+  if(e.w&&!num(i.wt)){ i.wt=e.w; ch=true } if(e.ch&&i.chg===undefined&&typeof e.ch==='number'){ i.chg=e.ch; ch=true }
   return ch }
 async function migrateItems(){ await loadItems(); let any=false;
-  chars.forEach(c=>{ (c.inventory||[]).forEach(i=>{ if(i.dbChecked) return; i.dbChecked=1; any=true; const wasU=i.attuned===undefined; if(applyItemDB(i)&&i.attune&&wasU){ const k=dbKey(i.name); i.attuned=(c.attune||[]).some(t=>t&&dbKey(t)===k) } }) });
-  if(any){ LS.set('dnd24.chars',chars); if(tab==='gear'||tab==='combat'||tab==='stats') render() } }
-function itemPicker(q){ const L=(ITEMDB||[]).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).slice(0,60);
-  return `<div class="item mb" data-a="itemBlank" style="cursor:pointer"><div class="nm">＋ Ordinary item (type it yourself)</div><div class="meta">Rope, rations, a plain sword…</div></div>`+
-   L.map(e=>`<div class="item" data-a="itemPick" data-n="${esc(e.name)}" style="cursor:pointer"><div class="nm" dir="auto">✨ ${esc(e.name)}${e.attune?' <span class="tag">attune</span>':''}</div><div class="meta">${esc([e.rarity,e.note].filter(Boolean).join(' · '))}</div></div>`).join('')+(L.length?'':'<div class="muted">Not in the list — use “Ordinary item” and fill in its bonuses yourself.</div>') }
+  chars.forEach(c=>{ (c.inventory||[]).forEach(i=>{ if(i.dbChecked>=2) return; const first=!i.dbChecked; i.dbChecked=2; any=true; const wasU=i.attuned===undefined;
+    if(applyItemDB(i)&&i.attune&&wasU){ const k=dbKey(i.name); i.attuned=(c.attune||[]).some(t=>t&&dbKey(t)===k) } }) });
+  if(any){ LS.set('dnd24.chars',chars); if(['gear','combat','stats','features'].includes(tab)) render() } }
+let itemFilter='all';
+const IFILT=[['all','All'],['magic','✨ Magic'],['weapon','Weapons'],['armor','Armor & shields'],['gear','Gear & tools']];
+function itemMatches(e,q){ if(q&&!e.n.toLowerCase().includes(q.toLowerCase())) return false;
+  if(itemFilter==='magic') return !!e.r; if(itemFilter==='weapon') return e.k==='weapon'&&!e.r; if(itemFilter==='armor') return (e.k==='armor'||e.k==='shield')&&!e.r; if(itemFilter==='gear') return !e.r&&e.k!=='weapon'&&e.k!=='armor'&&e.k!=='shield'; return true }
+function itemPicker(q){ const all=(ITEMDB||[]).filter(e=>itemMatches(e,q)), L=all.slice(0,80);
+  return `<div class="pips mb" style="gap:6px;flex-wrap:wrap">${IFILT.map(([k,l])=>`<button class="chip ${itemFilter===k?'on':''}" data-a="itemFilt" data-k="${k}">${l}</button>`).join('')}</div>
+   <div class="item mb" data-a="itemBlank" style="cursor:pointer"><div class="nm">＋ Something not in the list (type it yourself)</div></div>`+
+   L.map(e=>`<div class="item" data-a="itemPick" data-n="${esc(e.n)}" style="cursor:pointer"><div class="nm" dir="auto">${e.r?'✨ ':''}${esc(e.n)}${e.at?' <span class="tag">attune</span>':''}</div><div class="meta">${esc([e.ty,e.r,e.w?e.w+' lb':'',e.v?e.v+' gp':'',itemSummary({kind:e.k,magic:e.mg||0,bon:e.bon,setAb:e.setAb,setVal:e.setVal}).join(', ')].filter(Boolean).join(' · '))}</div></div>`).join('')+
+   (all.length>L.length?`<div class="muted mt">${all.length-L.length} more — type to narrow down.</div>`:'')+(all.length?'':'<div class="muted">Nothing found.</div>') }
+function itemText(i){ const e=dbOf(i), b=baseOf(i); const parts=[]; if(e) parts.push((e.tx||e.su||'')+(e.at&&typeof e.at==='string'?` (Attunement ${e.at}.)`:'')); if(b&&b!==e&&(b.tx||b.su)&&b.wpn) parts.push(b.n+': '+[b.wpn.d+' '+b.wpn.t,(b.wpn.pr||[]).join(', '),b.wpn.m?'Mastery '+b.wpn.m:''].filter(Boolean).join(' · ')); return parts.filter(Boolean).join('\n\n') }
+function attackFromItem(c,i){ const e=dbOf(i), b=baseOf(i)||e, w=(b&&b.wpn)||(e&&e.wpn); if(!w) return null; const pr=w.pr||[];
+  const abil=w.ranged?'dex':pr.includes('Finesse')?'fin':'str'; const mast=(c.features||[]).some(f=>(f.title||'').toLowerCase()==='weapon mastery: '+(b.n||'').toLowerCase())?w.m||'':'';
+  return {id:uid(),name:i.name,kind:'atk',abil,prof:true,bonusAtk:0,dice:w.d,bonusDmg:0,dmgAbil:true,type:w.t,range:w.rg?w.rg+' ft':pr.includes('Reach')?'10 ft':'5 ft',mastery:mast,saveAbil:'dex',
+    notes:[pr.join(', '),w.d2?'Versatile: '+w.d2:'',w.m?'Mastery: '+w.m:''].filter(Boolean).join(' · '),itemId:i.id} }
 const isShield=i=>/\bshield\b/i.test(i.name||'')&&!/spell|guardian|ward/i.test(i.name||'');
 const isWeaponName=n=>!!((RULES&&RULES.weapons)||[]).find(w=>new RegExp('\\b'+w.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(n||''));
 function itemKind(i){ if(i.kind) return i.kind; if(isShield(i)) return 'shield'; if(armorOf(i)) return 'armor'; if(isWeaponName(i.name)) return 'weapon'; return 'other' }
-const itemMagic=i=>{ if(i.magic!==undefined&&i.magic!==''&&i.magic!==null) return num(i.magic); const m=(i.name||'').match(/(?:^|\s)\+([1-3])(?:\s|$)/); return m?+m[1]:0 };
+const itemMagic=i=>{ if(i.magic!==undefined&&i.magic!==''&&i.magic!==null) return num(i.magic); if(!['weapon','armor','shield'].includes(itemKind(i))) return 0; const m=(i.name||'').match(/(?:^|\s)\+([1-3])(?:\s|$)/); return m?+m[1]:0 };
 const itemOn=i=>!!i.eq&&(!i.attune||!!i.attuned);
 const activeItems=c=>(c.inventory||[]).filter(itemOn);
 const itemBon=(c,k)=>activeItems(c).reduce((s,i)=>s+num((i.bon||{})[k]),0);
@@ -420,7 +435,7 @@ const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0)+itemBon(c,'save');
 const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])))+itemBon(c,'check');
 const initB=c=>am(c,'dex')+num(c.initBonus)+itemBon(c,'init');
 const passive=c=>10+skillB(c,'perception','wis');
-const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility)+itemBon(c,'spell');
+const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility)+itemBon(c,'spell')+itemBon(c,'spelldc');
 const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility)+itemBon(c,'spell')+itemBon(c,'spellatk');
 function atkAbil(c,a){ if(a.abil==='none') return null; if(a.abil==='fin') return am(c,'str')>=am(c,'dex')?'str':'dex'; return a.abil }
 function atkCalc(c,a){
@@ -531,7 +546,7 @@ function rCombat(c){
     h+=`</div>`;
   }
   const Sc=curSub(c); if(Sc&&Sc.companion) h+=companionCombat(c,Sc);
-  if(syncPickFx(c)) save(c); h+=pickCombatCards(c);
+  if(syncPickFx(c)) save(c); h+=pickCombatCards(c); h+=itemPowerCards(c);
   h+=`<div class="card"><h2>RESOURCES</h2>`;
   if(c.pact.t>0) h+=`<div class="res"><div class="t">Pact Slots (lvl ${c.pact.lvl})<span>Short or Long Rest</span></div>${pips(c.pact.t,c.pact.u,'pactpip')}</div>`;
   c.resources.forEach(r=>{const pw=/^Divine Power/i.test(r.name)&&Sc&&Sc.companion?powerName((((Sc.companion.forms||{})[compForm(c,Sc)]||{}).bonus||[]).join(' ')):''; h+=`<div class="res"><div class="t" dir="auto">${esc(r.name)}${pw?' — '+esc(pw):''}<span>${esc(RESETS[r.reset]||'')}${r.note?' · '+esc(r.note):''}</span></div><div class="row">${r.max<=8?pips(r.max,r.max-r.cur,'respip','data-id="'+r.id+'"'):`<div class="ctr"><button data-a="resadj" data-id="${r.id}" data-d="-1">−</button><span>${r.cur}/${r.max}</span><button data-a="resadj" data-id="${r.id}" data-d="1">+</button></div>`}${pencil('editRes','data-id="'+r.id+'"')}</div></div>`});
@@ -586,6 +601,7 @@ function rFeatures(c){
   let h=''; const Sx=RULES&&RULES.classes[clsKey(c)]&&findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim());
   if(Sx&&!Sx.stub&&((Sx.picks||[]).length||Sx.spells)) { const todo=(Sx.picks||[]).some(P=>pickNeed(P,num(c.level),true)>((c.subPicks||{})[P.id]||[]).length); h+=`<button class="btn ${todo?'':'g'} w mb" data-a="subsheet">⚙ ${esc(Sx.name)}: choices & spells${todo?' — choice needed!':''}</button>` }
   if(Sx&&Sx.companion) h+=companionHTML(c,Sx);
+  h+=itemFeatureCard(c);
   FEAT_CATS.forEach(([k,l])=>{const list=c.features.filter(f=>(f.cat||'other')===k); if(!list.length) return;
     h+=`<div class="card"><h2>${l.toUpperCase()} <span class="tools"><button class="chip" data-a="featAll" data-k="${k}">${list.every(f=>openFeat[f.id])?'Close all':'Open all'}</button></span></h2>`+list.map(f=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleFeat" data-id="${f.id}"><div class="nm" dir="auto">${f.text?(openFeat[f.id]?'▾ ':'▸ '):''}${esc(f.title)}</div></div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text&&openFeat[f.id]?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
   if(!c.features.length) h+=`<div class="card muted">No features yet. Tap ✎ Edit to add some.</div>`;
@@ -596,7 +612,7 @@ function rFeatures(c){
 function rGear(c){
   const wt=c.inventory.reduce((s,i)=>s+num(i.wt)*num(i.qty),0); const cap=score(c,'str')*15;
   let h=`<div class="card"><h2>COINS</h2><div class="coins">${['cp','sp','ep','gp','pp'].map(k=>`<div><label>${k.toUpperCase()}</label><input type="number" inputmode="numeric" data-bind="coins.${k}" data-num="1" value="${num(c.coins[k])}"></div>`).join('')}</div></div>`;
-  h+=`<div class="card"><h2>INVENTORY <span class="muted" style="letter-spacing:0">${wt} / ${cap} lb</span>${c.inventory.some(i=>i.notes)?`<span class="tools"><button class="chip" data-a="itemAll">${c.inventory.filter(i=>i.notes).every(i=>openItem[i.id])?'Close all':'Open all'}</button></span>`:''}</h2>`+c.inventory.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" ${i.notes?`data-a="toggleItem" data-id="${i.id}"`:''}><div class="nm" dir="auto">${i.notes?(openItem[i.id]?'▾ ':'▸ '):''}${i.eq?'🛡️ ':''}${esc(i.name)}</div><div class="meta" dir="auto">${num(i.wt)} lb each${itemTags(c,i)}</div></div><div class="ctr"><button data-a="qty" data-id="${i.id}" data-d="-1">−</button><span>×${num(i.qty)}</span><button data-a="qty" data-id="${i.id}" data-d="1">+</button></div><button class="pencil" data-a="editItem" data-id="${i.id}">✎</button></div>${i.notes&&openItem[i.id]?`<div class="desc" dir="auto">${esc(i.notes)}</div>`:''}</div>`).join('')+`<button class="add" data-a="addItem">+ Add item</button></div>`;
+  h+=`<div class="card"><h2>INVENTORY <span class="muted" style="letter-spacing:0">${wt} / ${cap} lb</span>${c.inventory.some(i=>i.notes||itemText(i))?`<span class="tools"><button class="chip" data-a="itemAll">${c.inventory.filter(i=>i.notes||itemText(i)).every(i=>openItem[i.id])?'Close all':'Open all'}</button></span>`:''}</h2>`+c.inventory.map(i=>{ const xt=itemText(i), has=i.notes||xt; return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" ${has?`data-a="toggleItem" data-id="${i.id}"`:''}><div class="nm" dir="auto">${has?(openItem[i.id]?'▾ ':'▸ '):''}${i.eq?'🛡️ ':''}${esc(i.name)}</div><div class="meta" dir="auto">${num(i.wt)} lb each${itemTags(c,i)}</div></div><div class="ctr"><button data-a="qty" data-id="${i.id}" data-d="-1">−</button><span>×${num(i.qty)}</span><button data-a="qty" data-id="${i.id}" data-d="1">+</button></div><button class="pencil" data-a="editItem" data-id="${i.id}">✎</button></div>${has&&openItem[i.id]?`<div class="desc" dir="auto">${esc([i.notes,xt].filter(Boolean).join('\n\n'))}</div>`:''}</div>` }).join('')+`<button class="add" data-a="addItem">+ Add item</button></div>`;
   { const need=c.inventory.filter(i=>i.attune), n=attunedCount(c);
     h+=`<div class="card"><h2>MAGIC ITEM ATTUNEMENT <span class="muted" style="letter-spacing:0;${n>3?'color:var(--red)':''}">${n} / 3</span></h2>`+
      (need.length?need.map(i=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0"><div class="nm" dir="auto">${esc(i.name)}</div><div class="meta">${esc(itemSummary(i).join(', ')||'see notes')}${i.eq?'':' · not equipped'}</div></div><button class="btn sm ${i.attuned?'':'g'}" data-a="attuneTog" data-id="${i.id}">${i.attuned?'🔗 Attuned':'Attune'}</button></div></div>`).join(''):'<div class="muted mb">Mark an item “Requires attunement” (✎ on the item) and attune it here. Bonuses of attunement items only count while attuned and equipped.</div>')+
@@ -737,6 +753,21 @@ function rGroup(){ if(!FB_CONFIG) return '';
   const st={on:'🟢 live',connecting:'🟡 connecting…',error:'🔴 offline',off:''}[syncSt]||'';
   return `<div class="card"><h2>👥 GROUP MAPS <span class="muted" style="letter-spacing:0">${st}</span></h2><div class="small mb">Group code: <b style="font-size:1.1rem;letter-spacing:1px">${esc(room.code)}</b></div>${syncSt==='on'?`<div class="small mb"><span data-a="grpDetails" style="text-decoration:underline;cursor:pointer">${grpInfo.total} map${grpInfo.total===1?'':'s'} in the group</span>${Object.keys(downloading).length?' · ⏳ downloading '+Object.keys(downloading).length+'…':''}${grpInfo.total===0?' — nobody has shared a map yet (✎ → ☁ Share on a map)':''}</div>`:''}${Object.entries(grpInfo.failed).map(([sid,f])=>`<div class="small mb" style="color:var(--red)">⚠️ “${esc(f.name)}” didn't download: ${esc(f.err)} <button class="chip" data-a="grpRetry" data-id="${esc(sid)}">Retry</button></div>`).join('')}${syncSt==='error'&&syncErr?`<div class="small mb" style="color:var(--red)">${esc(syncErr)}</div>`:''}
    <div class="muted mb">Group maps sync live with everyone. Your other maps stay private until you share them (✎ → ☁ Share). On a group map you can still add 🔒 private pins and lines.</div><div class="g2"><button class="btn" data-a="grpInvite">Invite friends</button><button class="btn g" data-a="grpLeave">Leave group</button></div><button class="btn g w mt" data-a="grpResync">⟳ Sync again (re-download missing group maps)</button></div>` }
+
+/* ---- item powers: charges, spells, resistances of items you have on (Combat + Features) ---- */
+const itemMaxCh=i=>{ const e=dbOf(i); return e&&typeof e.ch==='number'?e.ch:0 };
+function rechargeItems(c,when){ const log=[]; (c.inventory||[]).forEach(i=>{ const e=dbOf(i), mx=itemMaxCh(i); if(!e||!mx||!e.rc||!when.includes(e.rc)) return; const before=num(i.chg===undefined?mx:i.chg);
+    let add=mx; const ra=String(e.ra||''); if(/\d*d\d+/.test(ra)){ add=0; ra.replace(/(\d*)d(\d+)/g,(m,n,f)=>{ for(let k=0;k<(+n||1);k++) add+=1+Math.floor(Math.random()*+f) }); const fl=ra.replace(/\d*d\d+/g,'').match(/[+-]\s*\d+/); if(fl) add+=Number(fl[0].replace(/\s/g,'')) } else if(/^\d+$/.test(ra)) add=+ra;
+    i.chg=Math.min(mx,before+add); if(i.chg!==before) log.push(`${i.name}: ${before}→${i.chg}`) }); return log }
+function itemPowerCards(c){ const act=activeItems(c).map(i=>({i,e:dbOf(i)})).filter(({i,e})=>e&&(itemMaxCh(i)||(e.sp||[]).length||(e.res||[]).length||(e.imm||[]).length||(e.cim||[]).length));
+  if(!act.length) return '';
+  return `<div class="card"><h2>ITEM POWERS</h2>`+act.map(({i,e})=>{ const mx=itemMaxCh(i), cur=i.chg===undefined?mx:num(i.chg);
+    return `<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">✨ ${esc(i.name)}</div><div class="meta">${esc([(e.sp||[]).length?'Spells: '+e.sp.join(', '):'',(e.res||[]).length?'Resistance: '+e.res.join(', '):'',(e.imm||[]).length?'Immune: '+e.imm.join(', '):'',(e.cim||[]).length?"Can't be "+e.cim.join(', '):'',mx&&e.rc?'regains '+(e.ra||'all')+' charges at '+e.rc:''].filter(Boolean).join(' · '))}</div></div>
+      ${mx?`<div class="ctr"><button data-a="chg" data-id="${i.id}" data-d="-1">−</button><span>${cur}/${mx}</span><button data-a="chg" data-id="${i.id}" data-d="1">+</button></div>`:''}</div>${openItem[i.id]?`<div class="desc" dir="auto">${esc(itemText(i))}</div>`:''}</div>` }).join('')+`<div class="muted">From equipped (and attuned) items. Tap a name for what it does.</div></div>` }
+function itemFeatureCard(c){ const list=(c.inventory||[]).filter(i=>(i.attune||itemOn(i))&&(itemText(i)||i.notes)&&(dbOf(i)||{}).r);
+  if(!list.length) return '';
+  return `<div class="card"><h2>MAGIC ITEMS <span class="tools"><button class="chip" data-a="itemAll">Open all</button></span></h2>`+list.map(i=>{ const on=itemOn(i);
+    return `<div class="item" style="${on?'':'opacity:.55'}"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleItem" data-id="${i.id}"><div class="nm" dir="auto">${openItem[i.id]?'▾':'▸'} ✨ ${esc(i.name)}</div><div class="meta">${esc([itemSummary(i).join(', '),on?'active':i.attune&&!i.attuned?'needs attunement':'not equipped'].filter(Boolean).join(' · '))}</div></div></div>${openItem[i.id]?`<div class="desc" dir="auto">${esc([i.notes,itemText(i)].filter(Boolean).join('\n\n'))}</div>`:''}</div>` }).join('')+`</div>` }
 let mv=null;
 const PIN_ICONS=['📍','🏰','🏠','⚔️','💀','🐉','⛵','⛰️','🌲','💰','⭐','❓','🚩','🔥'];
 const MAP_COLORS=['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7','#ffffff','#111111'];
@@ -894,7 +925,7 @@ const F={
     {k:'kind',l:'Type',t:'sel',o:[['','Auto (from the name)'],['weapon','Weapon'],['armor','Armor'],['shield','Shield'],['other','Other item']]},{k:'magic',l:'Magic +N (weapon: hit & damage · armor/shield: AC)',t:'num',blank:1,ph:'from name'},
     {k:'attune',l:'Requires attunement',t:'check'},{k:'attuned',l:'I am attuned to it',t:'check'},
     {k:'bon.ac',l:'+ AC (rings, cloaks…)',t:'num',blank:1,ph:'0'},{k:'bon.save',l:'+ all saving throws',t:'num',blank:1,ph:'0'},
-    {k:'bon.spell',l:'+ spell attack & save DC',t:'num',blank:1,ph:'0'},{k:'bon.spellatk',l:'+ spell attack only',t:'num',blank:1,ph:'0'},{k:'bon.check',l:'+ ability checks',t:'num',blank:1,ph:'0'},{k:'bon.atk',l:'+ all weapon attack rolls',t:'num',blank:1,ph:'0'},
+    {k:'bon.spell',l:'+ spell attack & save DC',t:'num',blank:1,ph:'0'},{k:'bon.spellatk',l:'+ spell attack only',t:'num',blank:1,ph:'0'},{k:'bon.spelldc',l:'+ spell save DC only',t:'num',blank:1,ph:'0'},{k:'bon.check',l:'+ ability checks',t:'num',blank:1,ph:'0'},{k:'bon.atk',l:'+ all weapon attack rolls',t:'num',blank:1,ph:'0'},
     {k:'bon.dmg',l:'+ all weapon damage',t:'num',blank:1,ph:'0'},{k:'bon.init',l:'+ initiative',t:'num',blank:1,ph:'0'},
     {k:'bon.speed',l:'+ speed (ft)',t:'num',blank:1,ph:'0'},{k:'setAb',l:'Sets an ability to…',t:'sel',o:[['','—'],['str','STR'],['dex','DEX'],['con','CON'],['int','INT'],['wis','WIS'],['cha','CHA']]},
     {k:'setVal',l:'…this score (if higher)',t:'num',blank:1,ph:'e.g. 19'},{k:'notes',l:'Notes / other effects',t:'area',r:2}]
@@ -1518,17 +1549,23 @@ const A={
   editFeat:el=>editList('features',F.feat,el.dataset.id,'Edit feature'),
   addFeat:()=>addList('features',F.feat,{cat:'class',title:'',text:''},'New feature'),
   editItem:el=>editList('inventory',F.item,el.dataset.id,'Edit item'),
-  addItem:async()=>{ await loadItems(); sheet(`<h3>Add item</h3><input id="itemq" placeholder="Search magic items (e.g. ring, +1, belt)…" class="mb" autocomplete="off"><div id="itemlist">${itemPicker('')}</div><button class="btn g w mt" data-a="close">Cancel</button>`); const q=document.getElementById('itemq'); q.oninput=()=>{ document.getElementById('itemlist').innerHTML=itemPicker(q.value) } },
+  addItem:async()=>{ await loadItems(); sheet(`<h3>Add item</h3><input id="itemq" placeholder="Search ${ITEMDB.length} items (rope, longsword, ring, +1…)" class="mb" autocomplete="off"><div id="itemlist">${itemPicker('')}</div><button class="btn g w mt" data-a="close">Cancel</button>`); const q=document.getElementById('itemq'); q.oninput=()=>{ document.getElementById('itemlist').innerHTML=itemPicker(q.value) } },
+  itemFilt:el=>{ itemFilter=el.dataset.k; const q=document.getElementById('itemq'); document.getElementById('itemlist').innerHTML=itemPicker(q?q.value:'') },
   itemBlank:()=>{ closeModal(); addList('inventory',F.item,{name:'',qty:1,wt:0,eq:false,notes:''},'New item') },
-  itemPick:async el=>{ const e=itemDBFor(el.dataset.n); if(!e) return; await loadCreation();
-    if(e.base){ const opts=e.base==='weapon'?(CRE&&CRE.weapons||[]).map(w=>w[0]):e.base==='armor'?ARMOR_T.filter(a=>a[0]!=='Plate').map(a=>a[0]):['Shield'];
-      if(e.base==='shield'){ A.itemMake({dataset:{n:e.name,b:'Shield'}}); return }
-      sheet(`<h3>${esc(e.name)}</h3><div class="muted mb">Which ${e.base}?</div>${opts.map(o=>`<button class="btn g w mb" data-a="itemMake" data-n="${esc(e.name)}" data-b="${esc(o)}">${esc(o)}</button>`).join('')}<button class="btn g w" data-a="close">Cancel</button>`) }
-    else A.itemMake({dataset:{n:e.name,b:''}}) },
-  itemMake:el=>{ const e=itemDBFor(el.dataset.n), b=el.dataset.b; if(!e) return; closeModal();
-    const name=!b?e.name:/^(Weapon|Armor|Shield) \+\d$/.test(e.name)?b+' +'+e.magic:e.name+' ('+b+')';
-    const it={name,qty:1,wt:0,eq:true,notes:'',dbChecked:1}; applyItemDB(it,e); if(b&&!it.kind) it.kind=e.base; if(it.attune) it.attuned=false;
-    addList('inventory',F.item,it,'New item — check and save') },
+  itemPick:el=>{ const e=ITEMIX[el.dataset.n.toLowerCase()]; if(!e) return;
+    if(e.var){ const v=e.var; let opts=ITEMDB.filter(x=>!x.r&&!x.var&&(v.req==='weapon'?x.k==='weapon':v.req==='armor'?x.k==='armor':v.req==='shield'?x.k==='shield':x.k==='ammo'));
+      if(v.hint==='sword') opts=opts.filter(x=>/sword|rapier|scimitar/i.test(x.n)); if(v.hint==='axe') opts=opts.filter(x=>/axe/i.test(x.n));
+      if(opts.length===1) return A.itemMake({dataset:{n:e.n,b:opts[0].n}});
+      sheet(`<h3>${esc(e.n)}</h3><div class="muted mb">${esc(e.tx||e.su||'')}</div><div class="muted mb">Which ${esc(v.hint||v.req)}?</div>${opts.map(o=>`<button class="btn g w mb" data-a="itemMake" data-n="${esc(e.n)}" data-b="${esc(o.n)}">${esc(o.n)}</button>`).join('')}<button class="btn g w" data-a="close">Cancel</button>`) }
+    else A.itemMake({dataset:{n:e.n,b:''}}) },
+  itemMake:el=>{ const e=ITEMIX[el.dataset.n.toLowerCase()], b=el.dataset.b; if(!e) return; closeModal();
+    const name=b?((e.var.pre||'')+b+(e.var.suf||'')).trim():e.n; const be=b?ITEMIX[b.toLowerCase()]:null;
+    const it={name,qty:1,wt:(be&&be.w)||e.w||0,eq:!!(e.k==='weapon'||e.k==='armor'||e.k==='shield'||e.at),notes:'',dbChecked:2};
+    applyItemDB(it,e); it.db=e.n; if(b){ it.base=b; if(!it.kind) it.kind=e.var.req==='ammo'?'other':e.var.req }
+    if(it.attune) it.attuned=false;
+    addList('inventory',F.item,it,'New item — check and save');
+    const prev=formCb.onSave; formCb.onSave=o=>{ prev(o); const c=C(); const at=attackFromItem(c,o); const pl=n=>(n||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').replace(/^\+[1-3]\s*/,'').trim(); const ex=c.attacks.find(x=>x.itemId===o.id||pl(x.name)===pl(o.name)||(o.base&&pl(x.name)===pl(o.base)));
+      if(ex){ ex.itemId=o.id; setTimeout(()=>msg('Linked to your attack “'+ex.name+'” ✓'),50) } else if(at){ c.attacks.push(at); setTimeout(()=>msg('Attack added: '+o.name+' ✓'),50) } } },
   editMode:el=>{const c=C();editList('modes',modeFields(c),el.dataset.id,'Edit toggle')},
   addMode:()=>{const c=C();addList('modes',modeFields(c),{name:'',active:false,over:{str:'',dex:'',con:'',int:'',wis:'',cha:''},dmgBonus:0,resId:'',swap:'',note:''},'New toggle')},
   rageSwapOn:()=>{const c=C();rageSwap(c,true);save();render();msg('Rage now swaps STR ↔ INT ✓')},
@@ -1567,8 +1604,9 @@ const A={
   mapDel:el=>{const id=el.dataset.id; const mm=MAPS.find(x=>x.id===id); confirmBox(mm&&mm.shared?'Delete this map from this device? (Others in the group keep it.)':'Delete this map from this device?',async()=>{ if(mm&&mm.shared){ LS.set('dnd24.hiddenMaps',[...hiddenMaps(),mm.sid]); if(fbSubs[mm.sid]){fbSubs[mm.sid]();delete fbSubs[mm.sid]} } await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('blob').delete(id)}); MAPS=MAPS.filter(x=>x.id!==id); render() })},
   attuneTog:el=>{ const c=C(), i=c.inventory.find(x=>x.id===el.dataset.id); if(!i) return; if(!i.attuned&&attunedCount(c)>=3) msg('Already 3 attuned items — un-attune one first (allowed anyway)'); i.attuned=!i.attuned; if(i.attuned&&!i.eq){ i.eq=true; msg('Attuned and equipped ✓') } save(); render() },
   toggleComp:()=>{openFeat['_comp']=!openFeat['_comp'];render()},
+  chg:el=>{ const c=C(), i=c.inventory.find(x=>x.id===el.dataset.id); if(!i) return; const mx=itemMaxCh(i); i.chg=Math.max(0,Math.min(mx,num(i.chg===undefined?mx:i.chg)+Number(el.dataset.d))); save(); render() },
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
-  itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
+  itemAll:()=>{const l=C().inventory.filter(i=>i.notes||itemText(i)); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
   toggleFeat:el=>{openFeat[el.dataset.id]=!openFeat[el.dataset.id];render()},
   featAll:el=>{const list=C().features.filter(f=>(f.cat||'other')===el.dataset.k); const open=!list.every(f=>openFeat[f.id]); list.forEach(f=>openFeat[f.id]=open); render()},
   toggleSpell:el=>{openSpell[el.dataset.id]=!openSpell[el.dataset.id];render()},
@@ -1597,7 +1635,7 @@ const A={
   spendhd:()=>{const c=C();if(c.hd.used>=c.hd.total)return;const s=Number(c.hd.die.slice(1))||8;const r=d(s);const gain=Math.max(1,r+am(c,'con'));c.hd.used++;c.hp.cur=Math.min(c.hp.max,c.hp.cur+gain);save();A.short();render();showToast('Hit Die',gain,`${c.hd.die} [${r}] ${fmt(am(c,'con'))}`,'')},
   doshort:()=>{const c=C();c.pact.u=0;c.resources.forEach(r=>{if(r.reset==='short')r.cur=r.max;if(r.reset==='short1')r.cur=Math.min(r.max,r.cur+1)});closeModal();save();render(); { const fp=fxPicks(c).filter(x=>x.P.change==='short'); if(fp.length){ setTimeout(()=>sheet(`<h3>Short Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`),60); return } }msg('Short Rest done ✓')},
   long:()=>confirmBox('Take a Long Rest? Restores HP, Hit Dice, slots and resources.',()=>{const c=C();c.hp.cur=c.hp.max;c.hp.temp=0;c.hd.used=0;c.death={s:0,f:0};c.pact.u=0;for(let l=1;l<=9;l++)c.slots[l].u=0;
-    c.resources.forEach(r=>{if(r.reset!=='none')r.cur=r.max});c.modes.forEach(m=>m.active=false);if(c.exhaustion>0)c.exhaustion--;if(c.restInsp)c.inspiration=true; const S=curSub(c), K=S&&S.companion, P=K&&(S.picks||[]).find(x=>x.id===K.formPick);
+    c.resources.forEach(r=>{if(r.reset!=='none')r.cur=r.max});c.modes.forEach(m=>m.active=false); { const lg=rechargeItems(c,['dawn','dusk','midnight']); if(lg.length) setTimeout(()=>msg('Item charges: '+lg.join(' · ')),900) }if(c.exhaustion>0)c.exhaustion--;if(c.restInsp)c.inspiration=true; const S=curSub(c), K=S&&S.companion, P=K&&(S.picks||[]).find(x=>x.id===K.formPick);
     if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
     else { const fp=fxPicks(c).filter(x=>x.P.change); if(fp.length) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`)},60); else setTimeout(()=>msg('Long Rest done ✓'),50) } },'Long Rest'),
   rollInit:()=>{const c=C();rollD20('Initiative',initB(c))},
