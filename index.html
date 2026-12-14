@@ -120,7 +120,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
 #mapview .pin .pi{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px #000a}
 #mapview .pin .pi span{transform:rotate(45deg);font-size:17px;line-height:1}
 #mapview .pin .pl{margin-top:4px;background:#000b;color:#fff;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
-#mapview .pin.sel .pi{outline:3px solid #ffd54a;outline-offset:2px}
+#mapview .pin.sel .pi{outline:3px solid #ffd54a;outline-offset:2px}#mapview .pin.moving .pi{animation:pinglow 1s infinite alternate}@keyframes pinglow{from{box-shadow:0 0 0 0 #ffd54a}to{box-shadow:0 0 0 10px #ffd54a55}}
 #mapview .mvbar{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#000c,#0000);z-index:3}
 #mapview .mvbar b{flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mapview button.mb{background:#0b1222d9;color:#fff;border:1px solid #fff4;border-radius:10px;min-width:40px;height:40px;font-size:1.05rem;font-weight:800;padding:0 8px}
@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.60 (multi-line map text)';
+const APP_VERSION='2.61 (pins move only on purpose)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -809,7 +809,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
         const rx=t._w/2+6/mv.s, ry=t._h/2+4/mv.s; ctx.beginPath(); ctx.arc(rx,ry,13/mv.s,0,Math.PI*2); ctx.fillStyle='#ffd54a'; ctx.fill(); ctx.fillStyle='#111'; ctx.font=`700 ${15/mv.s}px sans-serif`; ctx.fillText('⤡',rx,ry+1/mv.s) } ctx.restore() }) };
     [...m.strokes,...(mv.stroke?[mv.stroke]:[])].forEach(st=>{ ctx.strokeStyle=st.color; ctx.lineWidth=st.w; ctx.beginPath(); st.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(st.pts.length===1) ctx.lineTo(st.pts[0][0]+0.01,st.pts[0][1]); ctx.stroke() }); drawTexts() };
   const placePins=()=>{ pinsEl.querySelectorAll('.pin').forEach(el=>{ const p=m.pins.find(q=>q.id===el.dataset.pin); if(!p) return; el.style.left=(mv.x+p.x*mv.s)+'px'; el.style.top=(mv.y+p.y*mv.s)+'px' }) };
-  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id?'sel':''}" data-pin="${p.id}" ${/draw|erase/.test(mv.mode)?'style="pointer-events:none"':''}><div class="pi" style="background:${p.color||MAP_COLORS[0]}${p.priv?';border-style:dashed':''}"><span>${p.icon||'📍'}</span></div>${mv.labels&&(p.name||p.priv)?`<div class="pl" dir="auto">${p.priv&&isGrp()?'🔒 ':''}${esc(p.name||'')}</div>`:''}</div>`).join(''); placePins() };
+  const renderPins=()=>{ pinsEl.innerHTML=m.pins.map(p=>`<div class="pin ${mv.sel===p.id||mv.movePin===p.id?'sel':''} ${mv.movePin===p.id?'moving':''}" data-pin="${p.id}" ${/draw|erase/.test(mv.mode)?'style="pointer-events:none"':''}><div class="pi" style="background:${p.color||MAP_COLORS[0]}${p.priv?';border-style:dashed':''}"><span>${p.icon||'📍'}</span></div>${mv.labels&&(p.name||p.priv)?`<div class="pl" dir="auto">${p.priv&&isGrp()?'🔒 ':''}${esc(p.name||'')}</div>`:''}</div>`).join(''); placePins() };
   const apply=()=>{ const W=box.clientWidth,H=box.clientHeight,iw=img.naturalWidth*mv.s,ih=img.naturalHeight*mv.s;
     mv.x=iw<=W?(W-iw)/2:Math.min(W*0.4,Math.max(W*0.6-iw,mv.x)); if(!mv.lift) mv.y=ih<=H?(H-ih)/2:Math.min(H*0.4,Math.max(H*0.6-ih,mv.y));
     img.style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.s})`; draw(); placePins() };
@@ -817,7 +817,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   const zoomAt=(k,cx,cy)=>{ const ns=Math.min(mv.max,Math.max(mv.min,mv.s*k)); const r=ns/mv.s; mv.x=cx-(cx-mv.x)*r; mv.y=cy-(cy-mv.y)*r; mv.s=ns; apply() };
   const sheetIn=html=>{ closeSheetIn(); const d=document.createElement('div'); d.className='mvsheet'; d.innerHTML=html; box.appendChild(d); return d };
   const closeSheetIn=()=>{ let keep=null; box.querySelectorAll('.mvsheet').forEach(x=>{ if(x.dataset.isnew==='1') m.pins=m.pins.filter(q=>q.id!==x.dataset.pin); if(x.dataset.isnewt==='1') m.texts=m.texts.filter(q=>q.id!==x.dataset.text); else if(x.dataset.text&&mv.mode==='text'&&m.texts.some(q=>q.id===x.dataset.text)) keep=x.dataset.text; x.remove() }); if(mv.selText||mv.rotPrev||mv.lift){ mv.selText=keep; mv.rotPrev=null; if(mv.lift){ mv.lift=false; apply() } else draw() } if(mv.sel){ mv.sel=null; renderPins() } };
-  const HINT={move:'Drag to move · pinch or double-tap to zoom · tap a pin to read it',pin:'Tap the map to drop a pin · drag a pin to move it',text:'Tap empty map: new label · tap a label to select it — ✎ edit, ⟳ rotate, ⤡ resize, drag to move',draw:'Draw with one finger · two fingers move/zoom',erase:'Swipe over a line to erase it'};
+  const HINT={move:'Drag to move · pinch or double-tap to zoom · tap a pin to read it',pin:'Tap the map to drop a pin · tap a pin to read it (✥ Move inside to move it)',text:'Tap empty map: new label · tap a label to select it — ✎ edit, ⟳ rotate, ⤡ resize, drag to move',draw:'Draw with one finger · two fingers move/zoom',erase:'Swipe over a line to erase it'};
   const renderTools=()=>{ let h=`<div class="hint">${HINT[mv.mode]}</div>`;
     if(mv.mode==='draw') h+=`<div class="mvrow">${MAP_COLORS.map(c=>`<button class="sw ${mv.color===c?'on':''}" style="background:${c}" data-mv="color" data-c="${c}"></button>`).join('')}</div><div class="mvrow">${[[2,'Thin'],[4,'Medium'],[9,'Thick']].map(([w,l])=>`<button class="mb ${mv.width===w?'on':''}" data-mv="width" data-w="${w}">${l}</button>`).join('')}<button class="mb" data-mv="undo" ${m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button></div>${isGrp()?`<div class="mvrow"><button class="mb ${mv.privDraw?'':'on'}" data-mv="privdraw" data-v="0">👥 Lines for group</button><button class="mb ${mv.privDraw?'on':''}" data-mv="privdraw" data-v="1">🔒 Only me</button></div>`:''}`;
     if(mv.mode==='erase') h+=`<div class="mvrow"><button class="mb" data-mv="undo" ${mv.undo.length||m.strokes.length?'':'disabled style="opacity:.4"'}>↶ Undo</button><button class="mb" data-mv="clear" ${m.strokes.length?'':'disabled style="opacity:.4"'}>🗑 Clear all drawing</button></div>`;
@@ -825,7 +825,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     tools.innerHTML=h };
   const pinCard=p=>{ mv.sel=p.id; renderPins();
     const d=sheetIn(`<h3 dir="auto">${p.icon||'📍'} ${esc(p.name||'Pin')}${p.priv&&isGrp()?' <small class="muted">🔒 only you</small>':''}</h3>${p.note?`<div class="desc mb" dir="auto" style="white-space:pre-wrap">${esc(p.note)}</div>`:'<div class="muted mb">No notes yet.</div>'}
-      <div class="g2"><button class="btn" data-mv="pinedit">✎ Edit</button><button class="btn g" data-mv="sheetclose">Close</button></div>`); d.dataset.pin=p.id };
+      <div class="g2 mb"><button class="btn" data-mv="pinedit">✎ Edit</button><button class="btn o" data-mv="pinmove">✥ Move</button></div><button class="btn g w" data-mv="sheetclose">Close</button>`); d.dataset.pin=p.id };
   const pinForm=(p,isNew)=>{ mv.sel=p.id; renderPins();
     const d=sheetIn(`<h3>${isNew?'New pin':'Edit pin'}</h3><input id="pinname" dir="auto" placeholder="Name (e.g. Seekers Academy)" value="${esc(p.name||'')}"><textarea id="pinnote" dir="auto" rows="3" placeholder="Notes — who's there, what happened, quests…">${esc(p.note||'')}</textarea>
       <div class="ics">${PIN_ICONS.map(i=>`<button class="${(p.icon||'📍')===i?'on':''}" data-mv="pinicon" data-i="${i}">${i}</button>`).join('')}</div>
@@ -860,7 +860,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   box.addEventListener('pointerdown',e=>{ if(e.target.closest('button,input,textarea,.mvsheet,.mvbar,.mvtools,.mvz')) return;
     if(e.isPrimary) mv.pts.clear(); mv.pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:Date.now()}); mv.last=null; mv.moved=false;
     const pe=e.target.closest('.pin'); mv.drag=null;
-    if(pe&&mv.pts.size===1){ mv.drag={id:pe.dataset.pin}; return }
+    if(pe&&mv.pts.size===1){ mv.drag={id:pe.dataset.pin}; const pp=m.pins.find(q=>q.id===pe.dataset.pin), [fx,fy]=toImg(e.clientX,e.clientY); if(pp){ mv.drag.ox=pp.x-fx; mv.drag.oy=pp.y-fy } return }
     if(mv.pts.size>1){ mv.stroke=null; mv.drag=null; mv.tdrag=null; draw(); return }
     if(mv.mode==='text'){ mv.tsize=null; mv.tedit=editHandleAt(e.clientX,e.clientY)||null; if(mv.tedit){ mv.tdrag=null; mv.trot=null; return } const zh=sizeHandleAt(e.clientX,e.clientY); if(zh){ mv.tsize={id:zh.id,sz0:+zh.sz||20,d0:Math.max(8,Math.hypot(e.clientX-(mv.x+zh.x*mv.s),e.clientY-(mv.y+zh.y*mv.s)))}; mv.trot=null; mv.tdrag=null; return }
       const rh=rotHandleAt(e.clientX,e.clientY); if(rh){ mv.trot={id:rh.id}; mv.tdrag=null; return } mv.trot=null; const t=textAt(e.clientX,e.clientY); mv.tdrag=t?{id:t.id,dx:0}:null; if(t){ const [ix,iy]=toImg(e.clientX,e.clientY); mv.tdrag.ox=t.x-ix; mv.tdrag.oy=t.y-iy } return }
@@ -870,7 +870,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   box.addEventListener('pointermove',e=>{ if(!mv||!mv.pts.has(e.pointerId)) return; const prev=mv.pts.get(e.pointerId); const cur={...prev,x:e.clientX,y:e.clientY}; mv.pts.set(e.pointerId,cur);
     if(Math.hypot(e.clientX-prev.x0,e.clientY-prev.y0)>6){ mv.moved=true; mv.tap=0 }
     if(mv.pts.size===1){
-      if(mv.drag){ if(mv.mode==='pin'&&mv.moved){ const p=m.pins.find(q=>q.id===mv.drag.id); if(p){ [p.x,p.y]=toImg(e.clientX,e.clientY); mv.drag.moved=true; placePins() } } else if(mv.moved&&mv.mode!=='pin'){ mv.x+=e.clientX-prev.x; mv.y+=e.clientY-prev.y; apply() } return }
+      if(mv.drag){ if(mv.movePin===mv.drag.id&&mv.moved){ const p=m.pins.find(q=>q.id===mv.drag.id); if(p){ const [fx,fy]=toImg(e.clientX,e.clientY); p.x=fx+(mv.drag.ox||0); p.y=fy+(mv.drag.oy||0); mv.drag.moved=true; placePins() } } else if(mv.moved){ mv.x+=e.clientX-prev.x; mv.y+=e.clientY-prev.y; apply() } return }
       if(mv.mode==='text'&&mv.tsize){ const t=m.texts.find(q=>q.id===mv.tsize.id); if(t){ const d=Math.hypot(e.clientX-(mv.x+t.x*mv.s),e.clientY-(mv.y+t.y*mv.s)), W=img.naturalWidth; t.sz=Math.round(Math.max(W*0.006,Math.min(W*0.15,mv.tsize.sz0*d/mv.tsize.d0))); mv.tsize.moved=true; draw(); tools.querySelector('.hint').textContent='Size '+Math.round(t.sz/W*1000)/10+'% of map width' } return }
       if(mv.mode==='text'&&mv.trot){ const t=m.texts.find(q=>q.id===mv.trot.id); if(t){ const cx=mv.x+t.x*mv.s, cy=mv.y+t.y*mv.s; let deg=Math.round(Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI); for(const sn of [0,90,-90,180,-180,45,-45,135,-135]) if(Math.abs(deg-sn)<=4) deg=sn; if(deg===-180) deg=180; t.rot=deg; mv.trot.moved=true; draw(); tools.querySelector('.hint').textContent='Rotation '+deg+'° (snaps to 0°, 45°, 90°)' } return }
       if(mv.mode==='text'&&mv.tdrag){ if(mv.moved){ const t=m.texts.find(q=>q.id===mv.tdrag.id); if(t){ const [ix,iy]=toImg(e.clientX,e.clientY); t.x=ix+mv.tdrag.ox; t.y=iy+mv.tdrag.oy; mv.tdrag.moved=true; draw() } } return }
@@ -880,7 +880,8 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     else if(mv.pts.size===2){ mv.stroke=null; const [a,b]=[...mv.pts.values()]; const dd=Math.hypot(a.x-b.x,a.y-b.y), cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
       if(mv.last){ mv.x+=cx-mv.last.cx; mv.y+=cy-mv.last.cy; zoomAt(dd/mv.last.d,cx,cy) } mv.last={d:dd,cx,cy} } });
   const up=e=>{ if(!mv||!mv.pts.has(e.pointerId)) return; const single=mv.pts.size===1; mv.pts.delete(e.pointerId); mv.last=null; if(!single) return;
-    if(mv.drag){ const p=m.pins.find(q=>q.id===mv.drag.id); if(mv.drag.moved){ saveMapMeta(m); msg('Pin moved ✓') } else if(!mv.moved&&p) pinCard(p); mv.drag=null; return }
+    if(mv.drag){ const p=m.pins.find(q=>q.id===mv.drag.id); if(mv.drag.moved){ saveMapMeta(m); mv.movePin=null; renderPins(); renderTools(); msg('Pin moved ✓') } else if(!mv.moved&&p&&mv.movePin!==p.id) pinCard(p); mv.drag=null; return }
+    if(mv.movePin&&!mv.moved){ mv.movePin=null; renderPins(); renderTools(); return }
     if(mv.mode==='draw'&&mv.stroke){ if(mv.stroke.pts.length>0){ m.strokes.push(mv.stroke); saveMapMeta(m) } mv.stroke=null; draw(); renderTools(); return }
     if(mv.mode==='text'){ const td=mv.tdrag, tr=mv.trot, tz=mv.tsize, te=mv.tedit; mv.tdrag=null; mv.trot=null; mv.tsize=null; mv.tedit=null;
       if(te){ if(!mv.moved) textForm(te,false); return }
@@ -904,7 +905,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
   box.addEventListener('pointerup',e=>{ const b=e.target.closest('[data-mv]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); const k=b.dataset.mv, W=box.clientWidth/2, H=box.clientHeight/2, sh=b.closest('.mvsheet'), p=sh&&m.pins.find(q=>q.id===sh.dataset.pin);
     if(k==='close') closeMap(); else if(k==='fit') fit(); else if(k==='in'||k==='out') zoomAt(k==='in'?1.6:1/1.6,W,H);
     else if(k==='labels'){ mv.labels=!mv.labels; LS.set('dnd24.maplabels',mv.labels); renderPins() }
-    else if(k==='mode'){ mv.mode=b.dataset.k; if(mv.mode!=='text') mv.selText=null; pinsEl.style.opacity=/draw|erase/.test(mv.mode)?'.75':''; pinsEl.querySelectorAll('.pin').forEach(x=>x.style.pointerEvents=/draw|erase/.test(mv.mode)?'none':''); closeSheetIn(); renderTools() }
+    else if(k==='mode'){ mv.mode=b.dataset.k; mv.movePin=null; if(mv.mode!=='text') mv.selText=null; pinsEl.style.opacity=/draw|erase/.test(mv.mode)?'.75':''; pinsEl.querySelectorAll('.pin').forEach(x=>x.style.pointerEvents=/draw|erase/.test(mv.mode)?'none':''); closeSheetIn(); renderTools() }
     else if(k==='privdraw'){ mv.privDraw=b.dataset.v==='1'; renderTools() }
     else if(k==='color'){ mv.color=b.dataset.c; renderTools() } else if(k==='width'){ mv.width=Number(b.dataset.w); renderTools() }
     else if(k==='undo'){ const u=mv.mode==='erase'&&mv.undo.length?mv.undo.pop():null; if(u){ u.forEach(x=>x&&x._text?m.texts.push(x._text):m.strokes.push(x)) } else m.strokes.pop(); draw(); saveMapMeta(m); renderTools() }
@@ -915,6 +916,7 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
     else if(k==='goto'){ const q=m.pins.find(z=>z.id===b.dataset.id); closeSheetIn(); if(q){ mv.s=Math.max(mv.s,Math.min(mv.max,mv.min*3)); mv.x=box.clientWidth/2-q.x*mv.s; mv.y=box.clientHeight*0.45-q.y*mv.s; apply(); pinCard(q) } }
     else if(k==='sheetclose') closeSheetIn();
     else if(k==='pinedit'&&p) pinForm(p,false);
+    else if(k==='pinmove'&&p){ closeSheetIn(); mv.movePin=p.id; renderPins(); tools.querySelector('.hint').textContent='Drag the glowing pin to its new place · tap the map to cancel' }
     else if(k==='tsize'){ const sh2=b.closest('.mvsheet'); sh2._sz=Math.round(img.naturalWidth*Number(b.dataset.f)); sh2.querySelectorAll('[data-mv=tsize]').forEach(x=>x.classList.toggle('on',x===b)) }
     else if(k==='titalic'){ const sh2=b.closest('.mvsheet'); sh2._sm=sh2._sm==='i'?'':'i'; b.classList.toggle('on',sh2._sm==='i') }
     else if(k==='tcolor'){ const sh2=b.closest('.mvsheet'); sh2._color=b.dataset.c; sh2.querySelectorAll('[data-mv=tcolor]').forEach(x=>x.classList.toggle('on',x===b)) }
