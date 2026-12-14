@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.57 (text edit handle)';
+const APP_VERSION='2.58 (tap text in any mode)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -892,6 +892,8 @@ async function openMap(id){ const m=MAPS.find(x=>x.id===id); if(!m) return; m.pi
       if(mv.selText&&!mv.moved){ mv.selText=null; draw(); renderTools(); return }
       if(!mv.moved&&e.type==='pointerup'){ const [x,y]=toImg(e.clientX,e.clientY); if(x<0||y<0||x>img.naturalWidth||y>img.naturalHeight) return;
         const t={id:uid(),x,y,t:'',sz:Math.round(img.naturalWidth*0.022),color:'#ffffff'}; m.texts.push(t); textForm(t,true) } return }
+    if((mv.mode==='move'||mv.mode==='pin')&&!mv.moved&&e.type==='pointerup'&&!box.querySelector('.mvsheet')){ const t=textAt(e.clientX,e.clientY);
+      if(t){ mv.mode='text'; mv.selText=t.id; pinsEl.style.opacity=''; renderTools(); draw(); tools.querySelector('.hint').textContent='Selected — ✎ edit · ⟳ rotate · ⤡ resize · drag to move'; return } }
     if(mv.mode==='pin'&&!mv.moved&&box.querySelector('.mvsheet')){ closeSheetIn(); renderPins(); return }
     if(mv.mode==='pin'&&!mv.moved&&e.type==='pointerup'){ const [x,y]=toImg(e.clientX,e.clientY); if(x<0||y<0||x>img.naturalWidth||y>img.naturalHeight) return;
       const p={id:uid(),x,y,name:'',note:'',icon:'📍',color:MAP_COLORS[0]}; m.pins.push(p); renderPins(); pinForm(p,true); return }
