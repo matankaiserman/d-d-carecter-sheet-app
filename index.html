@@ -337,7 +337,10 @@ function normalize(c){const b=blankChar();for(const k in b){if(c[k]===undefined)
   if(!c.ebMig){ // older Roll20 imports with Agonizing Blast counted CHA twice on Eldritch Blast (once in the flat bonus, once from "add ability mod")
     (c.attacks||[]).forEach(a=>{ if(!/^Eldritch Blast$/i.test(a.name||'')||!a.dmgAbil||!a.abil||a.abil==='none'||a.abil==='fin') return; const m=mod(num((c.abilities||{})[a.abil])||10); if(m>0&&num(a.bonusDmg)===m) a.bonusDmg=0 });
     c.ebMig=1 }
+  fixHD(c);
   return c}
+// 2024 rules: you have one Hit Die per character level. A sheet whose level was typed in by hand kept the old count.
+function fixHD(c){ if(!c.hd) return; const L=num(c.level); if(L>0&&num(c.hd.total)<L) c.hd.total=L; c.hd.used=Math.max(0,Math.min(num(c.hd.used),num(c.hd.total))) }
 let saveT=null;
 function save(c=C()){ if(c&&c._ph&&c!==chars.find(x=>x._ph)) delete c._ph; if(chars.some(x=>!x._ph)&&chars.some(x=>x._ph)){ chars=chars.filter(x=>!x._ph); if(!chars.find(x=>x.id===curId)) curId=chars[0].id } if(c) c.updatedAt=Date.now(); LS.set('dnd24.chars',chars); LS.set('dnd24.cur',curId); }
 
@@ -346,7 +349,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.63 (Eldritch Blast damage fix)';
+const APP_VERSION='2.64 (hit dice = level)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -1613,7 +1616,7 @@ const A={
     A.dlfile(el)},
   dlfile:async el=>{const c=findIn(chars,el.dataset.id);const data=JSON.stringify({app:'dnd24',v:1,char:Object.assign({},c,{_undo:undefined})},null,1);const fn=(c.name||'character').replace(/[^\w֐-׿ -]/g,'')+'.json';
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}catch(e){msg('Download blocked — use Copy code')}},
-  editBasics:()=>{const c=C();openForm('Character basics',c,F.basics,()=>{c.hp.cur=Math.min(c.hp.cur,c.hp.max);c.hd.used=Math.min(c.hd.used,c.hd.total)})},
+  editBasics:()=>{const c=C();openForm('Character basics',c,F.basics,()=>{c.hp.cur=Math.min(c.hp.cur,c.hp.max);fixHD(c)})},
   editAbil:()=>openForm('Ability scores (base)',C(),F.abil),
   editProf:()=>openForm('Proficiencies & senses',C(),F.prof),
   editSlots:()=>{const c=C();openForm('Spellcasting & slots',c,[{k:'spellAbility',l:'Spellcasting ability',t:'sel',o:[['none','None'],...ABSEL],full:1},{k:'pact.t',l:'Pact slots (Warlock)',t:'num'},{k:'pact.lvl',l:'Pact slot level',t:'num'},...[1,2,3,4,5,6,7,8,9].map(l=>({k:'slots.'+l+'.t',l:'Level '+l+' slots',t:'num'}))],()=>{c.pact.u=Math.min(c.pact.u,c.pact.t);for(let l=1;l<=9;l++)c.slots[l].u=Math.min(c.slots[l].u,c.slots[l].t)})},
