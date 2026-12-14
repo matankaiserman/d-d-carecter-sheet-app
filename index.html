@@ -343,7 +343,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.48 (magic items)';
+const APP_VERSION='2.49 (magic item list)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -373,11 +373,28 @@ const ARMOR_T=[['Padded Armor',11,99,1],['Leather Armor',11,99,0],['Studded Leat
 const armorOf=i=>{ const n=(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b|^\+[1-3]\s*/g,'').trim(); return ARMOR_T.find(a=>a[0]==='Plate'?/^plate( armor)?$/.test(n)||/\bplate armor\b/.test(n):new RegExp('\\b'+a[0].toLowerCase()+'\\b').test(n)) };
 function itemSummary(i){ const k=itemKind(i), mg=itemMagic(i), b=i.bon||{}, out=[];
   if(mg) out.push((k==='weapon'?'+'+mg+' hit & dmg':k==='armor'||k==='shield'?'+'+mg+' AC':'+'+mg));
-  [['ac','AC'],['save','saves'],['spell','spell atk/DC'],['atk','weapon hit'],['dmg','weapon dmg'],['init','init'],['speed','ft speed']].forEach(([x,l])=>{ if(num(b[x])) out.push((num(b[x])>0?'+':'')+num(b[x])+' '+l) });
+  [['ac','AC'],['save','saves'],['check','checks'],['spell','spell atk/DC'],['spellatk','spell attacks'],['atk','weapon hit'],['dmg','weapon dmg'],['init','init'],['speed','ft speed']].forEach(([x,l])=>{ if(num(b[x])) out.push((num(b[x])>0?'+':'')+num(b[x])+' '+l) });
   if(i.setAb&&num(i.setVal)) out.push(i.setAb.toUpperCase()+' '+num(i.setVal)); return out }
 function itemTags(c,i){ const sm=itemSummary(i); if(!sm.length&&!i.attune) return ''; const on=itemOn(i);
   const st=i.attune?(i.attuned?(i.eq?' · 🔗 attuned':' · 🔗 attuned (not equipped)'):' · ⚠️ needs attunement'):(i.eq?'':' · not equipped');
   return ` · <b style="color:${on?'var(--accent)':'var(--muted,#999)'}">✨ ${esc(sm.join(', ')||'magic')}</b>${st}` }
+
+/* ---- magic item list (items.json): pick an item and its bonuses are filled in ---- */
+let ITEMDB=null; async function loadItems(){ if(ITEMDB) return ITEMDB; try{ ITEMDB=await (await fetch('items.json')).json() }catch(e){ ITEMDB=[] } return ITEMDB }
+const dbKey=n=>(n||'').toLowerCase().replace(/\s*\(.*\)\s*$/,'').trim();
+function itemDBFor(name){ if(!ITEMDB) return null; const k=dbKey(name); return ITEMDB.find(e=>e.name.toLowerCase()===k)||null }
+function applyItemDB(i,e){ e=e||itemDBFor(i.name); if(!e) return false; let ch=false; const set=(k,v)=>{ if(v!==undefined&&(i[k]===undefined||i[k]===''||i[k]===null)){ i[k]=v; ch=true } };
+  if(e.kind&&e.kind!=='other') set('kind',e.kind); if(e.magic) set('magic',e.magic); if(e.attune&&!i.attune){ i.attune=true; if(i.attuned===undefined) i.attuned=false; ch=true }
+  if(e.bon&&Object.keys(e.bon).length&&!(i.bon&&Object.values(i.bon).some(v=>v!==''&&v!=null&&v!==0))){ i.bon={...e.bon}; ch=true }
+  if(e.setAb&&!i.setAb){ i.setAb=e.setAb; i.setVal=e.setVal; ch=true }
+  if(e.note&&!i.notes){ i.notes=e.note+(e.who?' (attune: '+e.who+')':''); ch=true }
+  return ch }
+async function migrateItems(){ await loadItems(); let any=false;
+  chars.forEach(c=>{ (c.inventory||[]).forEach(i=>{ if(i.dbChecked) return; i.dbChecked=1; any=true; const wasU=i.attuned===undefined; if(applyItemDB(i)&&i.attune&&wasU){ const k=dbKey(i.name); i.attuned=(c.attune||[]).some(t=>t&&dbKey(t)===k) } }) });
+  if(any){ LS.set('dnd24.chars',chars); if(tab==='gear'||tab==='combat'||tab==='stats') render() } }
+function itemPicker(q){ const L=(ITEMDB||[]).filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())).slice(0,60);
+  return `<div class="item mb" data-a="itemBlank" style="cursor:pointer"><div class="nm">＋ Ordinary item (type it yourself)</div><div class="meta">Rope, rations, a plain sword…</div></div>`+
+   L.map(e=>`<div class="item" data-a="itemPick" data-n="${esc(e.name)}" style="cursor:pointer"><div class="nm" dir="auto">✨ ${esc(e.name)}${e.attune?' <span class="tag">attune</span>':''}</div><div class="meta">${esc([e.rarity,e.note].filter(Boolean).join(' · '))}</div></div>`).join('')+(L.length?'':'<div class="muted">Not in the list — use “Ordinary item” and fill in its bonuses yourself.</div>') }
 const isShield=i=>/\bshield\b/i.test(i.name||'')&&!/spell|guardian|ward/i.test(i.name||'');
 const isWeaponName=n=>!!((RULES&&RULES.weapons)||[]).find(w=>new RegExp('\\b'+w.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(n||''));
 function itemKind(i){ if(i.kind) return i.kind; if(isShield(i)) return 'shield'; if(armorOf(i)) return 'armor'; if(isWeaponName(i.name)) return 'weapon'; return 'other' }
@@ -400,11 +417,11 @@ function itemForAttack(c,a){ if(a.itemId){ const i=(c.inventory||[]).find(x=>x.i
   return (c.inventory||[]).find(i=>itemKind(i)==='weapon'&&(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').replace(/^\+[1-3]\s*/,'').trim()===n)||null }
 const am=(c,a)=>mod(score(c,a));
 const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0)+itemBon(c,'save');
-const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])));
+const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])))+itemBon(c,'check');
 const initB=c=>am(c,'dex')+num(c.initBonus)+itemBon(c,'init');
 const passive=c=>10+skillB(c,'perception','wis');
 const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility)+itemBon(c,'spell');
-const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility)+itemBon(c,'spell');
+const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility)+itemBon(c,'spell')+itemBon(c,'spellatk');
 function atkAbil(c,a){ if(a.abil==='none') return null; if(a.abil==='fin') return am(c,'str')>=am(c,'dex')?'str':'dex'; return a.abil }
 function atkCalc(c,a){
   const ab=atkAbil(c,a); const m=ab?am(c,ab):0;
@@ -854,6 +871,7 @@ function formSave(){
   fields.forEach((x,i)=>{const el=document.getElementById('f'+i); let v;
     if(x.t==='check') v=el.checked; else if(x.t==='num'){v=el.value.trim(); v=v===''?(x.blank?'':0):Number(v)} else v=el.value;
     setP(obj,x.k,v)});
+  if(fields===F.item&&!obj.dbChecked){ obj.dbChecked=1; if(applyItemDB(obj)) msg('Recognised “'+obj.name+'” — bonuses filled in ✓') }
   onSave&&onSave(obj); closeModal(); save(); render();
 }
 function confirmBox(text,yes,label='Delete'){ sheet(`<h3>${esc(text)}</h3><div class="g2"><button class="btn g" data-a="close">Cancel</button><button class="btn r" data-a="confirmyes">${esc(label)}</button></div>`); formCb={yes}; }
@@ -876,7 +894,7 @@ const F={
     {k:'kind',l:'Type',t:'sel',o:[['','Auto (from the name)'],['weapon','Weapon'],['armor','Armor'],['shield','Shield'],['other','Other item']]},{k:'magic',l:'Magic +N (weapon: hit & damage · armor/shield: AC)',t:'num',blank:1,ph:'from name'},
     {k:'attune',l:'Requires attunement',t:'check'},{k:'attuned',l:'I am attuned to it',t:'check'},
     {k:'bon.ac',l:'+ AC (rings, cloaks…)',t:'num',blank:1,ph:'0'},{k:'bon.save',l:'+ all saving throws',t:'num',blank:1,ph:'0'},
-    {k:'bon.spell',l:'+ spell attack & save DC',t:'num',blank:1,ph:'0'},{k:'bon.atk',l:'+ all weapon attack rolls',t:'num',blank:1,ph:'0'},
+    {k:'bon.spell',l:'+ spell attack & save DC',t:'num',blank:1,ph:'0'},{k:'bon.spellatk',l:'+ spell attack only',t:'num',blank:1,ph:'0'},{k:'bon.check',l:'+ ability checks',t:'num',blank:1,ph:'0'},{k:'bon.atk',l:'+ all weapon attack rolls',t:'num',blank:1,ph:'0'},
     {k:'bon.dmg',l:'+ all weapon damage',t:'num',blank:1,ph:'0'},{k:'bon.init',l:'+ initiative',t:'num',blank:1,ph:'0'},
     {k:'bon.speed',l:'+ speed (ft)',t:'num',blank:1,ph:'0'},{k:'setAb',l:'Sets an ability to…',t:'sel',o:[['','—'],['str','STR'],['dex','DEX'],['con','CON'],['int','INT'],['wis','WIS'],['cha','CHA']]},
     {k:'setVal',l:'…this score (if higher)',t:'num',blank:1,ph:'e.g. 19'},{k:'notes',l:'Notes / other effects',t:'area',r:2}]
@@ -1500,7 +1518,17 @@ const A={
   editFeat:el=>editList('features',F.feat,el.dataset.id,'Edit feature'),
   addFeat:()=>addList('features',F.feat,{cat:'class',title:'',text:''},'New feature'),
   editItem:el=>editList('inventory',F.item,el.dataset.id,'Edit item'),
-  addItem:()=>addList('inventory',F.item,{name:'',qty:1,wt:0,eq:false,notes:''},'New item'),
+  addItem:async()=>{ await loadItems(); sheet(`<h3>Add item</h3><input id="itemq" placeholder="Search magic items (e.g. ring, +1, belt)…" class="mb" autocomplete="off"><div id="itemlist">${itemPicker('')}</div><button class="btn g w mt" data-a="close">Cancel</button>`); const q=document.getElementById('itemq'); q.oninput=()=>{ document.getElementById('itemlist').innerHTML=itemPicker(q.value) } },
+  itemBlank:()=>{ closeModal(); addList('inventory',F.item,{name:'',qty:1,wt:0,eq:false,notes:''},'New item') },
+  itemPick:async el=>{ const e=itemDBFor(el.dataset.n); if(!e) return; await loadCreation();
+    if(e.base){ const opts=e.base==='weapon'?(CRE&&CRE.weapons||[]).map(w=>w[0]):e.base==='armor'?ARMOR_T.filter(a=>a[0]!=='Plate').map(a=>a[0]):['Shield'];
+      if(e.base==='shield'){ A.itemMake({dataset:{n:e.name,b:'Shield'}}); return }
+      sheet(`<h3>${esc(e.name)}</h3><div class="muted mb">Which ${e.base}?</div>${opts.map(o=>`<button class="btn g w mb" data-a="itemMake" data-n="${esc(e.name)}" data-b="${esc(o)}">${esc(o)}</button>`).join('')}<button class="btn g w" data-a="close">Cancel</button>`) }
+    else A.itemMake({dataset:{n:e.name,b:''}}) },
+  itemMake:el=>{ const e=itemDBFor(el.dataset.n), b=el.dataset.b; if(!e) return; closeModal();
+    const name=!b?e.name:/^(Weapon|Armor|Shield) \+\d$/.test(e.name)?b+' +'+e.magic:e.name+' ('+b+')';
+    const it={name,qty:1,wt:0,eq:true,notes:'',dbChecked:1}; applyItemDB(it,e); if(b&&!it.kind) it.kind=e.base; if(it.attune) it.attuned=false;
+    addList('inventory',F.item,it,'New item — check and save') },
   editMode:el=>{const c=C();editList('modes',modeFields(c),el.dataset.id,'Edit toggle')},
   addMode:()=>{const c=C();addList('modes',modeFields(c),{name:'',active:false,over:{str:'',dex:'',con:'',int:'',wis:'',cha:''},dmgBonus:0,resId:'',swap:'',note:''},'New toggle')},
   rageSwapOn:()=>{const c=C();rageSwap(c,true);save();render();msg('Rage now swaps STR ↔ INT ✓')},
@@ -1537,7 +1565,7 @@ const A={
   mapMove:async el=>{const i=MAPS.findIndex(x=>x.id===el.dataset.id), j=i+Number(el.dataset.d); if(j<0||j>=MAPS.length) return; [MAPS[i],MAPS[j]]=[MAPS[j],MAPS[i]]; MAPS.forEach((m,k)=>m.order=k);
     await mapTx(['meta'],'readwrite',t=>MAPS.forEach(m=>t.objectStore('meta').put(cleanMap(m)))); render(); A.mapMenu(el)},
   mapDel:el=>{const id=el.dataset.id; const mm=MAPS.find(x=>x.id===id); confirmBox(mm&&mm.shared?'Delete this map from this device? (Others in the group keep it.)':'Delete this map from this device?',async()=>{ if(mm&&mm.shared){ LS.set('dnd24.hiddenMaps',[...hiddenMaps(),mm.sid]); if(fbSubs[mm.sid]){fbSubs[mm.sid]();delete fbSubs[mm.sid]} } await mapTx(['meta','blob'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('blob').delete(id)}); MAPS=MAPS.filter(x=>x.id!==id); render() })},
-  attuneTog:el=>{ const c=C(), i=c.inventory.find(x=>x.id===el.dataset.id); if(!i) return; if(!i.attuned&&attunedCount(c)>=3) msg('Already 3 attuned items — un-attune one first (allowed anyway)'); i.attuned=!i.attuned; save(); render() },
+  attuneTog:el=>{ const c=C(), i=c.inventory.find(x=>x.id===el.dataset.id); if(!i) return; if(!i.attuned&&attunedCount(c)>=3) msg('Already 3 attuned items — un-attune one first (allowed anyway)'); i.attuned=!i.attuned; if(i.attuned&&!i.eq){ i.eq=true; msg('Attuned and equipped ✓') } save(); render() },
   toggleComp:()=>{openFeat['_comp']=!openFeat['_comp'];render()},
   toggleItem:el=>{openItem[el.dataset.id]=!openItem[el.dataset.id];render()},
   itemAll:()=>{const l=C().inventory.filter(i=>i.notes); const o=!l.every(i=>openItem[i.id]); l.forEach(i=>openItem[i.id]=o); render()},
@@ -1573,7 +1601,7 @@ const A={
     if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
     else { const fp=fxPicks(c).filter(x=>x.P.change); if(fp.length) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`)},60); else setTimeout(()=>msg('Long Rest done ✓'),50) } },'Long Rest'),
   rollInit:()=>{const c=C();rollD20('Initiative',initB(c))},
-  rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a))},
+  rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a)+itemBon(c,'check'))},
   save:el=>{const c=C();const a=el.dataset.k;if(editing){c.saveProf[a]=!c.saveProf[a];save();render()}else rollD20(ABN[a]+' save',saveB(c,a))},
   skill:el=>{const c=C();const k=el.dataset.k;const s=SKILLS.find(x=>x[0]===k);if(editing){c.skills[k]=((num(c.skills[k])+1)%3);save();render()}else rollD20(s[1],skillB(c,k,s[2]))},
   rollSpellAtk:()=>{const c=C();rollD20('Spell attack',spellAtk(c))},
@@ -1593,6 +1621,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.nc==
 render();
 try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist() }catch(e){}
 if(room&&FB_CONFIG) setTimeout(startSync,800);
+setTimeout(()=>migrateItems().catch(()=>{}),600);
 { const g=new URLSearchParams(location.search).get('group'); if(g&&FB_CONFIG){ history.replaceState(null,'',location.pathname); const c=normCode(g); if(!room||room.code!==c) setTimeout(()=>confirmBox('Join the map group '+c+'?'+(room?' (You will leave your current group.)':''),()=>{ stopSync(); room={code:c}; LS.set('dnd24.room',room); tab='maps'; LS.set('dnd24.tab',tab); startSync() },'Join'),1500) } }
 Promise.all([loadRules(),loadSpells()]).then(()=>{ if(firstRun&&!/[?&]demo\b/.test(location.search)) A.newchar(); else if(!document.querySelector('#modal .sheet')) render() }).catch(()=>{});
 </script>
