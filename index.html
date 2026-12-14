@@ -337,7 +337,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.46 (group diagnostics)';
+const APP_VERSION='2.47 (armor models)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -449,7 +449,7 @@ function pips(t,u,act,extra){ let h=''; for(let i=0;i<t;i++) h+=`<button class="
 function rCombat(c){
   const pct=c.hp.max>0?Math.max(0,Math.min(100,c.hp.cur/c.hp.max*100)):0;
   const barc=pct>50?'var(--green)':pct>25?'var(--accent)':'var(--red)';
-  const spd=Math.max(0,num(c.speed)-5*num(c.exhaustion));
+  const spd=Math.max(0,speedOf(c)-5*num(c.exhaustion));
   let h=`<div class="card"><h2>HIT POINTS <span class="tools">${pencil('editBasics')}</span></h2>
    <div class="hp"><div><div class="hpnum">${c.hp.cur}<small> / ${c.hp.max}</small>${c.hp.temp>0?` <small style="color:var(--blue)">+${c.hp.temp} temp</small>`:''}</div>
    <div class="hpbar"><i style="width:${pct}%;background:${barc}"></i></div></div>
@@ -476,6 +476,7 @@ function rCombat(c){
     h+=`</div>`;
   }
   const Sc=curSub(c); if(Sc&&Sc.companion) h+=companionCombat(c,Sc);
+  if(syncPickFx(c)) save(c); h+=pickCombatCards(c);
   h+=`<div class="card"><h2>RESOURCES</h2>`;
   if(c.pact.t>0) h+=`<div class="res"><div class="t">Pact Slots (lvl ${c.pact.lvl})<span>Short or Long Rest</span></div>${pips(c.pact.t,c.pact.u,'pactpip')}</div>`;
   c.resources.forEach(r=>{const pw=/^Divine Power/i.test(r.name)&&Sc&&Sc.companion?powerName((((Sc.companion.forms||{})[compForm(c,Sc)]||{}).bonus||[]).join(' ')):''; h+=`<div class="res"><div class="t" dir="auto">${esc(r.name)}${pw?' — '+esc(pw):''}<span>${esc(RESETS[r.reset]||'')}${r.note?' · '+esc(r.note):''}</span></div><div class="row">${r.max<=8?pips(r.max,r.max-r.cur,'respip','data-id="'+r.id+'"'):`<div class="ctr"><button data-a="resadj" data-id="${r.id}" data-d="-1">−</button><span>${r.cur}/${r.max}</span><button data-a="resadj" data-id="${r.id}" data-d="1">+</button></div>`}${pencil('editRes','data-id="'+r.id+'"')}</div></div>`});
@@ -872,15 +873,17 @@ function syncSubSpells(c,S,lvl){ if(!S||S.stub) return 0; const want=subSpellNam
 function setSubPick(c,S,P,names){ c.subPicks=c.subPicks||{}; const old=c.subPicks[P.id]||[]; c.subPicks[P.id]=names;
   c.features=c.features.filter(f=>!(old.includes((f.title||'').slice(P.label.length+2))&&(f.title||'').startsWith(P.label+': ')&&!names.includes((f.title||'').slice(P.label.length+2))));
   names.filter(n=>!old.includes(n)||!c.features.some(f=>f.title===P.label+': '+n)).forEach(n=>{ const o=P.opts.find(x=>x.name===n); if(!c.features.some(f=>f.title===P.label+': '+n)) c.features.push({id:uid(),cat:'class',title:P.label+': '+n,text:o?o.text:''}) }) }
-const spkHTML=(P,n,known)=>`<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${(lu.sp[P.id]||[]).length}/${n}</span></h2>${P.change==='long'?'<div class="muted mb">You can change this later after a Long Rest (Features tab → Subclass choices).</div>':''}${P.opts.map(o=>pickRow('spk:'+P.id,o.name,(lu.sp[P.id]||[]).includes(o.name),o.name,'',o.text,known.includes(o.name)?'✓ Known':'')).join('')}</div>`;
+const spkHTML=(P,n,known)=>`<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${(lu.sp[P.id]||[]).length}/${n}</span></h2>${P.change?'<div class="muted mb">You can change this later after '+(P.change==='short'?'a Short or Long Rest':'a Long Rest')+' (Features tab → Subclass choices, or the Combat tab).</div>':''}${P.opts.map(o=>pickRow('spk:'+P.id,o.name,(lu.sp[P.id]||[]).includes(o.name),o.name,'',o.text,known.includes(o.name)?'✓ Known':'')).join('')}</div>`;
 // companion stat block computed live from the character (formulas: lvl, pb, str..cha = modifiers)
+const CAST_AB={artificer:'int',wizard:'int',ranger:'wis',druid:'wis',cleric:'wis',warlock:'cha',sorcerer:'cha',bard:'cha',paladin:'cha'};
+const compHit=c=>{ const v=spellAtk(c); if(v!=null&&!isNaN(v)) return v; const ab=CAST_AB[clsKey(c)]||'int'; return am(c,ab)+pb(c) };
 const cEval=(f,c)=>{ if(f==null||f==='') return ''; let e=String(f).replace(/\b(str|dex|con|int|wis|cha)\b/g,a=>'('+am(c,a)+')').replace(/\bpb\b/g,pb(c)).replace(/\blvl\b/g,num(c.level)); return /^[\d+\-*\/()\s]+$/.test(e)?Math.floor(Function('return ('+e+')')()):f };
 const cDice=(f,c)=>{ const m=String(f).match(/^(\d+d\d+)\+(.*)$/); if(!m) return f; const b=cEval(m[2],c); return m[1]+(b>=0?' + ':' − ')+Math.abs(b) };
 function companionHTML(c,S){ const K=S.companion; if(!K) return ''; const form=((c.subPicks||{})[K.formPick]||[])[0]; const F=Object.assign({},K.base,(K.forms||{})[form]||{}); F.traits=[...(K.base.traits||[]),...(((K.forms||{})[form]||{}).traits||[])];
   const L=num(c.level), hpMax=cEval(F.hp,c), r=c.resources.find(x=>x.name===K.res);
   if(r&&hpMax&&r.max!==hpMax){ r.cur=Math.min(r.cur+Math.max(0,hpMax-r.max),hpMax); r.max=hpMax; r.f=F.hp; save(c) }
   const AB=['str','dex','con','int','wis','cha'], abl=(F.ab||[]).map((s,i)=>`<div class="box"><div class="l">${AB[i].toUpperCase()}</div><div class="v">${s}</div><div class="s">${fmt(mod(s))} · save ${fmt(mod(s)+pb(c))}</div></div>`).join('');
-  const atk=(F.attacks||[]).map(a=>`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(spellAtk(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}${a.note?'\n'+esc(a.note):''}</div></div>`).join('');
+  const atk=(F.attacks||[]).map(a=>`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(compHit(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}${a.note?'\n'+esc(a.note):''}</div></div>`).join('');
   const lv=Object.entries(K.levels||{}).map(([l,x])=>`<div class="desc" style="${+l>L?'opacity:.45':''}">Lvl ${l}${+l>L?' (later)':''}: ${esc(x)}</div>`).join('');
   const op=openFeat['_comp'];
   const head=`<div class="card"><h2 data-a="toggleComp" style="cursor:pointer">${op?'▾':'▸'} ${esc(K.name.toUpperCase())}${form?' — '+esc(form):''}</h2>${form||!K.formPick?'':'<div class="muted mb">Choose its form in the subclass choices (⚙) above.</div>'}`;
@@ -900,13 +903,42 @@ function companionCombat(c,S){ const K=S&&S.companion; if(!K||num(c.level)<3) re
   const F=Object.assign({},K.base,(K.forms||{})[form]||{}); const r=c.resources.find(x=>x.name===K.res);
   let h=`<div class="card"><h2>${esc(K.name.toUpperCase())}${form?' — '+esc(form.toUpperCase()):''}</h2>`;
   if(P) h+=`<div class="muted mb">${form?'Form':'Choose its form'}${P.change==='long'?' (you can switch after each Long Rest)':''}:</div>`+formChips(c,S,'combat');
-  if(form){
+  if(form||!K.formPick){
     h+=`<div class="small mb">AC <b>${cEval(F.ac,c)}</b>${r?` · HP <b>${r.cur}/${r.max}</b>`:''}${F.resist?` · Resistance <b>${esc(F.resist)}</b>${num(c.level)>=6?' (you share it within 30 ft)':''}`:''}</div>`;
-    (F.attacks||[]).forEach(a=>{h+=`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(spellAtk(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}</div></div>`});
+    (F.attacks||[]).forEach(a=>{h+=`<div class="item"><div class="nm">${esc(a.name)} <span class="tag">${a.hit==='spell'?fmt(compHit(c)):fmt(cEval(a.hit,c))} to hit</span></div><div class="desc">${esc(a.reach)} · <b>${esc(cDice(a.dmg,c))}</b> ${esc(a.type)}</div></div>`});
     (F.bonus||[]).forEach(b=>{h+=`<div class="item"><div class="desc" style="margin-top:0">⚡ ${esc(b.replace(/\{cha\}/g,am(c,'cha')))}</div></div>`});
+    if(!(F.attacks||[]).length&&!(F.bonus||[]).length) (F.traits||K.base.traits||[]).forEach(t=>{h+=`<div class="item"><div class="desc" style="margin-top:0">⚡ ${esc(t)}</div></div>`});
     h+=`<div class="muted">Full stat block in the Features tab.</div>`;
   }
   return h+`</div>` }
+
+/* ---- subclass choices with combat effects (e.g. Armorer's Armor Model): keep their attack, speed and reminders in sync ---- */
+const fxPicks=c=>{ const S=curSub(c); return S?(S.picks||[]).filter(P=>P.combat&&num(c.level)>=P.lvl).map(P=>{ const name=((c.subPicks||{})[P.id]||[])[0]; const o=P.opts.find(x=>x.name===name); return {S,P,o,fx:o&&o.fx} }):[] };
+function fxAt(fx,L,key){ const out={}; Object.entries(fx[key]||{}).forEach(([l,v])=>{ if(L>=+l) Object.assign(out,v) }); return out }
+function fxAttack(c,P,o){ const A=o.fx.atk, L=num(c.level); let dice=A.dice, notes=A.notes, bonus=0; Object.entries(A.lv||{}).sort((a,b)=>a[0]-b[0]).forEach(([l,v])=>{ if(L>=+l){ if(v.dice) dice=v.dice; if(v.notes) notes=v.notes; if(v.bonus) bonus+=v.bonus } });
+  return {name:A.name,kind:'atk',abil:A.abil||'int',prof:true,bonusAtk:bonus,dice,bonusDmg:bonus,dmgAbil:true,type:A.type,range:A.range,mastery:'',saveAbil:'dex',notes:notes+(bonus?` (+${bonus} from Improved Armorer)`:'')+`\n— Added by ${P.label}: ${o.name}. It updates when you switch model or level up.`,auto:'pick:'+P.id} }
+function syncPickFx(c){ let changed=false; const S=curSub(c); if(!S) return false;
+  (S.picks||[]).filter(P=>P.combat).forEach(P=>{ const name=((c.subPicks||{})[P.id]||[])[0], o=P.opts.find(x=>x.name===name), on=o&&o.fx&&num(c.level)>=P.lvl;
+    const allNames=P.opts.map(x=>x.fx&&x.fx.atk&&x.fx.atk.name.toLowerCase()).filter(Boolean);
+    const want=on&&o.fx.atk?fxAttack(c,P,o):null;
+    // drop auto attacks from other models, and hand-made/imported copies of any model weapon (they had wrong numbers)
+    const before=c.attacks.length; let keep=null;
+    c.attacks=c.attacks.filter(a=>{ const nm=(a.name||'').toLowerCase(); const mine=a.auto==='pick:'+P.id||allNames.some(n=>nm===n||nm.startsWith(n+' ')||nm.includes(n));
+      if(!mine) return true; if(want&&!keep&&nm.includes(want.name.toLowerCase())){ keep=a; return true } return false });
+    if(c.attacks.length!==before) changed=true;
+    if(want){ if(keep){ const k={...want,id:keep.id}; if(JSON.stringify({...keep,id:0})!==JSON.stringify({...k,id:0})){ Object.keys(keep).forEach(x=>delete keep[x]); Object.assign(keep,k); changed=true } }
+      else { c.attacks.unshift({id:uid(),...want}); changed=true } }
+    const sp=on?num(o.fx.speed):0; if(num(c.speedFx)!==sp){ c.speedFx=sp; changed=true } });
+  return changed }
+const speedOf=c=>num(c.speed)+num(c.speedFx);
+function pickChips(c,P,from){ const cur=((c.subPicks||{})[P.id]||[])[0]; return `<div class="pips mb" style="gap:6px">${P.opts.map(o=>`<button class="chip ${cur===o.name?'on':''}" data-a="fxpick" data-id="${P.id}" data-v="${esc(o.name)}" data-from="${from||''}">${esc(o.name)}</button>`).join('')}</div>` }
+function pickCombatCards(c){ return fxPicks(c).map(({S,P,o})=>{ const L=num(c.level);
+  let h=`<div class="card"><h2>${esc(P.label.toUpperCase())}${o?' — '+esc(o.name.toUpperCase()):''}</h2><div class="muted mb">${o?'Model':'Choose a model'} (you can switch after a ${P.change==='short'?'Short or Long':'Long'} Rest):</div>${pickChips(c,P,'combat')}`;
+  if(o&&o.fx){ const tags=Object.entries(o.fx.tags||{}).filter(([l])=>L>=+l).flatMap(([,v])=>v).map(t=>t.replace(/\{lvl\}/g,L));
+    if(o.fx.atk){ const a=c.attacks.find(x=>x.auto==='pick:'+P.id); if(a){ const k=atkCalc(c,a); h+=`<div class="small mb">⚔️ <b>${esc(a.name)}</b>: ${fmt(k.hit)} to hit · ${esc(k.dmgStr)} ${esc(a.type)} · ${esc(a.range)} <span class="muted">(in Attacks below)</span></div>` } }
+    h+=tags.map(t=>`<div class="item"><div class="desc" style="margin-top:0">⚡ ${esc(t)}</div></div>`).join('');
+    const r=(S.res||[]).map(x=>c.resources.find(y=>y.name===x.name)).filter(Boolean); if(r.length&&o.name==='Dreadnaught') h+=`<div class="muted">Uses: ${r.map(x=>esc(x.name)+' '+x.cur+'/'+x.max).join(' · ')} (Resources below)</div>` }
+  return h+`</div>` }).join('') }
 const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
@@ -1158,7 +1190,7 @@ function pdfReview(){
    <div class="fld"><label>Subclass</label><input data-pdf="subclass" value="${esc(c.subclass)}"></div><div class="fld"><label>Species</label><input data-pdf="species" value="${esc(c.species)}"></div></div>
    ${['armor','weapons','tools'].map(k=>`<div class="fld"><label>${k==='armor'?'Armor training':k==='weapons'?'Weapon proficiencies':'Tool proficiencies'}</label><input data-pdf="prof.${k}" value="${esc((c.prof||{})[k]||'')}"></div>`).join('')}
    <div class="card"><h2>WHAT WAS FOUND</h2><div class="g3 mb">${ABIL.map(a=>`<div class="box"><div class="l">${a.toUpperCase()}</div><div class="v">${c.abilities[a]}</div></div>`).join('')}</div>
-    <div class="small" style="line-height:1.8">AC <b>${c.ac}</b> · HP <b>${c.hp.cur}/${c.hp.max}</b> · Hit Dice <b>${c.hd.total}${esc(c.hd.die)}</b> · Speed <b>${c.speed} ft</b><br>
+    <div class="small" style="line-height:1.8">AC <b>${c.ac}</b> · HP <b>${c.hp.cur}/${c.hp.max}</b> · Hit Dice <b>${c.hd.total}${esc(c.hd.die)}</b> · Speed <b>${speedOf(c)} ft</b><br>
     Background <b>${esc(c.background||'—')}</b> · Saves: <b>${Object.keys(c.saveProf).map(a=>a.toUpperCase()).join(', ')||'—'}</b><br>
     Skills: <b>${Object.entries(c.skills).map(([k,v])=>(SKILLS.find(x=>x[0]===k)||[,k])[1]+(v==2?' (expertise)':'')).join(', ')||'—'}</b><br>
     ✨ ${c.spells.length} spells · ⚔️ ${c.attacks.length} attacks · 📜 ${c.features.length} features · 🎒 ${c.inventory.length} items · ${c.resources.length} resources<br>
@@ -1372,9 +1404,9 @@ const A={
   pkopen:el=>{pkOpen[el.dataset.k]=!pkOpen[el.dataset.k];pkRender()},
   pkadd:el=>pkToggle(el.dataset.k),
   subsheet:async()=>{ await loadSpells(); const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()); if(!S) return; const L=num(c.level);
-    const body=(S.picks||[]).filter(P=>P.lvl<=L).map(P=>{ const n=pickNeed(P,L,true), cur=(c.subPicks||{})[P.id]||[]; return `<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${cur.length}/${n}</span></h2>${P.change==='long'?'<div class="muted mb">Can be changed after a Long Rest.</div>':''}${P.opts.map(o=>`<div class="item" style="${cur.includes(o.name)?'border-color:var(--accent)':''}"><div class="hd"><div style="flex:1"><div class="nm">${esc(o.name)}</div></div><button class="btn sm ${cur.includes(o.name)?'':'g'}" data-a="subpk" data-id="${P.id}" data-v="${esc(o.name)}">${cur.includes(o.name)?'✓ Chosen':'Choose'}</button></div><div class="desc">${esc(o.text)}</div></div>`).join('')}</div>` }).join('');
+    const body=(S.picks||[]).filter(P=>P.lvl<=L).map(P=>{ const n=pickNeed(P,L,true), cur=(c.subPicks||{})[P.id]||[]; return `<div class="card"><h2>${esc(P.label.toUpperCase())} <span class="tools">${cur.length}/${n}</span></h2>${P.change?'<div class="muted mb">Can be changed after '+(P.change==='short'?'a Short or Long Rest':'a Long Rest')+'.</div>':''}${P.opts.map(o=>`<div class="item" style="${cur.includes(o.name)?'border-color:var(--accent)':''}"><div class="hd"><div style="flex:1"><div class="nm">${esc(o.name)}</div></div><button class="btn sm ${cur.includes(o.name)?'':'g'}" data-a="subpk" data-id="${P.id}" data-v="${esc(o.name)}">${cur.includes(o.name)?'✓ Chosen':'Choose'}</button></div><div class="desc">${esc(o.text)}</div></div>`).join('')}</div>` }).join('');
     const sp=subSpellNames(S,c,L); sheet(`<h3>${esc(S.name)}</h3>${body}<div class="card"><h2>ALWAYS-PREPARED SPELLS (${sp.length})</h2><div class="desc">${esc(sp.join(', ')||'— make your choices above')}</div><button class="btn w mt" data-a="subsync">✨ Add them to my spells</button></div><button class="btn o w" data-a="close">Done</button>`) },
-  subpk:el=>{ const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()), P=S.picks.find(x=>x.id===el.dataset.id), v=el.dataset.v, n=pickNeed(P,num(c.level),true);
+  subpk:el=>{ setTimeout(()=>{ const c=C(); if(syncPickFx(c)) save(c) },0); const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()), P=S.picks.find(x=>x.id===el.dataset.id), v=el.dataset.v, n=pickNeed(P,num(c.level),true);
     let cur=[...((c.subPicks||{})[P.id]||[])]; const i=cur.indexOf(v); if(i>=0) cur.splice(i,1); else { if(cur.length>=n) cur.shift(); cur.push(v) }
     setSubPick(c,S,P,cur); syncSubSpells(c,S,num(c.level)); save(c); render(); A.subsheet() },
   subsync:()=>{ const c=C(), S=findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim()); const n=syncSubSpells(c,S,num(c.level)); save(c); render(); msg(n?`Added ${n} spells ✓`:'Spells already up to date ✓') },
@@ -1425,6 +1457,7 @@ const A={
   rageSwapOn:()=>{const c=C();rageSwap(c,true);save();render();msg('Rage now swaps STR ↔ INT ✓')},
   rageSwapOff:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage swap removed')},
   addRage:()=>{const c=C();rageSwap(c,false);save();render();msg('Rage toggle added ✓')},
+  fxpick:el=>{ const c=C(), S=curSub(c); if(!S) return; const P=(S.picks||[]).find(x=>x.id===el.dataset.id); if(!P) return; setSubPick(c,S,P,[el.dataset.v]); syncPickFx(c); save(c); if(el.dataset.from==='rest') closeModal(); render(); msg(P.label+': '+el.dataset.v+' ✓') },
   cform:el=>{const c=C(), S=curSub(c); if(!S||!S.companion) return; const P=(S.picks||[]).find(x=>x.id===S.companion.formPick); if(!P) return;
     setSubPick(c,S,P,[el.dataset.v]); syncSubSpells(c,S,num(c.level)); save(c); if(el.dataset.from==='rest') closeModal(); render(); msg(S.companion.name+': '+el.dataset.v+' ✓')},
   openMap:el=>openMap(el.dataset.id),
@@ -1484,11 +1517,11 @@ const A={
   short:()=>{const c=C();const left=c.hd.total-c.hd.used;
     sheet(`<h3>☕ Short Rest</h3><p class="muted mb">Recovers Pact slots and short-rest resources. Spend Hit Dice to heal (${esc(c.hd.die)} + CON ${fmt(am(c,'con'))} each).</p><div class="res"><div class="t">Hit Dice left<span>HP ${c.hp.cur}/${c.hp.max}</span></div><b>${left}/${c.hd.total}</b></div><button class="btn o w" data-a="spendhd" ${left<=0?'disabled':''}>Roll a Hit Die</button><div class="g2 mt"><button class="btn g" data-a="close">Cancel</button><button class="btn" data-a="doshort">Finish Short Rest</button></div>`)},
   spendhd:()=>{const c=C();if(c.hd.used>=c.hd.total)return;const s=Number(c.hd.die.slice(1))||8;const r=d(s);const gain=Math.max(1,r+am(c,'con'));c.hd.used++;c.hp.cur=Math.min(c.hp.max,c.hp.cur+gain);save();A.short();render();showToast('Hit Die',gain,`${c.hd.die} [${r}] ${fmt(am(c,'con'))}`,'')},
-  doshort:()=>{const c=C();c.pact.u=0;c.resources.forEach(r=>{if(r.reset==='short')r.cur=r.max;if(r.reset==='short1')r.cur=Math.min(r.max,r.cur+1)});closeModal();save();render();msg('Short Rest done ✓')},
+  doshort:()=>{const c=C();c.pact.u=0;c.resources.forEach(r=>{if(r.reset==='short')r.cur=r.max;if(r.reset==='short1')r.cur=Math.min(r.max,r.cur+1)});closeModal();save();render(); { const fp=fxPicks(c).filter(x=>x.P.change==='short'); if(fp.length){ setTimeout(()=>sheet(`<h3>Short Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`),60); return } }msg('Short Rest done ✓')},
   long:()=>confirmBox('Take a Long Rest? Restores HP, Hit Dice, slots and resources.',()=>{const c=C();c.hp.cur=c.hp.max;c.hp.temp=0;c.hd.used=0;c.death={s:0,f:0};c.pact.u=0;for(let l=1;l<=9;l++)c.slots[l].u=0;
     c.resources.forEach(r=>{if(r.reset!=='none')r.cur=r.max});c.modes.forEach(m=>m.active=false);if(c.exhaustion>0)c.exhaustion--;if(c.restInsp)c.inspiration=true; const S=curSub(c), K=S&&S.companion, P=K&&(S.picks||[]).find(x=>x.id===K.formPick);
     if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
-    else setTimeout(()=>msg('Long Rest done ✓'),50)},'Long Rest'),
+    else { const fp=fxPicks(c).filter(x=>x.P.change); if(fp.length) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`)},60); else setTimeout(()=>msg('Long Rest done ✓'),50) } },'Long Rest'),
   rollInit:()=>{const c=C();rollD20('Initiative',initB(c))},
   rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a))},
   save:el=>{const c=C();const a=el.dataset.k;if(editing){c.saveProf[a]=!c.saveProf[a];save();render()}else rollD20(ABN[a]+' save',saveB(c,a))},

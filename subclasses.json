@@ -7059,21 +7059,103 @@
       "lvl": 3,
       "label": "Armor Model",
       "n": 1,
-      "change": "long",
+      "change": "short",
       "opts": [
        {
         "name": "Dreadnaught",
-        "text": "Force Demolisher 1d10 Force (reach), Giant Stature."
+        "text": "Force Demolisher 1d10 Force (reach), Giant Stature.",
+        "fx": {
+         "atk": {
+          "name": "Force Demolisher",
+          "abil": "int",
+          "dice": "1d10",
+          "type": "force",
+          "range": "Reach (10 ft)",
+          "notes": "Armor weapon (simple melee, Reach). On a hit against a smaller creature you can push it up to 10 ft away or pull it up to 10 ft toward you.",
+          "lv": {
+           "9": {
+            "bonus": 1
+           },
+           "15": {
+            "dice": "2d6"
+           }
+          }
+         },
+         "tags": {
+          "3": [
+           "Giant Stature: Bonus Action — you become Large and gain +5 ft reach for 1 minute (uses = INT mod per Long Rest)."
+          ],
+          "15": [
+           "Giant Stature now: +10 ft reach, Large or Huge, Advantage on STR checks and saves."
+          ]
+         }
+        }
        },
        {
         "name": "Guardian",
-        "text": "Thunder Pulse 1d8 Thunder, Defensive Field."
+        "text": "Thunder Pulse 1d8 Thunder, Defensive Field.",
+        "fx": {
+         "atk": {
+          "name": "Thunder Pulse",
+          "abil": "int",
+          "dice": "1d8",
+          "type": "thunder",
+          "range": "5 ft",
+          "notes": "Armor weapon (simple melee). A creature you hit has Disadvantage on attack rolls against anyone but you until the start of your next turn.",
+          "lv": {
+           "9": {
+            "bonus": 1
+           },
+           "15": {
+            "dice": "1d10"
+           }
+          }
+         },
+         "tags": {
+          "3": [
+           "Defensive Field: while Bloodied, Bonus Action — gain Temporary HP equal to your Artificer level ({lvl})."
+          ],
+          "15": [
+           "Reaction (INT-mod uses per Long Rest): pull a creature that ends its turn within 30 ft up to 25 ft toward you (STR save), then attack it."
+          ]
+         }
+        }
        },
        {
         "name": "Infiltrator",
-        "text": "Lightning Launcher 1d6 Lightning (90/300 ft), +5 ft Speed, Advantage on Stealth."
+        "text": "Lightning Launcher 1d6 Lightning (90/300 ft), +5 ft Speed, Advantage on Stealth.",
+        "fx": {
+         "atk": {
+          "name": "Lightning Launcher",
+          "abil": "int",
+          "dice": "1d6",
+          "type": "lightning",
+          "range": "90/300 ft",
+          "notes": "Armor weapon (simple ranged). Once per turn when you hit, the target takes an extra 1d6 Lightning.",
+          "lv": {
+           "9": {
+            "bonus": 1
+           },
+           "15": {
+            "dice": "2d6",
+            "notes": "Armor weapon (simple ranged). Once per turn when you hit, an extra 1d6 Lightning. A target you hit glows and has Disadvantage on attacks against you until your next turn."
+           }
+          }
+         },
+         "speed": 5,
+         "tags": {
+          "3": [
+           "Powered Steps: +5 ft Speed (already added to your Speed).",
+           "Dampening Field: Advantage on Stealth checks."
+          ],
+          "15": [
+           "Bonus Action (INT-mod uses per Long Rest): fly up to twice your Speed this turn."
+          ]
+         }
+        }
        }
-      ]
+      ],
+      "combat": true
      }
     ]
    },
