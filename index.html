@@ -349,7 +349,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.66 (automatic speed, initiative & option features)';
+const APP_VERSION='2.67 (Tough & HP features, feat search)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -460,6 +460,20 @@ function featSpeed(c){ const items=activeItems(c), arm=items.find(i=>itemKind(i)
 function featInit(c){ const out=[]; if(featHas(c,/^(Feat:\s*)?Alert\b/i)) out.push([pb(c),'Alert']); const j=jackOf(c); if(j) out.push([j,'Jack of All Trades']);
   if(featHas(c,/Dread Ambusher/i)) out.push([Math.max(0,am(c,'wis')),'Dread Ambusher']); return out.filter(x=>x[0]) }
 const sumB=a=>a.reduce((s,x)=>s+x[0],0);
+/* features that raise max HP. Each one is tracked in c.hpFx so it is added once, follows level-ups, and comes off if the feature is removed */
+function featHP(c){ const L=Math.max(1,num(c.level)), out=[];
+  if(featHas(c,/^(Feat:\s*)?Tough\b/i)) out.push([2*L,'Tough']);
+  if(featHas(c,/Dwarven Toughness/i)&&!num(c._hpLvl)) out.push([L,'Dwarven Toughness']);
+  if(featHas(c,/Draconic Resilience/i)&&clsKey(c)==='sorcerer') out.push([L,'Draconic Resilience']);
+  if(featHas(c,/Boon of Fortitude/i)) out.push([40,'Boon of Fortitude']);
+  return out }
+function syncHpFx(c){ if(c._ph||!c.hp) return false; const want=sumB(featHP(c));
+  if(c.hpFx==null&&c.hpImp){ c.hpFx=want; delete c.hpImp; return true }
+  if(c.hpFx==null){ // first time on this sheet: was the bonus already counted in the max HP (Roll20 / typed by hand)?
+    if(!want){ c.hpFx=0; return true } const L=Math.max(1,num(c.level)), d=num((c.hd&&c.hd.die||'d8').slice(1))||8, cm=am(c,'con'), exp=d+(L-1)*(Math.floor(d/2)+1)+L*cm+L*num(c._hpLvl);
+    c.hpFx=Math.max(0,Math.min(want,num(c.hp.max)-exp)) } // whatever part of it is already in the max (exact with average HP)
+  const dlt=want-num(c.hpFx); if(!dlt) return false;
+  c.hp.max=num(c.hp.max)+dlt; c.hp.cur=Math.max(0,Math.min(c.hp.max,num(c.hp.cur)+Math.max(0,dlt))); c.hpFx=want; return true }
 // once per sheet: speed / initiative typed in by hand (or from Roll20) already held these bonuses — keep only the base
 function featMig(c){ if(c.featMig||c._ph||!RULES) return; try{ const fs=sumB(featSpeed(c)), fi=sumB(featInit(c));
   if(fs>0&&num(c.speed)-fs>=25&&num(c.speed)>=30+fs) c.speed=num(c.speed)-fs;
@@ -550,7 +564,7 @@ let msgT; function msg(text){ let t=document.getElementById('msgbar'); if(!t){t=
 
 /* ================= rendering ================= */
 function render(){
-  const c=C(); featMig(c);
+  const c=C(); featMig(c); if(RULES&&syncHpFx(c)) save(c);
   if(c._ph){ document.getElementById('t-name').textContent='D&D 2024 Character Sheet'; document.getElementById('t-sub').textContent='No character yet'; document.getElementById('t-modes').innerHTML=''; document.getElementById('nav').innerHTML='';
     document.getElementById('main').innerHTML=`<div class="card"><h2>WELCOME</h2><p class="small mb">Create your first character, or bring one in.</p><button class="btn w mb" data-a="newchar">✨ Create a character</button><button class="btn o w mb" data-a="pdfimport">📄 Import from Roll20 PDF</button><button class="btn g w mb" data-a="import">⇩ Import a file or code (incl. backup)</button><button class="btn g w" data-a="ncblank">Empty sheet (fill by hand)</button></div>`; return }
   document.getElementById('t-name').textContent=c.name||'Unnamed';
@@ -1212,6 +1226,10 @@ function plan(c){
 }
 const opt=(v,l,sel)=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(l)}</option>`;
 const abSel=(key,val,ex)=>`<select data-lu="${key}">${opt('','— ability —',val)}${ABIL.filter(a=>!ex||ex.includes(a)).map(a=>opt(a,ABN[a]+' ('+score(C(),a)+')',val)).join('')}</select>`;
+// level-up feat list: filter rows while typing (the full list stays when the box is empty)
+function featFilter(){ const q=((document.getElementById('featq')||{}).value||'').trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean); let n=0,t=0;
+  document.querySelectorAll('.featrow').forEach(r=>{ t++; const ok=!words.length||r.dataset.on||words.every(w=>r.dataset.fn.includes(w)); r.style.display=ok?'':'none'; if(ok) n++ });
+  const el=document.getElementById('featn'); if(el) el.textContent=words.length?(n?`${n} of ${t} feats`:'No feat matches — try another word, or "Another feat" at the bottom'):'' }
 function pickRow(group,name,on,label,sub,text,disabled){
   return `<div class="item" style="${on?'border-color:var(--accent)':''}${disabled?';opacity:.5':''}"><div class="hd"><div style="flex:1;min-width:0"><div class="nm">${esc(label||name)}</div>${sub?`<div class="meta">${esc(sub)}</div>`:''}</div>
    ${disabled?`<span class="muted">${esc(disabled)}</span>`:`<button class="btn sm ${on?'':'g'}" data-a="lupick" data-g="${group}" data-v="${esc(name)}">${on?'✓ Chosen':'Choose'}</button>`}</div>
@@ -1226,7 +1244,8 @@ function choiceHTML(c,p,ch){
   if(ch.t==='asi'){ const feats=RULES.feats.filter(f=>(ch.boon?f.cat==='epic boon':(f.cat==='general'||f.cat==='origin'))&&f.name!=='Ability Score Improvement'&&(f.rep||!hasFeat(c,f.name)));
     return `<div class="card"><h2>${ch.boon?'EPIC BOON':'ABILITY SCORE IMPROVEMENT / FEAT'}</h2>
      ${ch.boon?'':pickRow('asi','asi2',lu.asi==='asi2','+2 to one ability')+(lu.asi==='asi2'?abSel('a1',lu.a1):'')+pickRow('asi','asi11',lu.asi==='asi11','+1 to two abilities')+(lu.asi==='asi11'?`<div class="g2">${abSel('a1',lu.a1)}${abSel('a2',lu.a2)}</div>`:'')}
-     ${feats.map(f=>pickRow('asi','feat:'+f.name,lu.asi==='feat:'+f.name,f.name,(f.cat==='origin'?'Origin feat':f.cat==='epic boon'?'Epic Boon':'General feat')+(f.pre?' · Prerequisite: '+f.pre:'')+(f.src&&f.src!=='SRD 5.2.1'?' · '+f.src:''),f.text)+(lu.asi==='feat:'+f.name&&f.ab.length?`<div class="fld"><label>+1 from this feat (max ${f.max})</label>${abSel('fa',lu.fa,f.ab)}</div>`:'')).join('')}
+     <input id="featq" type="search" placeholder="🔍 Search ${feats.length} feats (name or effect)…" value="${esc(lu.featq||'')}" autocomplete="off" class="mt mb"><div class="small muted mb" id="featn"></div>
+     ${feats.map(f=>`<div class="featrow" data-fn="${esc((f.name+' '+(f.pre||'')+' '+f.text).toLowerCase())}" data-on="${lu.asi==='feat:'+f.name?1:''}">`+pickRow('asi','feat:'+f.name,lu.asi==='feat:'+f.name,f.name,(f.cat==='origin'?'Origin feat':f.cat==='epic boon'?'Epic Boon':'General feat')+(f.pre?' · Prerequisite: '+f.pre:'')+(f.src&&f.src!=='SRD 5.2.1'?' · '+f.src:''),f.text)+(lu.asi==='feat:'+f.name&&f.ab.length?`<div class="fld"><label>+1 from this feat (max ${f.max})</label>${abSel('fa',lu.fa,f.ab)}</div>`:'')+`</div>`).join('')}
      ${pickRow('asi','__other',lu.asi==='__other','Another feat (from your book)','Type its name below')}
      ${lu.asi==='__other'?`<input data-lut="featOther" placeholder="Feat name" value="${esc(lu.featOther||'')}">`:''}</div>`; }
   if(ch.t==='fs'){ const fs=RULES.feats.filter(f=>f.cat==='fighting style'&&!hasFeat(c,f.name));
@@ -1253,7 +1272,7 @@ function luSheet(keepScroll){
   ${p.R?'':`<p class="muted mb">Class “${esc(c.cls)}” isn't one of the 12 core classes, or the rules database hasn't loaded (open the app once with internet). HP and Hit Dice still update.</p>`}
   <div class="card"><h2>HIT POINTS</h2>
    ${p.nl===1?`<div class="muted mb">Level 1: maximum Hit Die (${p.die}) + CON${c._hpLvl?' + species bonus':''}.</div>`:''}<div class="g2" style="${p.nl===1?'display:none':''}"><button class="btn ${lu.mode==='avg'?'':'g'}" data-a="luavg">Average: ${avg}</button><button class="btn ${lu.mode==='roll'?'':'g'}" data-a="luroll">${lu.mode==='roll'?'Rolled d'+p.die+': '+lu.roll+' (reroll)':'Roll d'+p.die}</button></div>
-   <div class="fld mt"><label>Extra HP this level (Tough = 2)</label><input type="number" inputmode="numeric" data-lut="extra" value="${num(lu.extra)}"></div>
+   <div class="fld mt"><label>Extra HP this level (Tough, Dwarven Toughness… are added automatically)</label><input type="number" inputmode="numeric" data-lut="extra" value="${num(lu.extra)}"></div>
    <div class="res"><div class="t">HP gained<span>${base} ${fmt(con)} CON${num(lu.extra)?' '+fmt(num(lu.extra))+' extra':''}</span></div><b style="font-size:1.4rem">+${gain}</b></div></div>
   ${p.choices.map(ch=>choiceHTML(c,p,ch)).join('')}
   ${p.add.length?`<div class="card"><h2>NEW FEATURES (added automatically)</h2>${p.add.map(f=>`<details class="mb"><summary class="small"><b>${esc(f.title)}</b></summary><div class="desc">${esc(f.text)}</div></details>`).join('')}</div>`:''}
@@ -1261,6 +1280,7 @@ function luSheet(keepScroll){
   ${p.spells?`<div class="card"><h2>SPELLS</h2><div class="small">${p.spells.dc>0?`☐ Learn ${p.spells.dc} new cantrip${p.spells.dc>1?'s':''} (total ${p.spells.cant})<br>`:''}${p.spells.dp>0?`☐ Prepare ${p.spells.dp} more spell${p.spells.dp>1?'s':''} (total ${p.spells.prep})`:''}</div><div class="muted mt">The spell list opens right after you level up.</div></div>`:''}
   <p class="muted" style="font-size:.7rem">Rules text: ${esc(RULES?RULES.credit:'SRD 5.2.1, CC-BY-4.0')}</p>
   <div class="g2"><button class="btn g" data-a="close">Cancel</button><button class="btn" data-a="ludo">Level Up!</button></div>`);
+  featFilter();
   const nv=document.querySelector('#modal .sheet'); if(nv&&st) nv.scrollTop=st;
 }
 function luValidate(c,p){
@@ -1634,7 +1654,7 @@ const A={
   prepToggle:el=>{const c=C();const sp=findIn(c.spells,el.dataset.id);sp.prep=!sp.prep;save(c);render()},
   levelup:async()=>{closeModal();const c=C();if(num(c.level)>=20)return msg('Already level 20');
     try{await Promise.all([loadRules(),loadSpells()])}catch(e){}
-    const p=plan(c);lu={mode:'avg',roll:0,extra:p.tough?2:0,sp:{},sub:'',subOther:'',asi:'',a1:'',a2:'',fa:'',featOther:'',fs:'',inv:[],meta:[],exp:[],wm:[],arc:''};luSheet()},
+    const p=plan(c);lu={mode:'avg',roll:0,extra:0,sp:{},sub:'',subOther:'',asi:'',a1:'',a2:'',fa:'',featOther:'',fs:'',inv:[],meta:[],exp:[],wm:[],arc:''};luSheet()},
   luavg:()=>{lu.mode='avg';luSheet(true)},
   luroll:()=>{const p=plan(C());lu.mode='roll';lu.roll=d(p.die);luSheet(true)},
   lupick:el=>{const g=el.dataset.g,v=el.dataset.v; if(/^nc/.test(g)&&nc){ const k={ncsp:'spOpt',nchf:'hFeat',nceqc:'eqC',nceqb:'eqB'}[g]; nc[k]=(nc[k]===v&&k!=='eqC'&&k!=='eqB')?'':v; ncSheet(true); return } const p=plan(C());
@@ -1782,7 +1802,7 @@ const A={
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(!f)return;
   if(el.dataset.a==='cond'){f(el);return} if(el.tagName==='INPUT')return; f(el,e)});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.nc&&nc){const k=el.dataset.nc; if(k==='name') nc.name=el.value; else if(k==='bg'){nc.bg=el.value;nc.p2='';nc.p1=''} else if(k==='std') nc.std[el.dataset.k]=num(el.value)||''; else if(k==='man') nc.man[el.dataset.k]=Math.max(1,Math.min(30,num(el.value))); if(k!=='name') ncSheet(true); return}if(el.id==='pdffile'&&el.files[0]){pdfRun(el.files[0]);return}if(el.dataset&&el.dataset.pdf&&pdfDraft){if(/^prof\./.test(el.dataset.pdf)){pdfDraft.c.prof[el.dataset.pdf.slice(5)]=el.value;return} pdfDraft.c[el.dataset.pdf]=el.dataset.pdf==='level'?Math.max(1,num(el.value)):el.value;return}if(el.dataset&&el.dataset.lu){lu[el.dataset.lu]=el.value;luSheet(true);return}if(el.dataset&&el.dataset.lut){lu[el.dataset.lut]=el.dataset.lut==='extra'?num(el.value):el.value;if(el.dataset.lut==='extra')luSheet(true);return}if(!el.dataset||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.dataset.num?num(el.value):el.value);save();});
-document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.nc==='name'&&nc){nc.name=e.target.value;return}if(e.target.id==='pkq'){pk.q=e.target.value;pkRender();return}if(e.target.dataset&&e.target.dataset.lut&&e.target.dataset.lut!=='extra'){lu[e.target.dataset.lut]=e.target.value;return}const el=e.target;if(el.tagName!=='TEXTAREA'||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.value);clearTimeout(saveT);saveT=setTimeout(()=>save(c),600)});
+document.addEventListener('input',e=>{if(e.target.id==='featq'){lu.featq=e.target.value;featFilter();return}if(e.target.dataset&&e.target.dataset.nc==='name'&&nc){nc.name=e.target.value;return}if(e.target.id==='pkq'){pk.q=e.target.value;pkRender();return}if(e.target.dataset&&e.target.dataset.lut&&e.target.dataset.lut!=='extra'){lu[e.target.dataset.lut]=e.target.value;return}const el=e.target;if(el.tagName!=='TEXTAREA'||!el.dataset.bind)return;const c=C();setP(c,el.dataset.bind,el.value);clearTimeout(saveT);saveT=setTimeout(()=>save(c),600)});
 render();
 try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist() }catch(e){}
 if(room&&FB_CONFIG) setTimeout(startSync,800);

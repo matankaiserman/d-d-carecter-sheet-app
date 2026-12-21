@@ -321,6 +321,7 @@ function parseRoll20(items,opt){
   // Agonizing Blast: the app adds CHA itself, so take it out of the imported flat bonus (Roll20 usually already put it there)
   if(c.features.some(f=>/Agonizing Blast/.test(f.title))) c.attacks.forEach(a=>{ if(/^Eldritch Blast$/i.test(a.name)&&!a.dmgAbil){ const m=mod(c.abilities[a.abil]||10); a.dmgAbil=true; if(m>0&&(Number(a.bonusDmg)||0)>=m) a.bonusDmg=(Number(a.bonusDmg)||0)-m } });
   c.ebMig=1;
+  c.hpFx=null; c.hpImp=1; // max HP from the PDF already holds Tough etc.
   // features that add to checks/saves (the app adds these itself): take them out before deciding proficiency
   const fH=re=>c.features.some(f=>re.test(f.title||'')||(/Order/i.test(f.title||'')&&re.test(f.text||'')&&!/\b(Warden|Protector)\b/i.test(f.text||''))), w1=Math.max(1,mod(c.abilities.wis)), ch1=Math.max(1,mod(c.abilities.cha));
   const skX={}; if(fH(/\bMagician\b/i)){ skX.arcana=(skX.arcana||0)+w1; skX.nature=(skX.nature||0)+w1 } if(fH(/\bThaumaturge\b/i)){ skX.arcana=(skX.arcana||0)+w1; skX.religion=(skX.religion||0)+w1 }
