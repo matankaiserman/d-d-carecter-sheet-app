@@ -349,7 +349,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.64 (hit dice = level)';
+const APP_VERSION='2.65 (Primal Order & similar features)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -439,8 +439,21 @@ function itemForAttack(c,a){ if(a.itemId){ const i=(c.inventory||[]).find(x=>x.i
   const n=(a.name||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').trim(); if(!n) return null;
   return (c.inventory||[]).find(i=>itemKind(i)==='weapon'&&(i.name||'').toLowerCase().replace(/\s*\+[1-3]\b/,'').replace(/^\+[1-3]\s*/,'').trim()===n)||null }
 const am=(c,a)=>mod(score(c,a));
-const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0)+itemBon(c,'save');
-const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])))+itemBon(c,'check');
+/* class features that change checks and saves (2024 rules) */
+const featHas=(c,re)=>(c.features||[]).some(f=>re.test(f.title||''));
+// an order picked on another sheet (e.g. Roll20) may sit as "Primal Order" with only the chosen option in its text
+const orderHas=(c,name,other)=>{ const R=new RegExp('\\b'+name+'\\b','i'), X=new RegExp('\\b'+other+'\\b','i'); return featHas(c,R)||(c.features||[]).some(f=>/Order/i.test(f.title||'')&&R.test(f.text||'')&&!X.test(f.text||'')) };
+const FEAT_CHECK=[ // feature title → skills it boosts, ability whose modifier is added (min +1)
+  {n:'Magician',x:'Warden',sk:['arcana','nature'],ab:'wis'},
+  {n:'Thaumaturge',x:'Protector',sk:['arcana','religion'],ab:'wis'}];
+const jackOf=c=>featHas(c,/Jack of All Trades/i)?Math.floor(pb(c)/2):0;
+function featCheckBon(c,k){ let b=0; FEAT_CHECK.forEach(F=>{ if(F.sk.includes(k)&&orderHas(c,F.n,F.x)) b+=Math.max(1,am(c,F.ab)) });
+  if(!num((c.skills||{})[k])) b+=jackOf(c); return b }
+const auraBon=c=>featHas(c,/Aura of Protection/i)?Math.max(1,am(c,'cha')):0;
+const extraCantrips=c=>FEAT_CHECK.filter(F=>orderHas(c,F.n,F.x)).length;
+const potentSpell=c=>featHas(c,/Potent Spellcasting/i)&&/^(cleric|druid)$/.test(clsKey(c))?Math.max(0,am(c,'wis')):0;
+const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0)+itemBon(c,'save')+auraBon(c);
+const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])))+itemBon(c,'check')+featCheckBon(c,k);
 const initB=c=>am(c,'dex')+num(c.initBonus)+itemBon(c,'init');
 const passive=c=>10+skillB(c,'perception','wis');
 const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility)+itemBon(c,'spell')+itemBon(c,'spelldc');
@@ -488,6 +501,7 @@ function spellCombat(c,sp){ const t=(sp.desc||'').replace(/\s+/g,' '); if(!t) re
   if(eb){ const b=1+(L>=5)+(L>=11)+(L>=17); n=1; if(b>1) note=b+' beams, each 1d10'; }
   const fx=m[2]||''; let flat=/spell(casting)? (ability )?mod/i.test(fx)?am(c,c.spellAbility):(Number((fx.match(/\d+/)||[0])[0])||0);
   if(eb&&!flat&&hasAgonizing(c)&&c.spellAbility&&c.spellAbility!=='none') flat=am(c,c.spellAbility);
+  if(lv===0&&!heal&&!flat) flat=potentSpell(c);
   const atkFirst=atk&&(!sv||t.search(/spell attack/i)<t.search(/saving throw/i));
   if(/three (?:\w+ )?rays/i.test(t)) note=(3+Math.max(0,cast-lv))+' rays, each';
   return {kind:heal?'heal':atkFirst?'atk':sv?'save':atk?'atk':'auto',save:sv?sv[1].slice(0,3).toUpperCase():'',dice:n+'d'+die,flat,type:heal?'Healing':(m[3]||'')+(m[4]?' or '+m[4]:''),cast,note,half:/half as much damage/i.test(t)} }
@@ -611,13 +625,16 @@ function rSpells(c){
   else h+=`<div class="muted" style="text-align:center">Tap a spell to read it · C = Concentration · R = Ritual · P = Prepared · ★ = always prepared (subclass)</div>`;
   return h;
 }
+// a level-7 "pick one" feature without a pick yet: show the two options as buttons
+function featOptRow(c,f){ const F=FEAT_OPT[clsKey(c)]&&FEAT_OPT[clsKey(c)][7]; if(!F||(f.title||'').trim()!==F.label||F.opts.some(o=>hasFeat(c,F.label+': '+o.name))) return '';
+  return `<div class="small mt" dir="auto">Choose your option:</div><div class="row mt">${F.opts.map(o=>`<button class="btn o sm" style="flex:1" data-a="featOpt" data-id="${f.id}" data-v="${esc(o.name)}">${esc(o.name)}</button>`).join('')}</div>` }
 function rFeatures(c){
   let h=''; const Sx=RULES&&RULES.classes[clsKey(c)]&&findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim());
   if(Sx&&!Sx.stub&&((Sx.picks||[]).length||Sx.spells)) { const todo=(Sx.picks||[]).some(P=>pickNeed(P,num(c.level),true)>((c.subPicks||{})[P.id]||[]).length); h+=`<button class="btn ${todo?'':'g'} w mb" data-a="subsheet">⚙ ${esc(Sx.name)}: choices & spells${todo?' — choice needed!':''}</button>` }
   if(Sx&&Sx.companion) h+=companionHTML(c,Sx);
   h+=itemFeatureCard(c);
   FEAT_CATS.forEach(([k,l])=>{const list=c.features.filter(f=>(f.cat||'other')===k); if(!list.length) return;
-    h+=`<div class="card"><h2>${l.toUpperCase()} <span class="tools"><button class="chip" data-a="featAll" data-k="${k}">${list.every(f=>openFeat[f.id])?'Close all':'Open all'}</button></span></h2>`+list.map(f=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleFeat" data-id="${f.id}"><div class="nm" dir="auto">${f.text?(openFeat[f.id]?'▾ ':'▸ '):''}${esc(f.title)}</div></div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text&&openFeat[f.id]?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}</div>`).join('')+`</div>`});
+    h+=`<div class="card"><h2>${l.toUpperCase()} <span class="tools"><button class="chip" data-a="featAll" data-k="${k}">${list.every(f=>openFeat[f.id])?'Close all':'Open all'}</button></span></h2>`+list.map(f=>`<div class="item"><div class="hd"><div style="flex:1;min-width:0" data-a="toggleFeat" data-id="${f.id}"><div class="nm" dir="auto">${f.text?(openFeat[f.id]?'▾ ':'▸ '):''}${esc(f.title)}</div></div>${pencil('editFeat','data-id="'+f.id+'"')}</div>${f.text&&openFeat[f.id]?`<div class="desc" dir="auto">${esc(f.text)}</div>`:''}${featOptRow(c,f)}</div>`).join('')+`</div>`});
   if(!c.features.length) h+=`<div class="card muted">No features yet. Tap ✎ Edit to add some.</div>`;
   if(editing) h+=`<button class="add" data-a="addFeat">+ Add feature / trait / feat / action</button>`;
   if(editing&&isBarb(c)) h+= c.features.some(f=>f.title===SWAP_FEAT) ? `<button class="add" data-a="rageSwapOff">− Remove custom feat: Rage swaps STR ↔ INT</button>` : `<button class="add" data-a="rageSwapOn">+ Custom feat: Rage swaps STR ↔ INT</button>`;
@@ -1119,6 +1136,8 @@ function pickCombatCards(c){ return fxPicks(c).map(({S,P,o})=>{ const L=num(c.le
   return h+`</div>` }).join('') }
 const subAll=S=>Object.keys(S.feat||{}).map(Number).sort((a,b)=>a-b).flatMap(l=>S.feat[l].map(f=>[l,f]));
 const subUpTo=(S,nl)=>Object.keys(S.feat||{}).map(Number).filter(l=>l<=nl).sort((a,b)=>a-b).flatMap(l=>S.feat[l]);
+const FEAT_OPT={cleric:{7:{id:'blessed',label:'Blessed Strikes',opts:[{name:'Divine Strike',text:'Once on each of your turns when you hit a creature with a weapon attack, deal an extra 1d8 Necrotic or Radiant damage.'},{name:'Potent Spellcasting',text:'Add your Wisdom modifier to the damage you deal with any Cleric cantrip.'}]}},
+  druid:{7:{id:'efury',label:'Elemental Fury',opts:[{name:'Potent Spellcasting',text:'Add your Wisdom modifier to the damage you deal with any Druid cantrip.'},{name:'Primal Strike',text:'Once on each of your turns when you hit with a weapon or Beast form attack, deal an extra 1d8 Cold, Fire, Lightning or Thunder damage.'}]}}};
 const hasFeat=(c,name)=>c.features.some(f=>(f.title||'').toLowerCase().includes(name.toLowerCase()));
 const CHOICE_FEATS=/^(Ability Score Improvement|Epic Boon|Fighting Style|Additional Fighting Style|Expertise|Metamagic|Mystic Arcanum|Eldritch Invocations|Weapon Mastery)$/;
 function plan(c){
@@ -1148,6 +1167,7 @@ function plan(c){
   });
   // subclass chosen now: features of this level come from the choice (handled at apply)
   if(nl===1&&CRE&&CRE.orders[k]&&!hasFeat(c,CRE.orders[k].label+': '+CRE.orders[k].opts[0].name)&&!hasFeat(c,CRE.orders[k].label+': '+CRE.orders[k].opts[1].name)) p.choices.push({t:'order',O:CRE.orders[k]});
+  const F7=FEAT_OPT[k]&&FEAT_OPT[k][nl]; if(F7&&!F7.opts.some(o=>hasFeat(c,F7.label+': '+o.name))) p.choices.push({t:'order',O:F7});
   const inv=(L1.cs.eldritch_invocations||0)-(L0.cs.eldritch_invocations||0); if(inv>0) p.choices.push({t:'inv',n:inv});
   const wm=(L1.cs.weapon_mastery||0)-(L0.cs.weapon_mastery||0); if(wm>0) p.choices.push({t:'wm',n:wm});
   if(full) (S.picks||[]).forEach(P=>{ const n=pickNeed(P,nl,false); if(n) p.choices.push({t:'spk',P,n}) });
@@ -1302,7 +1322,7 @@ async function loadSpells(){ if(SPELLDB) return SPELLDB; const r=await fetch('sp
 const spSrcs=()=>{const o=s=>/^SRD/.test(s)?0:/Handbook/.test(s)?1:/Unleashed|Faer|Ravenloft|Eberron/.test(s)?2:3; return [...new Set((SPELLDB||[]).map(x=>x[11]))].sort((a,b)=>o(a)-o(b))};
 const hasSpell=(c,name)=>c.spells.some(x=>(x.name||'').toLowerCase()===name.toLowerCase());
 function prepLimits(c){ const k=clsKey(c), l=Math.max(1,num(c.level));
-  const L=RULES&&RULES.classes[k]&&RULES.classes[k].levels[l]; if(L&&(L.cant||L.prep)) return {cant:L.cant||0,prep:L.prep||0};
+  const L=RULES&&RULES.classes[k]&&RULES.classes[k].levels[l]; if(L&&(L.cant||L.prep)) return {cant:(L.cant||0)+(L.cant?extraCantrips(c):0),prep:L.prep||0};
   if(k==='warlock') return {cant:T(WARLOCK.cant,l),prep:T(WARLOCK.prep,l)}; return null; }
 async function openPicker(){
   const c=C(); if(!CLASSES.includes(clsKey(c))) pk.cls=pk.cls==='mine'?'all':pk.cls;
@@ -1719,7 +1739,8 @@ const A={
     if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
     else { const fp=fxPicks(c).filter(x=>x.P.change); if(fp.length) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`)},60); else setTimeout(()=>msg('Long Rest done ✓'),50) } },'Long Rest'),
   rollInit:()=>{const c=C();rollD20('Initiative',initB(c))},
-  rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a)+itemBon(c,'check'))},
+  featOpt:el=>{const c=C();const F=FEAT_OPT[clsKey(c)][7];const o=F.opts.find(x=>x.name===el.dataset.v);if(!o)return;c.features.push({id:uid(),cat:'class',title:F.label+': '+o.name,text:o.text});save();render();msg(F.label+': '+o.name)},
+  rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a)+itemBon(c,'check')+jackOf(c))},
   save:el=>{const c=C();const a=el.dataset.k;if(editing){c.saveProf[a]=!c.saveProf[a];save();render()}else rollD20(ABN[a]+' save',saveB(c,a))},
   skill:el=>{const c=C();const k=el.dataset.k;const s=SKILLS.find(x=>x[0]===k);if(editing){c.skills[k]=((num(c.skills[k])+1)%3);save();render()}else rollD20(s[1],skillB(c,k,s[2]))},
   rollSpellAtk:()=>{const c=C();rollD20('Spell attack',spellAtk(c))},

@@ -86,16 +86,16 @@ function parseRoll20(items,opt){
     abL[a]=L; const v=near(core,L.x+10,L.x+65,L.y+25,L.y+50).filter(i=>/^\d+$/.test(i.s.trim())&&i.h>=11)[0];
     c.abilities[a]=v?Number(v.s):10; if(!v) W.push('Could not read the '+t+' score'); });
   // ---- saves & skills: proficiency = shown bonus - ability modifier
-  c.saveProf={}; c.skills={};
+  c.saveProf={}; c.skills={}; const rawSv={}, rawSk={};
   const labelItems=items.filter(i=>i.p===core&&(i.s.trim()==='Saving Throw'||SKILLMAP[i.s.trim()]));
   labelItems.forEach(L=>{
     const val=items.find(i=>i.p===core&&Math.abs(i.y-L.y)<=2&&i.x<L.x&&i.x>L.x-20&&/^[+-]\d+$/.test(i.s.trim())); if(!val) return;
     const bonus=Number(val.s);
     if(L.s.trim()==='Saving Throw'){ // owner = nearest ability label above, same column
       const own=Object.entries(abL).filter(([a,A])=>A.y<L.y&&Math.abs(A.x-L.x)<45).sort((x,y)=>y[1].y-x[1].y)[0]; if(!own) return;
-      const d=bonus-mod(c.abilities[own[0]]); if(d>=PB) c.saveProf[own[0]]=true;
+      const d=bonus-mod(c.abilities[own[0]]); rawSv[own[0]]=d; if(d>=PB) c.saveProf[own[0]]=true;
     } else { const k=SKILLMAP[L.s.trim()]; const ab={acrobatics:'dex',animal:'wis',arcana:'int',athletics:'str',deception:'cha',history:'int',insight:'wis',intimidation:'cha',investigation:'int',medicine:'wis',nature:'int',perception:'wis',performance:'cha',persuasion:'cha',religion:'int',sleight:'dex',stealth:'dex',survival:'wis'}[k];
-      const d=bonus-mod(c.abilities[ab]); if(d>=2*PB) c.skills[k]=2; else if(d>=PB) c.skills[k]=1; }
+      const d=bonus-mod(c.abilities[ab]); rawSk[k]=d; if(d>=2*PB) c.skills[k]=2; else if(d>=PB) c.skills[k]=1; }
   });
   c.initBonus=initTxt&&/^[+-]?\d+$/.test(initTxt)?Number(initTxt)-mod(c.abilities.dex):0;
   // ---- page-wide helpers for later sections
@@ -321,6 +321,11 @@ function parseRoll20(items,opt){
   // Agonizing Blast: the app adds CHA itself, so take it out of the imported flat bonus (Roll20 usually already put it there)
   if(c.features.some(f=>/Agonizing Blast/.test(f.title))) c.attacks.forEach(a=>{ if(/^Eldritch Blast$/i.test(a.name)&&!a.dmgAbil){ const m=mod(c.abilities[a.abil]||10); a.dmgAbil=true; if(m>0&&(Number(a.bonusDmg)||0)>=m) a.bonusDmg=(Number(a.bonusDmg)||0)-m } });
   c.ebMig=1;
+  // features that add to checks/saves (the app adds these itself): take them out before deciding proficiency
+  const fH=re=>c.features.some(f=>re.test(f.title||'')||(/Order/i.test(f.title||'')&&re.test(f.text||'')&&!/\b(Warden|Protector)\b/i.test(f.text||''))), w1=Math.max(1,mod(c.abilities.wis)), ch1=Math.max(1,mod(c.abilities.cha));
+  const skX={}; if(fH(/\bMagician\b/i)){ skX.arcana=(skX.arcana||0)+w1; skX.nature=(skX.nature||0)+w1 } if(fH(/\bThaumaturge\b/i)){ skX.arcana=(skX.arcana||0)+w1; skX.religion=(skX.religion||0)+w1 }
+  Object.keys(skX).forEach(k=>{ if(rawSk[k]==null) return; const d=rawSk[k]-skX[k]; c.skills[k]=d>=2*PB?2:d>=PB?1:0; if(!c.skills[k]) delete c.skills[k] });
+  if(fH(/Aura of Protection/i)) Object.keys(rawSv).forEach(a=>{ if(rawSv[a]-ch1>=PB) c.saveProf[a]=true; else delete c.saveProf[a] });
   if(!c.spells.length&&c.spellAbility!=='none') W.push('No spells found in the spell table.');
   if(!c.inventory.length) W.push('No inventory items found.');
   if(!c.features.length) W.push('No features found.');
