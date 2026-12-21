@@ -349,7 +349,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.65 (Primal Order & similar features)';
+const APP_VERSION='2.66 (automatic speed, initiative & option features)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -442,7 +442,28 @@ const am=(c,a)=>mod(score(c,a));
 /* class features that change checks and saves (2024 rules) */
 const featHas=(c,re)=>(c.features||[]).some(f=>re.test(f.title||''));
 // an order picked on another sheet (e.g. Roll20) may sit as "Primal Order" with only the chosen option in its text
-const orderHas=(c,name,other)=>{ const R=new RegExp('\\b'+name+'\\b','i'), X=new RegExp('\\b'+other+'\\b','i'); return featHas(c,R)||(c.features||[]).some(f=>/Order/i.test(f.title||'')&&R.test(f.text||'')&&!X.test(f.text||'')) };
+// a "choose one option" feature counts as chosen when: its title names the option ("Primal Order: Magician"),
+// or the base feature's text describes only that option (how Roll20 exports it)
+function optPicked(c,label,name,others){ const R=new RegExp('\\b'+name+'\\b','i'), X=new RegExp('\\b('+others+')\\b','i'), Lb=new RegExp(label,'i');
+  return (c.features||[]).some(f=>{ const t=f.title||''; if(R.test(t)) return true; return Lb.test(t)&&R.test(f.text||'')&&!X.test(f.text||'') }) }
+const orderHas=(c,name,other)=>optPicked(c,'Order',name,other);
+/* features that add speed (2024). Armor rules: Fast Movement / Roving stop in heavy armor; Unarmored Movement needs no armor and no shield */
+function featSpeed(c){ const items=activeItems(c), arm=items.find(i=>itemKind(i)==='armor'), sh=items.find(i=>itemKind(i)==='shield'), t=arm&&armorOf(arm), heavy=!!(t&&t[2]===0), L=num(c.level), out=[];
+  if(featHas(c,/Fast Movement/i)&&!heavy) out.push([10,'Fast Movement']);
+  if(featHas(c,/Unarmored Movement/i)&&!arm&&!sh){ const r=RULES&&RULES.classes.monk&&RULES.classes.monk.levels[Math.min(20,Math.max(1,L))]; const b=clsKey(c)==='monk'&&r?num(r.cs.unarmored_movement_bonus):10; if(b) out.push([b,'Unarmored Movement']) }
+  if(featHas(c,/\bRoving\b/i)&&!heavy) out.push([10,'Roving']);
+  if(featHas(c,/Superior Mobility/i)) out.push([10,'Superior Mobility']);
+  if(featHas(c,/^(Feat:\s*)?(Speedy|Mobile)\b/i)) out.push([10,'Speedy']);
+  if(featHas(c,/Boon of Speed/i)) out.push([30,'Boon of Speed']);
+  return out }
+/* features that add to initiative */
+function featInit(c){ const out=[]; if(featHas(c,/^(Feat:\s*)?Alert\b/i)) out.push([pb(c),'Alert']); const j=jackOf(c); if(j) out.push([j,'Jack of All Trades']);
+  if(featHas(c,/Dread Ambusher/i)) out.push([Math.max(0,am(c,'wis')),'Dread Ambusher']); return out.filter(x=>x[0]) }
+const sumB=a=>a.reduce((s,x)=>s+x[0],0);
+// once per sheet: speed / initiative typed in by hand (or from Roll20) already held these bonuses — keep only the base
+function featMig(c){ if(c.featMig||c._ph||!RULES) return; try{ const fs=sumB(featSpeed(c)), fi=sumB(featInit(c));
+  if(fs>0&&num(c.speed)-fs>=25&&num(c.speed)>=30+fs) c.speed=num(c.speed)-fs;
+  if(fi>0&&num(c.initBonus)>=fi) c.initBonus=num(c.initBonus)-fi; c.featMig=1; save(c) }catch(e){} }
 const FEAT_CHECK=[ // feature title → skills it boosts, ability whose modifier is added (min +1)
   {n:'Magician',x:'Warden',sk:['arcana','nature'],ab:'wis'},
   {n:'Thaumaturge',x:'Protector',sk:['arcana','religion'],ab:'wis'}];
@@ -451,10 +472,10 @@ function featCheckBon(c,k){ let b=0; FEAT_CHECK.forEach(F=>{ if(F.sk.includes(k)
   if(!num((c.skills||{})[k])) b+=jackOf(c); return b }
 const auraBon=c=>featHas(c,/Aura of Protection/i)?Math.max(1,am(c,'cha')):0;
 const extraCantrips=c=>FEAT_CHECK.filter(F=>orderHas(c,F.n,F.x)).length;
-const potentSpell=c=>featHas(c,/Potent Spellcasting/i)&&/^(cleric|druid)$/.test(clsKey(c))?Math.max(0,am(c,'wis')):0;
+const potentSpell=c=>optPicked(c,'Blessed Strikes|Elemental Fury','Potent Spellcasting','Divine Strike|Primal Strike')&&/^(cleric|druid)$/.test(clsKey(c))?Math.max(0,am(c,'wis')):0;
 const saveB=(c,a)=>am(c,a)+(c.saveProf[a]?pb(c):0)+itemBon(c,'save')+auraBon(c);
 const skillB=(c,k,a)=>am(c,a)+Math.floor(pb(c)*(num(c.skills[k])))+itemBon(c,'check')+featCheckBon(c,k);
-const initB=c=>am(c,'dex')+num(c.initBonus)+itemBon(c,'init');
+const initB=c=>am(c,'dex')+num(c.initBonus)+itemBon(c,'init')+sumB(featInit(c));
 const passive=c=>10+skillB(c,'perception','wis');
 const spellDC=c=>c.spellAbility==='none'?null:8+pb(c)+am(c,c.spellAbility)+itemBon(c,'spell')+itemBon(c,'spelldc');
 const spellAtk=c=>c.spellAbility==='none'?null:pb(c)+am(c,c.spellAbility)+itemBon(c,'spell')+itemBon(c,'spellatk');
@@ -529,7 +550,7 @@ let msgT; function msg(text){ let t=document.getElementById('msgbar'); if(!t){t=
 
 /* ================= rendering ================= */
 function render(){
-  const c=C();
+  const c=C(); featMig(c);
   if(c._ph){ document.getElementById('t-name').textContent='D&D 2024 Character Sheet'; document.getElementById('t-sub').textContent='No character yet'; document.getElementById('t-modes').innerHTML=''; document.getElementById('nav').innerHTML='';
     document.getElementById('main').innerHTML=`<div class="card"><h2>WELCOME</h2><p class="small mb">Create your first character, or bring one in.</p><button class="btn w mb" data-a="newchar">✨ Create a character</button><button class="btn o w mb" data-a="pdfimport">📄 Import from Roll20 PDF</button><button class="btn g w mb" data-a="import">⇩ Import a file or code (incl. backup)</button><button class="btn g w" data-a="ncblank">Empty sheet (fill by hand)</button></div>`; return }
   document.getElementById('t-name').textContent=c.name||'Unnamed';
@@ -558,8 +579,8 @@ function rCombat(c){
   h+=`</div>`;
   h+=`<div class="card"><h2>DEFENSE & SPEED</h2><div class="g3">
    <div class="box"><div class="l">Armor Class</div><div class="v">${acOf(c).ac}</div><div class="s" dir="auto">${esc(acOf(c).note)}</div></div>
-   <div class="box tap" data-a="rollInit"><div class="l">Initiative 🎲</div><div class="v">${fmt(initB(c))}</div><div class="s">DEX ${score(c,'dex')}</div></div>
-   <div class="box"><div class="l">Speed</div><div class="v">${spd}ft</div><div class="s">${c.size||''}</div></div>
+   <div class="box tap" data-a="rollInit"><div class="l">Initiative 🎲</div><div class="v">${fmt(initB(c))}</div><div class="s">${featInit(c).length?esc(featInit(c).map(x=>x[1]).join(', ')):'DEX '+score(c,'dex')}</div></div>
+   <div class="box"><div class="l">Speed</div><div class="v">${spd}ft</div><div class="s">${featSpeed(c).length?esc(featSpeed(c).map(x=>'+'+x[0]+' '+x[1]).join(', ')):(c.size||'')}</div></div>
    <div class="box"><div class="l">Proficiency</div><div class="v">${fmt(pb(c))}</div><div class="s">Level ${c.level}</div></div>
    <div class="box"><div class="l">Passive Perc.</div><div class="v">${passive(c)}</div><div class="s">&nbsp;</div></div>
    <div class="box"><div class="l">Hit Dice</div><div class="v">${c.hd.total-c.hd.used}/${c.hd.total}</div><div class="s">${esc(c.hd.die)}</div></div></div>
@@ -626,7 +647,9 @@ function rSpells(c){
   return h;
 }
 // a level-7 "pick one" feature without a pick yet: show the two options as buttons
-function featOptRow(c,f){ const F=FEAT_OPT[clsKey(c)]&&FEAT_OPT[clsKey(c)][7]; if(!F||(f.title||'').trim()!==F.label||F.opts.some(o=>hasFeat(c,F.label+': '+o.name))) return '';
+function optGroups(c){ const k=clsKey(c); return [CRE&&CRE.orders&&CRE.orders[k],FEAT_OPT[k]&&FEAT_OPT[k][7]].filter(Boolean) }
+function featOptRow(c,f){ const F=optGroups(c).find(G=>(f.title||'').trim().toLowerCase()===G.label.toLowerCase()); if(!F) return '';
+  const names=F.opts.map(o=>o.name); if(F.opts.some(o=>optPicked(c,F.label,o.name,names.filter(n=>n!==o.name).join('|')))) return '';
   return `<div class="small mt" dir="auto">Choose your option:</div><div class="row mt">${F.opts.map(o=>`<button class="btn o sm" style="flex:1" data-a="featOpt" data-id="${f.id}" data-v="${esc(o.name)}">${esc(o.name)}</button>`).join('')}</div>` }
 function rFeatures(c){
   let h=''; const Sx=RULES&&RULES.classes[clsKey(c)]&&findSub(RULES.classes[clsKey(c)],(c.subclass||'').trim());
@@ -1002,7 +1025,7 @@ function confirmBox(text,yes,label='Delete'){ sheet(`<h3>${esc(text)}</h3><div c
 const ABSEL=[['str','STR'],['dex','DEX'],['con','CON'],['int','INT'],['wis','WIS'],['cha','CHA']];
 const F={
   basics:[{k:'name',l:'Character name',full:1},{k:'cls',l:'Class'},{k:'level',l:'Level',t:'num'},{k:'subclass',l:'Subclass'},{k:'species',l:'Species'},{k:'background',l:'Background'},{k:'alignment',l:'Alignment'},{k:'xp',l:'XP'},{k:'size',l:'Size'},
-    {k:'speed',l:'Speed (ft)',t:'num'},{k:'ac',l:'Base AC (without magic bonuses)',t:'num'},{k:'acAuto',l:'Calculate AC from equipped armor & shield',t:'check',full:1},{k:'acNote',l:'AC note'},{k:'initBonus',l:'Extra initiative bonus',t:'num'},{k:'hp.max',l:'Max HP',t:'num'},{k:'hp.cur',l:'Current HP',t:'num'},
+    {k:'speed',l:'Base speed (ft) — features like Fast Movement are added automatically',t:'num'},{k:'ac',l:'Base AC (without magic bonuses)',t:'num'},{k:'acAuto',l:'Calculate AC from equipped armor & shield',t:'check',full:1},{k:'acNote',l:'AC note'},{k:'initBonus',l:'Extra initiative bonus (Alert / Jack of All Trades are added automatically)',t:'num'},{k:'hp.max',l:'Max HP',t:'num'},{k:'hp.cur',l:'Current HP',t:'num'},
     {k:'hd.die',l:'Hit die',t:'sel',o:[['d6','d6'],['d8','d8'],['d10','d10'],['d12','d12']]},{k:'hd.total',l:'Hit dice total',t:'num'},
     {k:'spellAbility',l:'Spellcasting ability',t:'sel',o:[['none','None'],...ABSEL]},{k:'restInsp',l:'Gain Heroic Inspiration on Long Rest (Human)',t:'check',full:1}],
   abil:ABIL.map(a=>({k:'abilities.'+a,l:ABN[a],t:'num'})),
@@ -1125,7 +1148,7 @@ function syncPickFx(c){ let changed=false; const S=curSub(c); if(!S) return fals
       else { c.attacks.unshift({id:uid(),...want}); changed=true } }
     const sp=on?num(o.fx.speed):0; if(num(c.speedFx)!==sp){ c.speedFx=sp; changed=true } });
   return changed }
-const speedOf=c=>num(c.speed)+num(c.speedFx)+itemBon(c,'speed');
+const speedOf=c=>num(c.speed)+num(c.speedFx)+itemBon(c,'speed')+sumB(featSpeed(c));
 function pickChips(c,P,from){ const cur=((c.subPicks||{})[P.id]||[])[0]; return `<div class="pips mb" style="gap:6px">${P.opts.map(o=>`<button class="chip ${cur===o.name?'on':''}" data-a="fxpick" data-id="${P.id}" data-v="${esc(o.name)}" data-from="${from||''}">${esc(o.name)}</button>`).join('')}</div>` }
 function pickCombatCards(c){ return fxPicks(c).map(({S,P,o})=>{ const L=num(c.level);
   let h=`<div class="card"><h2>${esc(P.label.toUpperCase())}${o?' — '+esc(o.name.toUpperCase()):''}</h2><div class="muted mb">${o?'Model':'Choose a model'} (you can switch after a ${P.change==='short'?'Short or Long':'Long'} Rest):</div>${pickChips(c,P,'combat')}`;
@@ -1739,7 +1762,10 @@ const A={
     if(P&&P.change==='long'&&num(c.level)>=P.lvl) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3><p class="muted mb">${esc(K.name)}: keep its form or switch now?</p>${formChips(c,S,'rest')}${P.opts.map(o=>`<div class="desc mb"><b>${esc(o.name)}:</b> ${esc(o.text)}</div>`).join('')}<button class="btn w mt" data-a="close">Keep ${esc(compForm(c,S)||'as is')}</button>`)},60);
     else { const fp=fxPicks(c).filter(x=>x.P.change); if(fp.length) setTimeout(()=>{save();render();sheet(`<h3>Long Rest done ✓</h3>${fp.map(({P,o})=>`<p class="muted mb">${esc(P.label)}: keep ${esc(o?o.name:'it')} or switch now?</p>${pickChips(c,P,'rest')}`).join('')}<button class="btn w mt" data-a="close">Keep as is</button>`)},60); else setTimeout(()=>msg('Long Rest done ✓'),50) } },'Long Rest'),
   rollInit:()=>{const c=C();rollD20('Initiative',initB(c))},
-  featOpt:el=>{const c=C();const F=FEAT_OPT[clsKey(c)][7];const o=F.opts.find(x=>x.name===el.dataset.v);if(!o)return;c.features.push({id:uid(),cat:'class',title:F.label+': '+o.name,text:o.text});save();render();msg(F.label+': '+o.name)},
+  featOpt:el=>{const c=C();const f=findIn(c.features,el.dataset.id);const F=f&&optGroups(c).find(G=>G.label.toLowerCase()===(f.title||'').trim().toLowerCase());const o=F&&F.opts.find(x=>x.name===el.dataset.v);if(!o)return;
+    f.title=F.label+': '+o.name; f.text=o.text;
+    if(o.prof){ c.prof.armor=[c.prof.armor,o.prof.armor].filter(Boolean).join(', '); c.prof.weapons=[c.prof.weapons,o.prof.weapons].filter(Boolean).join(', '); if(CRE) c.attacks.forEach(a=>{ const w=CRE.weapons.find(x=>x[0]===a.name); if(w) a.prof=weaponProf(c,w) }) }
+    save();render();msg(F.label+': '+o.name)},
   rollAbil:el=>{const c=C();const a=el.dataset.k;rollD20(ABN[a]+' check',am(c,a)+itemBon(c,'check')+jackOf(c))},
   save:el=>{const c=C();const a=el.dataset.k;if(editing){c.saveProf[a]=!c.saveProf[a];save();render()}else rollD20(ABN[a]+' save',saveB(c,a))},
   skill:el=>{const c=C();const k=el.dataset.k;const s=SKILLS.find(x=>x[0]===k);if(editing){c.skills[k]=((num(c.skills[k])+1)%3);save();render()}else rollD20(s[1],skillB(c,k,s[2]))},
@@ -1761,6 +1787,7 @@ render();
 try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist() }catch(e){}
 if(room&&FB_CONFIG) setTimeout(startSync,800);
 setTimeout(()=>migrateItems().catch(()=>{}),600);
+Promise.all([loadRules(),loadCreation()]).then(()=>render()).catch(()=>{});
 { const g=new URLSearchParams(location.search).get('group'); if(g&&FB_CONFIG){ history.replaceState(null,'',location.pathname); const c=normCode(g); if(!room||room.code!==c) setTimeout(()=>confirmBox('Join the map group '+c+'?'+(room?' (You will leave your current group.)':''),()=>{ stopSync(); room={code:c}; LS.set('dnd24.room',room); tab='maps'; LS.set('dnd24.tab',tab); startSync() },'Join'),1500) } }
 Promise.all([loadRules(),loadSpells()]).then(()=>{ if(firstRun&&!/[?&]demo\b/.test(location.search)) A.newchar(); else if(!document.querySelector('#modal .sheet')) render() }).catch(()=>{});
 </script>
