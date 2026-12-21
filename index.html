@@ -349,7 +349,7 @@ window.addEventListener('storage',e=>{ if(e.key==='dnd24.chars'&&e.newValue){ tr
 const loot={text:LS.get('dnd24.loot','')};
 function syncNote(){ const el=document.getElementById('syncnote'); if(el) el.textContent='📱 Saved on this phone only. Use Share → file to back up a character.'; }
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-const APP_VERSION='2.67 (Tough & HP features, feat search)';
+const APP_VERSION='2.68 (Tough shown in level-up)';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadCtrl=!!navigator.serviceWorker.controller; let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtrl&&!reloaded){reloaded=true;location.reload()} });
@@ -1227,6 +1227,9 @@ function plan(c){
 const opt=(v,l,sel)=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(l)}</option>`;
 const abSel=(key,val,ex)=>`<select data-lu="${key}">${opt('','— ability —',val)}${ABIL.filter(a=>!ex||ex.includes(a)).map(a=>opt(a,ABN[a]+' ('+score(C(),a)+')',val)).join('')}</select>`;
 // level-up feat list: filter rows while typing (the full list stays when the box is empty)
+// HP that features will add on this level-up — including a feat (Tough) picked right now, which counts for every level
+function luFeatHP(c,p){ try{ const sim=JSON.parse(JSON.stringify(c)); sim.level=p.nl; const fn=(lu.asi||'').startsWith('feat:')?lu.asi.slice(5):lu.asi==='__other'?(lu.featOther||'').trim():''; if(fn) sim.features.push({title:fn});
+  const L=featHP(sim), n=sumB(L)-num(c.hpFx); return {n:Math.max(0,n),why:L.map(x=>x[1]).join(', ')} }catch(e){ return {n:0,why:''} } }
 function featFilter(){ const q=((document.getElementById('featq')||{}).value||'').trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean); let n=0,t=0;
   document.querySelectorAll('.featrow').forEach(r=>{ t++; const ok=!words.length||r.dataset.on||words.every(w=>r.dataset.fn.includes(w)); r.style.display=ok?'':'none'; if(ok) n++ });
   const el=document.getElementById('featn'); if(el) el.textContent=words.length?(n?`${n} of ${t} feats`:'No feat matches — try another word, or "Another feat" at the bottom'):'' }
@@ -1267,13 +1270,14 @@ function choiceHTML(c,p,ch){
 }
 function luSheet(keepScroll){
   const c=C(), p=plan(c), con=am(c,'con'), ov=document.querySelector('#modal .sheet'), st=keepScroll&&ov?ov.scrollTop:0;
-  const avg=Math.floor(p.die/2)+1, base=p.nl===1?p.die:lu.mode==='roll'?lu.roll:avg, gain=Math.max(1,base+con)+num(lu.extra)+num(c._hpLvl);
+  const avg=Math.floor(p.die/2)+1, base=p.nl===1?p.die:lu.mode==='roll'?lu.roll:avg; let gain=Math.max(1,base+con)+num(lu.extra)+num(c._hpLvl);
+  const hpx=luFeatHP(c,p); gain+=hpx.n;
   sheet(`<h3>⬆ Level Up: ${esc(c.cls||'Class')} ${c.level} → ${p.nl}</h3>
   ${p.R?'':`<p class="muted mb">Class “${esc(c.cls)}” isn't one of the 12 core classes, or the rules database hasn't loaded (open the app once with internet). HP and Hit Dice still update.</p>`}
   <div class="card"><h2>HIT POINTS</h2>
    ${p.nl===1?`<div class="muted mb">Level 1: maximum Hit Die (${p.die}) + CON${c._hpLvl?' + species bonus':''}.</div>`:''}<div class="g2" style="${p.nl===1?'display:none':''}"><button class="btn ${lu.mode==='avg'?'':'g'}" data-a="luavg">Average: ${avg}</button><button class="btn ${lu.mode==='roll'?'':'g'}" data-a="luroll">${lu.mode==='roll'?'Rolled d'+p.die+': '+lu.roll+' (reroll)':'Roll d'+p.die}</button></div>
    <div class="fld mt"><label>Extra HP this level (Tough, Dwarven Toughness… are added automatically)</label><input type="number" inputmode="numeric" data-lut="extra" value="${num(lu.extra)}"></div>
-   <div class="res"><div class="t">HP gained<span>${base} ${fmt(con)} CON${num(lu.extra)?' '+fmt(num(lu.extra))+' extra':''}</span></div><b style="font-size:1.4rem">+${gain}</b></div></div>
+   <div class="res"><div class="t">HP gained<span>${base} ${fmt(con)} CON${num(lu.extra)?' '+fmt(num(lu.extra))+' extra':''}${hpx.n?' +'+hpx.n+' '+esc(hpx.why):''}</span></div><b style="font-size:1.4rem">+${gain}</b></div></div>
   ${p.choices.map(ch=>choiceHTML(c,p,ch)).join('')}
   ${p.add.length?`<div class="card"><h2>NEW FEATURES (added automatically)</h2>${p.add.map(f=>`<details class="mb"><summary class="small"><b>${esc(f.title)}</b></summary><div class="desc">${esc(f.text)}</div></details>`).join('')}</div>`:''}
   ${p.changes.length?`<div class="card"><h2>UPDATED AUTOMATICALLY</h2>${p.changes.map(x=>`<div class="small mb">✓ ${esc(x)}</div>`).join('')}<div class="small">✓ Max HP +${gain} · Hit Dice ${c.hd.total} → ${c.hd.total+1}</div></div>`:''}
@@ -1342,8 +1346,9 @@ function applyLevelUp(force){
   // a higher CON modifier raises max HP for every level (2024 rules)
   const dCon=am(c,'con')-conBefore; if(dCon) {c.hp.max+=dCon*p.nl; c.hp.cur+=dCon*p.nl}
   syncExtras(c); LS.set('dnd24.backupNag',true);
+  const fx0=num(c.hpFx); if(c.hpFx==null) c.hpFx=0; syncHpFx(c); const fxG=num(c.hpFx)-fx0; // Tough & co. for this level (and all earlier ones if just taken)
   c._undo=snap; closeModal(); save(c); render();
-  showToast('Level Up!',`Level ${p.nl}`,`+${gain+(dCon*p.nl||0)} HP`,'n20');
+  showToast('Level Up!',`Level ${p.nl}`,`+${gain+(dCon*p.nl||0)+fxG} HP`+(fxG?` (incl. +${fxG} ${featHP(c).map(x=>x[1]).join(', ')})`:''),'n20');
   if(c._target){ if(num(c.level)<c._target){ setTimeout(()=>A.levelup(),700); return } delete c._target; save(c); if(c.spellAbility&&c.spellAbility!=='none'){ tab='spells'; LS.set('dnd24.tab',tab); render(); setTimeout(()=>{pk.lvl='all';openPicker()},700) } return }
   if(p.spells){ tab='spells'; LS.set('dnd24.tab',tab); render(); setTimeout(()=>{pk.lvl='all';openPicker()},600) }
 }
